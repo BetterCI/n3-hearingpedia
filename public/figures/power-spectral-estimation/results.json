@@ -1,0 +1,68 @@
+{
+  "nature": "synthetic teaching examples, not calibrated recordings",
+  "seed": 20261208,
+  "fs_hz": 4096,
+  "numpy": "1.26.4",
+  "scipy": "1.17.1",
+  "matplotlib": "3.8.0",
+  "eight_second_example": {
+    "sample_mean_square_pa2": 0.025922408086954306,
+    "expected_mean_square_pa2": 0.025896000000000002,
+    "noise_psd_pa2_per_hz": 2e-06,
+    "welch": [
+      {
+        "segment_samples": 512,
+        "segments": 127,
+        "grid_hz": 8.0,
+        "enbw_hz": 12.0,
+        "effective_dof": 240.7313432835821,
+        "integrated_psd_pa2": 0.025785114386883964,
+        "weighted_segment_mean_square_pa2": 0.02578511438688398
+      },
+      {
+        "segment_samples": 4096,
+        "segments": 15,
+        "grid_hz": 1.0,
+        "enbw_hz": 1.5,
+        "effective_dof": 28.52112676056338,
+        "integrated_psd_pa2": 0.025951228519790853,
+        "weighted_segment_mean_square_pa2": 0.0259512285197909
+      }
+    ],
+    "multitaper_half_bandwidth_hz": 0.5,
+    "multitaper_concentration": [
+      0.9999999997053934,
+      0.9999999723160559,
+      0.9999987898341722,
+      0.9999675542108732,
+      0.9994100758325939,
+      0.9925045003753046,
+      0.9366522360124244
+    ]
+  },
+  "monte_carlo": {
+    "records": 1000,
+    "record_seconds": 1.0,
+    "frequency_hz": 512,
+    "methods_in_figure_order": [
+      {
+        "dof": 2,
+        "relative_variance": 0.9516712881437359,
+        "predicted_relative_variance": 1.0,
+        "coverage_95": 0.944
+      },
+      {
+        "dof": 28.52112676056338,
+        "relative_variance": 0.07064177315152896,
+        "predicted_relative_variance": 0.07012345679012345,
+        "coverage_95": 0.951
+      },
+      {
+        "dof": 12,
+        "relative_variance": 0.16145221203876692,
+        "predicted_relative_variance": 0.16666666666666666,
+        "coverage_95": 0.955
+      }
+    ]
+  }
+}

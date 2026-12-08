@@ -15,6 +15,15 @@ export interface KnowledgeRelation { source: string; target: string; type: Relat
 // Learning order is maintained separately; line widths are 0.7 / 1.6 / 2.8 screen pixels.
 const link = (source: string, target: string, type: RelationType, note: string, strength: 1 | 2 | 3): KnowledgeRelation => ({ source, target, type, note, strength });
 export const knowledgeRelations: KnowledgeRelation[] = [
+  link("power-spectral-estimation","spectrum-and-power-spectral-density","related","从谱的物理定义进入有限记录的估计、归一化与误差。",3),
+  link("power-spectral-estimation","stochastic-processes","related","平稳性、自相关和遍历性限定理论谱与样本估计的联系。",3),
+  link("power-spectral-estimation","mathematical-statistics","related","偏差、方差、有效自由度和置信区间描述估计的不确定性。",3),
+  link("power-spectral-estimation","digital-signal-processing","related","采样、加窗和 FFT 是谱估计的计算基础。",2),
+  link("power-spectral-estimation","spectrogram","related","局部谱估计沿时间排列形成时频表示。",2),
+  link("power-spectral-estimation","electroencephalography","application","分析神经记录频带功率时需区分谱峰、背景与独立重复单位。",2),
+  link("power-spectral-estimation","speech-enhancement-and-noise-reduction","application","噪声密度估计为频率相关增益提供依据。",2),
+  link("power-spectral-estimation","frequency-resolution","related","区分谱分析的计算分辨能力与听觉任务中的频率分辨能力。",2),
+  link("power-spectral-estimation","formant","related","AR 参数谱可描述共振结构，但极点解释依赖生成假设。",2),
   link("artificial-hearing","cochlear-implant","related","植入式神经听觉假体是人工听觉的核心实例。",3),
   link("artificial-hearing","hearing-aid","related","广义范围包括利用残余生物听觉的声学助听装置。",3),
   link("artificial-hearing","gene-therapy-for-hearing-loss","related","扩展讨论技术促成的生物听觉恢复，保留术语边界。",3),

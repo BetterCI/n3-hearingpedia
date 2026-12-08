@@ -1,8 +1,8 @@
 {
   "version": "0.5",
-  "date": "2026-11-24",
+  "date": "2026-12-08",
   "schema": "Editorial knowledge links and encyclopedia sections; not a universal formal ontology",
-  "relations": 1216,
+  "relations": 1225,
   "entries": [
     {
       "slug": "cochlea",
@@ -7497,6 +7497,48 @@
         "auditory-plasticity",
         "machine-learning",
         "auditory-scene-analysis"
+      ],
+      "status": "draft",
+      "depth": "in-depth"
+    },
+    {
+      "slug": "power-spectral-estimation",
+      "knowledge_area": "methods",
+      "kind": "analysis",
+      "chinese_characters": 7258,
+      "body_characters": 15146,
+      "sections": 10,
+      "subsections": 24,
+      "reference_ids": [
+        "spectrum-mit-psd",
+        "tones-scipy-periodogram",
+        "spectrum-harris-1978",
+        "spectrum-welch-1967",
+        "spectrum-scipy-welch",
+        "pse-percival-tutorial",
+        "spectrum-dpss",
+        "spectrum-pmtm",
+        "pse-parametric",
+        "pse-burg",
+        "pse-stoica-moses",
+        "sp-coherence",
+        "pse-donoghue-2020",
+        "spectrum-debias-2024",
+        "pse-method-overview"
+      ],
+      "wiki_links": [
+        "spectrum-and-power-spectral-density",
+        "spectrogram",
+        "frequency-resolution",
+        "formant",
+        "mathematical-statistics",
+        "stochastic-processes",
+        "microphone",
+        "audiometric-calibration",
+        "speech-enhancement-and-noise-reduction",
+        "electroencephalography",
+        "neural-speech-tracking",
+        "digital-signal-processing"
       ],
       "status": "draft",
       "depth": "in-depth"

@@ -54,7 +54,7 @@ export const spectrumPsdReferences: Record<string, Reference> = {
     title: 'SciPy Reference — scipy.signal.windows.dpss', authors: 'SciPy Community',
     year: '官方文档（2026-10-10 核验）', publication: 'SciPy 官方文档',
     url: 'https://docs.scipy.org/doc/scipy/reference/generated/scipy.signal.windows.dpss.html', access: 'documentation',
-    supports: '阅读 DPSS、时间半带宽积、窗口数、sym 与归一化、插值可能破坏正交性说明；正文为方法解释，未计算多窗谱图或复现 DPSS 数据。',
+    supports: '阅读 DPSS、时间半带宽积、窗口数、sym 与归一化、插值可能破坏正交性说明。2026-10-10 的频谱与功率谱密度词条仅解释方法；2026-12-08 功率谱估计词条重新核对在线文档，并用本地 SciPy 1.17.1 的有限长度对称 DPSS 计算等权多窗示例、检查正交性。',
   },
   'spectrum-pmtm': {
     title: 'MATLAB Signal Processing Toolbox — pmtm', authors: 'MathWorks',

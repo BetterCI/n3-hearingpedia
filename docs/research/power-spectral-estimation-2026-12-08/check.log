@@ -1,0 +1,40 @@
+$ pnpm stats:check && astro check
+$ node scripts/site-statistics.mjs --check
+README statistics match current source data.
+{
+  "entries": 171,
+  "conceptEntries": 123,
+  "courseEntries": 25,
+  "people": 23,
+  "inDepthConcepts": 105,
+  "knowledgeAreas": 7,
+  "conceptKinds": 22,
+  "registeredReferences": 2458,
+  "relationships": 1225,
+  "learningPaths": 51,
+  "introductoryPaths": 3,
+  "fullLearningPaths": 48,
+  "domains": 13,
+  "draft": 171,
+  "reviewed": 0,
+  "stable": 0,
+  "needsUpdate": 0
+}
+10:46:38 [content] Syncing content
+LaTeX-incompatible input and strict mode is set to 'warn': Unicode text character "、" used in math mode [unicodeTextInMathMode]
+LaTeX-incompatible input and strict mode is set to 'warn': Unicode text character "、" used in math mode [unicodeTextInMathMode]
+LaTeX-incompatible input and strict mode is set to 'warn': Unicode text character "、" used in math mode [unicodeTextInMathMode]
+LaTeX-incompatible input and strict mode is set to 'warn': Unicode text character "、" used in math mode [unicodeTextInMathMode]
+LaTeX-incompatible input and strict mode is set to 'warn': Unicode text character "、" used in math mode [unicodeTextInMathMode]
+LaTeX-incompatible input and strict mode is set to 'warn': Unicode text character "、" used in math mode [unicodeTextInMathMode]
+LaTeX-incompatible input and strict mode is set to 'warn': Unicode text character "、" used in math mode [unicodeTextInMathMode]
+LaTeX-incompatible input and strict mode is set to 'warn': Unicode text character "、" used in math mode [unicodeTextInMathMode]
+LaTeX-incompatible input and strict mode is set to 'warn': Unicode text character "、" used in math mode [unicodeTextInMathMode]
+LaTeX-incompatible input and strict mode is set to 'warn': Unicode text character "、" used in math mode [unicodeTextInMathMode]
+10:47:04 [content] Synced content
+10:47:04 [types] Generated 29.51s
+10:47:04 [check] Getting diagnostics for Astro files in C:\Users\mengq\.codex\worktrees\power-spectral-estimation\n³ Hearingpedia...
+Result (281 files):
+- 0 errors
+- 0 warnings
+- 0 hints

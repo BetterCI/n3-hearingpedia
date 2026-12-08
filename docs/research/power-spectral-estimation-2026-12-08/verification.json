@@ -1,0 +1,51 @@
+{
+  "slug": "power-spectral-estimation",
+  "knowledge_area": "methods",
+  "kind": "analysis",
+  "chinese_characters": 7258,
+  "body_characters": 15146,
+  "sections": 10,
+  "subsections": 24,
+  "reference_ids": [
+    "spectrum-mit-psd",
+    "tones-scipy-periodogram",
+    "spectrum-harris-1978",
+    "spectrum-welch-1967",
+    "spectrum-scipy-welch",
+    "pse-percival-tutorial",
+    "spectrum-dpss",
+    "spectrum-pmtm",
+    "pse-parametric",
+    "pse-burg",
+    "pse-stoica-moses",
+    "sp-coherence",
+    "pse-donoghue-2020",
+    "spectrum-debias-2024",
+    "pse-method-overview"
+  ],
+  "wiki_links": [
+    "spectrum-and-power-spectral-density",
+    "spectrogram",
+    "frequency-resolution",
+    "formant",
+    "mathematical-statistics",
+    "stochastic-processes",
+    "microphone",
+    "audiometric-calibration",
+    "speech-enhancement-and-noise-reduction",
+    "electroencephalography",
+    "neural-speech-tracking",
+    "digital-signal-processing"
+  ],
+  "status": "draft",
+  "depth": "in-depth",
+  "figures": [
+    "/n3-hearingpedia/figures/power-spectral-estimation/01-duration-and-padding.svg",
+    "/n3-hearingpedia/figures/power-spectral-estimation/03-variance-and-uncertainty.svg",
+    "/n3-hearingpedia/figures/power-spectral-estimation/02-estimator-comparison.svg"
+  ],
+  "preview": "docs/drafts/power-spectral-estimation-preview.html",
+  "relationships": 9,
+  "equations": 16,
+  "validation_scope": "Entry citations, registered sources, local cross-links, assets and KaTeX rendering; whole-site checks recorded separately."
+}
