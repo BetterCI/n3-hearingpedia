@@ -92,6 +92,47 @@ assert(homepage.includes('id="recent-updates-title"'), 'Missing latest updates h
 const pathIdsForNavigation = new Set(allLearningPaths.map(path => path.id));
 assert.equal(pathIdsForNavigation.size, allLearningPaths.length, 'Duplicate learning-route IDs');
 const learnPage = cache.get(join(root, 'learn/index.html'));
+const courseSlugs = sourceEntries.filter(e => e.data.kind === 'course').map(e => e.data.slug);
+function cardSlugs(html, className) {
+  return [...html.matchAll(/<a\b[^>]*>/g)]
+    .map(m => m[0])
+    .filter(a => a.match(/\bclass="([^"]+)"/)?.[1].split(/\s+/).includes(className))
+    .map(a => a.match(/href="[^"]*\/concepts\/([^/"]+)\/"/)?.[1]);
+}
+assert.deepEqual(cardSlugs(learnPage, 'foundation-card').sort(), [...courseSlugs].sort(),
+  'Every course must have exactly one direct card');
+const routeBlocks = new Map([...learnPage.matchAll(/<details\b[^>]*\bid="([^"]+)"[^>]*>([\s\S]*?)<\/details>/g)]
+  .map(([, id, body]) => [id, body]));
+const expectedRoutes = learningPaths.filter(path => path.slugs.length > 1);
+assert.equal(statistics.fullLearningPaths, expectedRoutes.length, 'Only multi-step routes count as full paths');
+assert.equal(statistics.learningPaths, introductoryPaths.length + expectedRoutes.length);
+for (const path of expectedRoutes) {
+  const block = routeBlocks.get(path.id);
+  assert(block?.includes(path.title), 'Missing full route or incorrect title: ' + path.id);
+  const steps = [...block.matchAll(/<a\b[^>]*href="([^"]+)"/g)].map(match => match[1]);
+  assert.deepEqual(steps, path.slugs.map(slug => `${base}/concepts/${slug}/?path=${path.id}`),
+    'Missing or reordered route steps: ' + path.id);
+}
+const explorePage = cache.get(join(root, 'explore/index.html'));
+const depthPage = cache.get(join(root, 'explore/in-depth/index.html'));
+const depthHref = `href="${base}/explore/in-depth/"`;
+assert(homepage.includes(depthHref) && explorePage.includes(depthHref), 'Missing deep directory entry');
+const depthFilter = depthPage?.match(/<nav\b[^>]*class="depth-filter"[^>]*>([\s\S]*?)<\/nav>/)?.[1];
+assert(depthFilter?.includes(`href="${base}/explore/"`), 'Missing return to full directory');
+const directory = sourceEntries.filter(e => e.data.kind !== 'course');
+const deepEntries = directory.filter(e => e.data.kind !== 'person' && e.data.depth === 'in-depth');
+assert.deepEqual(cardSlugs(explorePage, 'concept-card').sort(), directory.map(e => e.data.slug).sort());
+assert.deepEqual(cardSlugs(depthPage, 'concept-card').sort(), deepEntries.map(e => e.data.slug).sort());
+assert(homepage.includes('浏览全部 ' + deepEntries.length + ' 篇深度词条'), 'Incorrect deep directory count');
+const labHref = `href="${base}/lab/"`;
+assert(homepage.match(/<nav\b[^>]*id="primary-nav"[^>]*>[\s\S]*?<\/nav>/)?.[0].includes(labHref), 'Missing Lab navigation');
+for (const file of ['index.html', 'about/index.html']) {
+  const main = cache.get(join(root, file)).match(/<main\b[^>]*>([\s\S]*?)<\/main>/)?.[1];
+  assert(main?.includes(labHref), 'Missing Lab entry in ' + file);
+}
+for (const lab of ['spectrogram', 'basilar-membrane']) {
+  assert(cache.get(join(root, 'lab/index.html')).includes(`href="${base}/lab/${lab}/"`), 'Missing experiment: ' + lab);
+}
 for (const entry of sourceEntries.filter(e=>e.data.kind==='course')) {
   const slug=entry.data.slug;
   assert(!homepage.includes(`${base}/concepts/${slug}/`), 'Supplementary course must stay out of homepage discovery');
@@ -104,7 +145,7 @@ for (const entry of sourceEntries.filter(e=>e.data.kind==='course')) {
 for (const path of introductoryPaths) {
   assert(path.steps.length >= 3 && path.steps.length <= 5, 'Introductory paths need three to five steps');
   assert.equal(new Set(path.steps.map(step => step.slug)).size, path.steps.length, 'Repeated introductory step');
-  assert(learningPaths.some(full => full.id === path.furtherPath), 'Missing complete follow-up path');
+  assert(expectedRoutes.some(full => full.id === path.furtherPath), 'Missing complete follow-up path');
   assert(homepage.includes(`${base}/learn/#${path.id}`), 'Homepage omits introductory route');
   assert(learnPage.includes(`id="${path.id}"`), 'Missing introductory route details');
   for (const slug of path.optional) assert(conceptFiles.includes(slug + '.md'), 'Missing optional reading: ' + slug);
@@ -116,13 +157,12 @@ for (const path of introductoryPaths) {
   }
 }
 for (const path of allLearningPaths) {
-  assert(learnPage.includes(`id="${path.id}"`), 'Missing learning-route anchor');
-  const supplementaryCourse = path.slugs.some(slug => sourceEntries.some(entry => entry.data.slug === slug && entry.data.kind === 'course'));
+  assert.equal(learnPage.split('id="' + path.id + '"').length - 1, 1, 'Missing or duplicate route anchor: ' + path.id);
+  if (path.slugs.length === 1) assert(courseSlugs.includes(path.slugs[0]), 'Only courses can have single-step anchors');
   for (const [index, slug] of path.slugs.entries()) {
     const html = cache.get(join(root, 'concepts', slug, 'index.html'));
     assert(html?.includes(`data-route-panel="${path.id}"`), 'Missing article route context: ' + slug);
-    // Supplementary courses now have direct article cards; retain old article route contexts.
-    if (!supplementaryCourse) assert(learnPage.includes(`${base}/concepts/${slug}/?path=${path.id}`), 'Learning entry loses route context');
+    if (path.slugs.length > 1) assert(learnPage.includes(`${base}/concepts/${slug}/?path=${path.id}`), 'Learning entry loses route context');
     for (const neighbor of [path.slugs[index - 1], path.slugs[index + 1]].filter(Boolean)) {
       assert(html.includes(`${base}/concepts/${neighbor}/?path=${path.id}`), 'Previous or next step loses route context');
     }

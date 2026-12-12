@@ -92,6 +92,12 @@ export const learningPaths = [
   {id:'hearing-aid-outcomes',title:'从验配目标到助听效果',english:'From fitting targets to hearing aid outcomes',description:'连接处方、输出验证、言语测试与生活结局，解释获益、误差和随访。',slugs:['hearing-aid','hearing-aid-types','hearing-aid-prescription','real-ear-measurement','audibility-and-aided-audibility','speech-audiometry','hearing-and-hearing-aid-self-report','hearing-aid-benefit-and-outcomes','listening-effort']},
 ];
 
+// Single-course records preserve existing links but are not multi-step routes.
+export const fullLearningPaths = learningPaths.filter(path => path.slugs.length > 1);
+export const courseAnchors = new Map(
+  learningPaths.filter(path => path.slugs.length === 1).map(path => [path.slugs[0], path.id]),
+);
+
 export const allLearningPaths = [
   ...introductoryPaths.map(path => ({ ...path, slugs: path.steps.map(step => step.slug) })),
   ...learningPaths,

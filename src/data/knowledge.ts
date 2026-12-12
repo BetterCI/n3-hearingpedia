@@ -19,3 +19,7 @@ export const kindLabels = {
   calibration: '校准方法', technology: '听觉技术', strategy: '编码策略',
   model: '研究模型', analysis: '数据分析方法',
 } as const;
+
+export function isInDepthConcept({ data }: { data: { kind: string; depth?: string } }) {
+  return data.depth === 'in-depth' && data.kind !== 'person' && data.kind !== 'course';
+}

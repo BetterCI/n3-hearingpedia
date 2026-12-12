@@ -4,9 +4,10 @@ import { url } from '../lib/paths';
 interface Props { slug: string; titles: Record<string, string>; headings: { text: string; slug: string }[]; position?: 'top' | 'bottom'; }
 const { slug, titles, headings, position = 'top' } = Astro.props;
 const paths = allLearningPaths.filter(path => path.slugs.includes(slug));
+const options = paths.filter(path => path.slugs.length > 1);
 ---
-{paths.length > 0 && <aside class="learning-context" data-learning-context data-route-position={position} aria-label="学习路线" hidden={position === 'bottom'} data-pagefind-ignore>
-  {position === 'top' && <div class="learning-options" data-learning-options><span>沿路线阅读：</span>{paths.map(path => <a href={url('learn') + '#' + path.id}>{path.title}</a>)}</div>}
+{paths.length > 0 && <aside class="learning-context" data-learning-context data-route-position={position} aria-label="学习路线" hidden={position === 'bottom' || !options.length} data-pagefind-ignore>
+  {position === 'top' && <div class="learning-options" data-learning-options><span>沿路线阅读：</span>{options.map(path => <a href={url('learn') + '#' + path.id}>{path.title}</a>)}</div>}
   {paths.map(path => {
     const index = path.slugs.indexOf(slug);
     const step = introductoryPaths.find(item => item.id === path.id)?.steps.find(item => item.slug === slug);
