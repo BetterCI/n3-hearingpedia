@@ -1,6 +1,6 @@
-import { knowledgeAreas, kindLabels } from '../data/knowledge.ts';
+import { knowledgeAreas, kindLabels, isInDepthConcept } from '../data/knowledge.ts';
 import { knowledgeRelations } from '../data/relations.ts';
-import { allLearningPaths, introductoryPaths, learningPaths } from '../data/paths.ts';
+import { introductoryPaths, fullLearningPaths } from '../data/paths.ts';
 import { domains } from '../data/domains.ts';
 import { references } from '../data/references.ts';
 
@@ -14,14 +14,14 @@ export function summarizeSite(entries: Entry[]) {
     conceptEntries: entries.filter(entry => entry.data.kind !== 'person' && entry.data.kind !== 'course').length,
     courseEntries: entries.filter(entry => entry.data.kind === 'course').length,
     people: entries.filter(entry => entry.data.kind === 'person').length,
-    inDepthConcepts: entries.filter(entry => entry.data.kind !== 'person' && entry.data.kind !== 'course' && entry.data.depth === 'in-depth').length,
+    inDepthConcepts: entries.filter(isInDepthConcept).length,
     knowledgeAreas: knowledgeAreas.length,
     conceptKinds: Object.keys(kindLabels).length,
     registeredReferences: Object.keys(references).length,
     relationships: knowledgeRelations.length,
-    learningPaths: allLearningPaths.length,
+    learningPaths: introductoryPaths.length + fullLearningPaths.length,
     introductoryPaths: introductoryPaths.length,
-    fullLearningPaths: learningPaths.length,
+    fullLearningPaths: fullLearningPaths.length,
     domains: domains.length,
     draft: entries.filter(entry => entry.data.status === 'draft').length,
     reviewed: entries.filter(entry => entry.data.status === 'reviewed').length,

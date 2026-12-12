@@ -1,0 +1,78 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import ConceptCard from './ConceptCard.astro';
+import { domains } from '../data/domains';
+import { knowledgeAreas, isInDepthConcept } from '../data/knowledge';
+import { url } from '../lib/paths';
+
+interface Props { inDepth?: boolean }
+const { inDepth = false } = Astro.props;
+const entries = (await getCollection('concepts'))
+  .filter(c => c.data.kind !== 'course')
+  .sort((a, b) => a.data.order - b.data.order);
+const deepEntries = entries.filter(isInDepthConcept);
+const concepts = inDepth ? deepEntries : entries;
+const groups = knowledgeAreas.map(area => ({
+  area, items: concepts.filter(c => c.data.knowledge_area === area.id),
+})).filter(group => group.items.length > 0);
+const description = inDepth
+  ? `按知识层面浏览 ${concepts.length} 篇深度词条，深入了解听觉科学的机制、研究方法与文献证据。`
+  : '按知识层面和学科领域浏览听觉科学词条，从声音物理量、耳蜗结构与感知功能，进入听觉测试、信号处理、计算模型和研究方法。';
+---
+<BaseLayout title={inDepth ? 'Explore · 深度词条' : 'Explore · 知识体系'} description={description}>
+  <div class="container">
+    <div class="page-intro">
+      <div class="eyebrow">{inDepth ? 'Read in depth' : 'A knowledge system for hearing science'}</div>
+      <h1>{inDepth ? '深度词条' : '从声音，到功能与方法。'}</h1>
+      <p>{inDepth ? description : `${groups.length} 个知识层面组织 ${entries.length} 个百科词条。学科分类允许交叉，词条类型区分结构、物理量、感知功能、测试指标和模型。`}</p>
+      <nav class="depth-filter" aria-label="按词条深度浏览">
+        <a href={url('explore')} aria-current={!inDepth ? 'page' : undefined}>全部词条 · {entries.length}</a>
+        <a href={url('explore/in-depth')} aria-current={inDepth ? 'page' : undefined}>深度词条 · {deepEntries.length}</a>
+      </nav>
+    </div>
+    <section class="section">
+      <div class="knowledge-overview">
+        {groups.map(({area, items}) => (
+          <a href={'#' + area.id} style={'--area-color:' + area.color}>
+            <span>{area.english}</span><h2>{area.title}</h2><p>{area.note}</p>
+            <strong>{items.length} 个词条 ↘</strong>
+          </a>
+        ))}
+      </div>
+    </section>
+    {groups.map(({area, items}) => (
+      <section class="section" id={area.id}>
+        <div class="section-heading">
+          <div><div class="eyebrow">{area.english}</div><h2>{area.title}</h2><p>{area.note}</p></div>
+          <a class="text-link" href={url('map')}>三维知识地图 ↗</a>
+        </div>
+        <div class="concept-grid">{items.map(concept => <ConceptCard concept={concept} />)}</div>
+      </section>
+    ))}
+    {!inDepth && <section class="section">
+      <details class="discipline-index">
+        <summary>按学科浏览：{domains.length} 个领域索引</summary>
+        <p>一个词条可以关联多个学科。这与上方的主要知识层面互补。</p>
+        <div class="domain-grid">
+          {domains.map(d => (
+            <a class="domain-card" href={url('domains/' + d.id)}>
+              <span class="symbol" aria-hidden="true">{d.symbol}</span><h2>{d.zh}</h2>
+              <span class="en-label">{d.name}</span><p>{d.note}</p>
+              <span class="domain-count">{entries.filter(c => c.data.categories.includes(d.id)).length} 个词条 ↗</span>
+            </a>
+          ))}
+        </div>
+      </details>
+    </section>}
+    <p class="supplementary-link"><a href={url('learn')+'#foundations'}>补充学习：基础课程与声学案例 ↗</a></p>
+  </div>
+</BaseLayout>
+<style>
+  .depth-filter{display:flex;flex-wrap:wrap;gap:8px;margin-top:22px}
+  .depth-filter a{display:inline-flex;align-items:center;min-height:44px;padding:8px 16px;border-radius:8px;border:1px solid var(--line);background:white;color:var(--accent);font-size:13px}
+  .depth-filter a:hover{border-color:var(--accent)}
+  .depth-filter a[aria-current]{background:var(--accent);color:white;border-color:var(--accent)}
+</style>
+<style>.supplementary-link{font-size:12px;color:var(--muted);margin:24px 0 48px}.supplementary-link a{color:inherit}</style>
+<style>.knowledge-overview{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}.knowledge-overview>a{padding:24px;background:#fff;border:1px solid var(--line);border-left:3px solid var(--area-color);border-radius:8px}.knowledge-overview span{font-size:10px;color:var(--muted)}.knowledge-overview h2{font-size:20px;margin:11px 0}.knowledge-overview p{font-size:12px;line-height:1.8;color:var(--muted);min-height:42px}.knowledge-overview strong{font-size:11px;color:var(--accent);font-weight:500}.discipline-index{padding:24px;border:1px solid var(--line);border-radius:9px}.discipline-index summary{cursor:pointer;color:var(--accent)}.discipline-index>p{font-size:12px;color:var(--muted);margin:20px 0}@media(max-width:760px){.knowledge-overview{grid-template-columns:1fr 1fr}}@media(max-width:430px){.knowledge-overview{grid-template-columns:1fr}}</style>
