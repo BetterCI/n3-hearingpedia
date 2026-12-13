@@ -6,6 +6,7 @@ import FeedbackPanel from '../../components/FeedbackPanel.astro';
 import SpectrogramLaunch from '../../components/SpectrogramLaunch.astro';
 import BasilarLaunch from '../../components/BasilarLaunch.astro';
 import AuditorySceneFilm from '../../components/AuditorySceneFilm.astro';
+import AuditoryAttentionFilm from '../../components/AuditoryAttentionFilm.astro';
 import ConceptShareDialog from '../../components/ConceptShareDialog.astro';
 import LearningContext from '../../components/LearningContext.astro';
 import { references, accessLabels } from '../../data/references';
@@ -67,6 +68,7 @@ if (['reviewed','stable'].includes(data.status) && (!data.reviewer || !data.revi
         {data.slug === 'spectrogram' && <SpectrogramLaunch />}
         {data.slug === 'basilar-membrane' && <BasilarLaunch />}
         {data.slug === 'auditory-scene-analysis' && <AuditorySceneFilm />}
+        {data.slug === 'auditory-attention' && <AuditoryAttentionFilm />}
         <div class="wiki-content">
           <details class="wiki-infobox" aria-label={data.kind==='person'?'人物信息':'术语信息'} data-pagefind-ignore open>
             <summary class="infobox-heading">{data.title}<small>{data.english} · {data.kind==='person'?'人物与研究信息':'术语信息与图示'}</small></summary>

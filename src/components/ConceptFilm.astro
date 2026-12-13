@@ -1,0 +1,52 @@
+---
+import { asset } from '../lib/paths';
+
+interface Props {
+  slug: string;
+  filename: string;
+  title: string;
+  duration: string;
+  intro: string;
+  track: string;
+  trackLabel: string;
+}
+
+const { slug, filename, title, duration, intro, track, trackLabel } = Astro.props;
+const media = asset('video/' + slug);
+const film = media + '/' + filename + '.mp4';
+---
+<section id="film" aria-labelledby="film-title" data-pagefind-ignore>
+  <div class="film-heading">
+    <h2 id="film-title">{title}</h2>
+    <span>科普短片 · {duration} · 英语旁白 · 中英字幕</span>
+  </div>
+  <p id="film-intro">{intro}</p>
+  <video controls playsinline preload="none" width="1280" height="720"
+    poster={media + '/cover.jpg'} aria-labelledby="film-title" aria-describedby="film-intro">
+    <source src={film} type="video/mp4" />
+    <track kind="captions" src={media + '/' + track} srclang="zh" label={trackLabel} />
+    <a href={film}>打开 MP4 视频</a>
+  </video>
+  <div class="film-links">
+    <a href={film} target="_blank" rel="noopener">单独播放 ↗</a>
+    <a href={media + '/' + filename + '.zh-en.srt'} download>下载双语字幕（SRT）</a>
+  </div>
+  <details>
+    <summary>制作说明与素材署名</summary>
+    <slot />
+  </details>
+</section>
+
+<style>
+  #film { margin: 24px 0 32px; scroll-margin-top: 100px; }
+  .film-heading, .film-links { display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px 18px; }
+  h2 { font-size: 22px; margin: 0; }
+  span, .film-links, details { font-size: 13px; line-height: 1.8; }
+  span, p, details :global(p) { color: var(--muted); }
+  p, details :global(p) { margin: 8px 0 14px; line-height: 1.8; }
+  video { display: block; width: 100%; height: auto; aspect-ratio: 16 / 9; background: #141821; border-radius: 10px; }
+  .film-links { margin: 10px 0; }
+  details { padding: 10px 0; border-block: 1px solid var(--line); overflow-wrap: anywhere; }
+  summary { cursor: pointer; }
+  a, details :global(a) { color: var(--accent); text-decoration: underline; text-underline-offset: 3px; }
+</style>
