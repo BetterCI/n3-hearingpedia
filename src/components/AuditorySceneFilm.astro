@@ -1,0 +1,52 @@
+---
+import { asset } from '../lib/paths';
+
+const media = asset('video/auditory-scene-analysis');
+const film = media + '/six-seconds.mp4';
+---
+<section id="film" aria-labelledby="film-title" data-pagefind-ignore>
+  <div class="film-heading">
+    <h2 id="film-title">林间的六秒</h2>
+    <span>科普短片 · 1 分 30 秒 · 英语旁白 · 中英字幕</span>
+  </div>
+  <p id="film-intro">同一段林间声响，听两遍。第二次，你会留意到什么？</p>
+  <video controls playsinline preload="none" width="1280" height="720"
+    poster={media + '/cover.jpg'} aria-labelledby="film-title" aria-describedby="film-intro">
+    <source src={film} type="video/mp4" />
+    <track kind="captions" src={media + '/sounds.zh.vtt'} srclang="zh" label="环境声提示（中文）" />
+    <a href={film}>打开 MP4 视频</a>
+  </video>
+  <div class="film-links">
+    <a href={film} target="_blank" rel="noopener">单独播放 ↗</a>
+    <a href={media + '/six-seconds.zh-en.srt'} download>下载双语字幕（SRT）</a>
+  </div>
+  <details>
+    <summary>制作说明与素材署名</summary>
+    <p>这段教学声景由不同地点的实拍影像和录音剪辑而成。英语旁白由 Kokoro 合成，车铃为三维示意，风声由噪声合成。语谱图取自片中音轨。</p>
+    <p>欧亚大山雀的影像由 NaIzletuSi ™ 拍摄（<a href="https://commons.wikimedia.org/wiki/File:2022-09-24_LJUBLJANA_Krajinski_park_Tivoli_PASSERIFORMES_Parus_major_VELIKA_SINICA.webm">树干</a>、<a href="https://commons.wikimedia.org/wiki/File:2022-10-10_LJUBLJANA_Krajinski_park_Tivoli_PASSERIFORMES_Parus_major_VELIKA_SINICA_2.webm">树枝</a>），经截取、裁切、调色、变速及重新配音。<a href="https://commons.wikimedia.org/wiki/File:Parus_major_15mars2011.ogg">鸟鸣录音</a>由 Dengis Chantal 录制，经滤波、分段和混音。以上三项素材均按 <a href="https://creativecommons.org/licenses/by/3.0/">CC BY 3.0</a> 使用。</p>
+    <p><a href="https://commons.wikimedia.org/wiki/File:Rotating-bicycle-bell.wav">车铃录音</a>来自 AntumDeluge（<a href="https://creativecommons.org/publicdomain/zero/1.0/">CC0</a>），截取末次敲击、降调并加入混响。</p>
+    <p>其他实拍素材按 <a href="https://www.pexels.com/license/">Pexels 许可</a>使用，摄影者为
+        <a href="https://www.pexels.com/video/a-woman-in-a-white-dress-looking-into-the-woods-4513176/">Anastasia Shuraeva</a>、
+        <a href="https://www.pexels.com/video/fog-over-woods-in-birds-eye-view-13157703/">Jozef Papp</a>、
+        <a href="https://www.pexels.com/video/drone-footage-of-a-foggy-dense-forest-8419469/">Mikhail Nilov</a>、
+        <a href="https://www.pexels.com/video/a-footage-of-a-foggy-morning-6057656/">Matthias Groeneveld</a>、
+        <a href="https://www.pexels.com/video/foggy-forest-during-early-sunrise-5487156/">Matthias Groeneveld</a>、
+        <a href="https://www.pexels.com/video/close-up-view-of-waving-leaves-11556237/">Ruslan Sikunov</a>、
+        <a href="https://www.pexels.com/video/forest-creek-flowing-over-rocks-6754975/">Victor Rogov</a>、
+        <a href="https://www.pexels.com/video/man-riding-bicycle-in-forest-9939939/">Rehook Bike</a>。溪水声取自 Victor Rogov 的现场录音。</p>
+  </details>
+</section>
+
+<style>
+  #film { margin: 24px 0 32px; scroll-margin-top: 100px; }
+  .film-heading, .film-links { display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px 18px; }
+  h2 { font-size: 22px; margin: 0; }
+  span, .film-links, details { font-size: 13px; line-height: 1.8; }
+  span, p { color: var(--muted); }
+  p { margin: 8px 0 14px; line-height: 1.8; }
+  video { display: block; width: 100%; height: auto; aspect-ratio: 16 / 9; background: #141821; border-radius: 10px; }
+  .film-links { margin: 10px 0; }
+  details { padding: 10px 0; border-block: 1px solid var(--line); overflow-wrap: anywhere; }
+  summary { cursor: pointer; }
+  a { color: var(--accent); text-decoration: underline; text-underline-offset: 3px; }
+</style>
