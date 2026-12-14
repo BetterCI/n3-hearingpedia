@@ -1,0 +1,27 @@
+---
+import ConceptFilm from './ConceptFilm.astro';
+import { url } from '../lib/paths';
+---
+<ConceptFilm
+  slug="room-acoustics"
+  filename="the-sound-of-a-room"
+  title="听见房间"
+  duration="1 分 30 秒"
+  intro="林浩陪 Emily 来到上海的一所大学，给学生们讲一张照片背后的故事。第 24 秒和第 36 秒，听听同一台相机的快门声在两间教室里各停留了多久。到第 68 秒，再听她把同一句话说两遍。哪一遍更容易听清？"
+  track="sounds.zh-en.vtt"
+  trackLabel="快门声与混响（中英）"
+>
+  <p>故事接续<a href={url('concepts/spatial-hearing') + '#film'}>《第三张照片》</a>。两组对照分别使用同一声快门和同一句人声。我们将每段原声分别与两条模拟的房间脉冲响应做卷积，再匹配响度。试听时请保持音量不变。</p>
+  <p>动画放慢了声音沿不同路径传播的过程。衰减曲线由模拟脉冲响应计算而来，两间教室的混响时间按 T20 估计约为 1.8 秒和 0.5 秒。这些数值仅用于演示，画面中的教室没有进行现场测量。</p>
+  <p>上海天际线为外滩实拍。人物、校园和教室情景静帧由 OpenAI ImageGen 生成。英式英语旁白与 Emily 的声音由 <a href="https://huggingface.co/hexgrad/Kokoro-82M">Kokoro</a> 合成。配乐、快门声和脚步声由程序合成。</p>
+  <p>实拍画面与树叶环境声按 <a href="https://www.pexels.com/license/">Pexels 许可</a>使用，经选段、调色、变速或重新配音。素材来自
+    <a href="https://www.pexels.com/video/the-shanghai-bund-18864455/">lewei Wang（上海天际线）</a>、
+    <a href="https://www.pexels.com/video/close-up-shot-of-camera-lens-4181828/">Ricky Esquivel（镜头特写）</a>、
+    <a href="https://www.pexels.com/video/sunlight-through-tree-branches-and-leaves-5437124/">K（林间透光）</a>、
+    <a href="https://www.pexels.com/video/close-up-video-of-green-leaves-on-a-windy-day-5049502/">Griffin Wooldridge（迎风的树叶）</a>、
+    <a href="https://www.pexels.com/video/green-leaves-on-a-tree-branch-1344346/">Zuzanna Musial（树叶环境声）</a>、
+    <a href="https://www.pexels.com/video/dust-motes-floating-5234909/">Taryn Elliott（逆光浮尘）</a>、
+    <a href="https://www.pexels.com/video/view-of-dust-particles-in-sun-light-5561385/">Dan Cristian Pădureț（光束中的微粒）</a>、
+    <a href="https://www.pexels.com/video/close-up-shot-of-a-person-writing-in-the-notebook-8824734/">K2 Production（课堂笔记）</a>、
+    <a href="https://www.pexels.com/video/a-person-writing-on-a-notebook-4872859/">Tima Miroshnichenko（书写特写）</a>。</p>
+</ConceptFilm>
