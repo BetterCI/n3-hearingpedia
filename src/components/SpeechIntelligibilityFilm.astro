@@ -1,0 +1,26 @@
+---
+import ConceptFilm from './ConceptFilm.astro';
+import { url } from '../lib/paths';
+---
+<ConceptFilm
+  slug="speech-intelligibility"
+  filename="out-of-frame"
+  title="画面之外"
+  duration="1 分 30 秒"
+  intro="深圳湾畔，Emily 用一张照片和一条语音记下了同一个瞬间。林浩想给照片写句说明。第 28 秒，你听清她说的第一个词了吗？保持音量不变，到第 39 秒再听一遍。"
+  track="sounds.zh-en.vtt"
+  trackLabel="首遍语音原文与环境声（中英）"
+>
+  <p>故事接续<a href={url('concepts/room-acoustics') + '#film'}>《听见房间》</a>。首遍语音暂缓显示原文，重播时显示中英字幕。想在第一遍就看到原文，可开启播放器的可选字幕。</p>
+  <p>两次播放使用同一条人声，第二次降低了背景中的风声和水声。重听也会让人熟悉原句，因此这段模拟仅供体验，不能用来测评个人听力。计分动画沿用本文图 5 的两组教学示例，每行代表一句话，每个圆点或叉号代表一个词。</p>
+  <p>林浩和 Emily 是虚构人物。人物情景、白鹭照片和教室静帧由 OpenAI ImageGen 辅助创作。英式英文旁白和 Emily 的声音由 <a href="https://huggingface.co/hexgrad/Kokoro-82M">Kokoro</a> 合成。配乐、风声、快门声、触屏声和翻页声由程序合成。</p>
+  <p>水声取自 Dsw4 的 <a href="https://commons.wikimedia.org/wiki/File:Waves.ogg">Waves</a> 和 earthcalling 的 <a href="https://commons.wikimedia.org/wiki/File:On_a_pebble_beach.ogg">On a pebble beach</a>。这两段公有领域录音经选段、滤波和混音，用来模拟海湾的声音。</p>
+  <p>深圳湾大桥和天际线为实景照片，其他实拍近景取自不同地点。以下素材按 <a href="https://www.pexels.com/license/">Pexels 许可</a>使用，经选段、裁切、调色、变速或重新配音。素材来自
+    <a href="https://www.pexels.com/photo/shenzhen-bay-bridge-17989747/">Lywin（深圳湾大桥）</a>、
+    <a href="https://www.pexels.com/photo/modern-shenzhen-skyline-with-nature-view-36727852/">Xu Liang（深圳天际线）</a>、
+    <a href="https://www.pexels.com/video/close-up-of-a-person-flipping-pages-on-a-book-9490310/">Yaroslav Shuraev（翻书）</a>、
+    <a href="https://www.pexels.com/video/slow-motion-of-waves-crashing-on-rocks-15209776/">Mario Krimer（浪花）</a>、
+    <a href="https://www.pexels.com/video/close-up-video-of-water-ripples-5476220/">Dan Cristian Pădureț（水面涟漪）</a>、
+    <a href="https://www.pexels.com/video/close-up-shot-of-a-camera-lens-4181829/">Ricky Esquivel（相机镜头）</a>、
+    <a href="https://www.pexels.com/video/close-up-video-of-green-leaves-on-a-windy-day-5049502/">Griffin Wooldridge（风中的树叶）</a>。</p>
+</ConceptFilm>
