@@ -1,0 +1,27 @@
+---
+import ConceptFilm from './ConceptFilm.astro';
+import { url } from '../lib/paths';
+---
+<ConceptFilm
+  slug="spatial-hearing"
+  filename="the-third-photograph"
+  title="第三张照片"
+  duration="1 分 30 秒"
+  intro="上海苏州河畔，一声车铃让摄影师转过头。还没看见自行车，她怎么知道该往哪边看？戴上立体声耳机，留意第 23 秒和第 26 秒的两声车铃。"
+  track="sounds.zh-en.vtt"
+  trackLabel="车铃、车轮与快门声（中英）"
+>
+  <p>故事接续<a href={url('concepts/listening-effort') + '#film'}>《两张照片》</a>。两次试听使用同一段车铃录音，第二次对调了左右声道。片中约 0.46 毫秒的时间差是演示参数。耳机里的左右感属于侧化，无法据此判断听者在真实环境中的定位能力。单声道播放会消除这组左右差异。</p>
+  <p>上海天际线为外滩实拍。人物情景静帧和故事中的照片由 OpenAI ImageGen 生成，其他特写与录音来自不同地点。英式英语旁白由 <a href="https://huggingface.co/hexgrad/Kokoro-82M">Kokoro</a> 合成。配乐、车轮经过声和快门声由程序合成。</p>
+  <p>城市环境声取自 cori 的<a href="https://commons.wikimedia.org/wiki/File:Sunday_in_the_city_street_noise1.ogg">公有领域录音</a>。AntumDeluge 的<a href="https://commons.wikimedia.org/wiki/File:Rotating-bicycle-bell.wav">自行车铃声</a>按 <a href="https://creativecommons.org/publicdomain/zero/1.0/">CC0</a> 使用，经截取、降调、混响及双声道处理。</p>
+  <p>实拍画面与树叶环境声按 <a href="https://www.pexels.com/license/">Pexels 许可</a>使用，经选段、调色、变速或重新配音。素材来自
+    <a href="https://www.pexels.com/video/ripples-on-the-surface-of-a-body-of-water-in-daylight-2711114/">K（水面波光）</a>、
+    <a href="https://www.pexels.com/video/the-shanghai-bund-18864455/">lewei Wang（上海天际线）</a>、
+    <a href="https://www.pexels.com/video/close-up-shot-of-camera-lens-4181828/">Ricky Esquivel（镜头特写一）</a>、
+    <a href="https://www.pexels.com/video/sunlight-through-tree-branches-and-leaves-5437124/">K（林间透光）</a>、
+    <a href="https://www.pexels.com/video/close-up-video-of-green-leaves-on-a-windy-day-5049502/">Griffin Wooldridge（迎风的树叶）</a>、
+    <a href="https://www.pexels.com/video/surface-of-rippled-water-10802344/">Şaban Karabeli（水纹）</a>、
+    <a href="https://www.pexels.com/video/close-up-shot-of-a-camera-lens-4181829/">Ricky Esquivel（镜头特写二）</a>、
+    <a href="https://www.pexels.com/video/blinking-eye-close-up-7298096/">Kindel Media（眼睛特写）</a>、
+    <a href="https://www.pexels.com/video/green-leaves-on-a-tree-branch-1344346/">Zuzanna Musial（树叶环境声）</a>。</p>
+</ConceptFilm>
