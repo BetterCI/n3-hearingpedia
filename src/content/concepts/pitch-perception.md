@@ -9,7 +9,7 @@ aliases: ["pitch","音调感知","音高知觉","F0 pitch","periodicity pitch"]
 batch: 2
 status: "draft"
 depth: in-depth
-last_updated: "2026-10-05"
+last_updated: "2026-12-15"
 literature_checked_at: "2026-10-05"
 authors: ["AI 辅助编写"]
 references: ["oxenham-pitch-2023","glasberg-1990","oxenham-2004","hartmann-1990","abrams-pitch-cortex-2025","fung-pitch-development-2025","swanson-ci-pitch-2019","carlyon-temporal-2025","degroote-ci-pitch-2025","berg-ci-music-2025","zeng-2008","zhou-tle-2022","wang-ditone-2022","zhou-f0intfs-2023","li-covarying-2025","shackleton-1994","shepard-1964","shepard-1982"]

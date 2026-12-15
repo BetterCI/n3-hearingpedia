@@ -9,7 +9,7 @@ aliases: ["听觉错觉", "听觉错听", "auditory illusions", "听觉知觉错
 level: ["undergraduate", "graduate"]
 status: "draft"
 depth: "in-depth"
-last_updated: "2026-10-10"
+last_updated: "2026-12-15"
 literature_checked_at: "2026-10-10"
 authors: ["AI 辅助编写"]
 reviewer: null

@@ -1,0 +1,28 @@
+---
+import ConceptFilm from './ConceptFilm.astro';
+import { url } from '../lib/paths';
+---
+<ConceptFilm
+  slug="comparative-hearing"
+  filename="hunters-in-the-dark"
+  title="黑暗中的猎手"
+  duration="1 分 30 秒"
+  intro="蝙蝠怎样知道飞蛾还有多远？仓鸮又怎样在黑暗中找到猎物？把音量调到较低、舒适的水平，比较第 50 秒和第 52 秒的两组回声。哪一组的目标更近？"
+  track="sounds.zh-en.vtt"
+  trackLabel="蝙蝠叫声、模拟回声与环境声（中英）"
+>
+  <p>承接<a href={url('concepts/music-perception') + '#film'}>《还是那段旋律》</a>的珠江景色，片中重构了本文插画中的两种捕猎情景。广州夜景、动物镜头与录音分别取材。实录中蝙蝠的物种和猎物未经确认。</p>
+  <p>第 24 秒的声音取自 Kaldari 在美国宾夕法尼亚州录制的 <a href="https://commons.wikimedia.org/wiki/File:Bat_feeding_buzz.wav">Bat feeding buzz</a>（<a href="https://creativecommons.org/publicdomain/zero/1.0/">CC0</a>）。原作者已将录音放慢到原速的十分之一。片中做了选段、滤波、重采样、响度调整和淡化，语谱图按放慢后的录音绘制。</p>
+  <p>A、B 是独立合成的示范。假设目标静止、声速为 343 米/秒，距离为 2 米和 1 米时，回声往返分别约需 11.66 和 5.83 毫秒。片中把时间拉长 60 倍，两次回声的幅度都固定为发声的一半。仓鸮段的枯叶声为立体声拟音，动画放大了声音到达两耳的时间差。</p>
+  <p>蝙蝠、飞蛾、仓鸮与小鼠的情景静帧由 OpenAI ImageGen 辅助创作。回声传播和时延动画、虫鸣、翼声与枯叶声由程序生成。英式英语旁白由 <a href="https://huggingface.co/hexgrad/Kokoro-82M">Kokoro</a> 合成。</p>
+  <p>配乐使用 Alexander Holm 的 <a href="https://archive.org/details/SalamanderGrandPianoV3">Salamander Grand Piano V3</a> 录音采样，经 <a href="https://tonejs.github.io/audio/salamander/">Tone.js</a> 取得，按 <a href="https://creativecommons.org/licenses/by/3.0/">CC BY 3.0</a> 进行截取、移调、编排和混音。水声取自 Dsw4 的公有领域录音 <a href="https://commons.wikimedia.org/wiki/File:Waves.ogg">Waves</a>，经选段及滤波。</p>
+  <p>摄影及实拍素材按 <a href="https://www.pexels.com/license/">Pexels 许可</a>使用，经选段、裁切、变速、调色或重新配音。素材来自
+    <a href="https://www.pexels.com/zh-cn/photo/25865508/">jiahua zhou（珠江暮色）</a>、
+    <a href="https://www.pexels.com/photo/vivid-nighttime-cityscape-of-guangzhou-skyline-40748343/">Ricky Kwong（广州天际线）</a>、
+    <a href="https://www.pexels.com/photo/high-rise-building-during-night-time-5265116/">Vladyslav Dushenkovsky（广州塔夜景）</a>、
+    <a href="https://www.pexels.com/video/bats-on-flight-at-dusk-4148339/">D. krishna（黄昏的蝙蝠群）</a>、
+    <a href="https://www.pexels.com/video/bats-flying-in-the-sky-8294047/">Traveling on the Go（夜空中的蝙蝠）</a>、
+    <a href="https://www.pexels.com/video/close-up-video-of-water-ripples-5476220/">Dan Cristian Pădureț（水面波纹）</a>、
+    <a href="https://www.pexels.com/video/fallen-leaves-on-the-ground-5645686/">James Cheney（林地落叶）</a>、
+    <a href="https://www.pexels.com/video/owl-looking-at-camera-11427369/">Ammad Rasool（室内仓鸮特写）</a>。</p>
+</ConceptFilm>

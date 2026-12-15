@@ -1,0 +1,23 @@
+---
+import ConceptFilm from './ConceptFilm.astro';
+import { url } from '../lib/paths';
+---
+<ConceptFilm
+  slug="pitch-perception"
+  filename="the-missing-fundamental"
+  title="消失的基频"
+  duration="1 分 30 秒"
+  intro="林浩把录音台上的一根推子拉到底。第 19 秒和第 21 秒，留意两次听到的声音。变的是音高、音色，还是两者都有？片尾试着哼回那五个音。"
+  track="sounds.zh-en.vtt"
+  trackLabel="纯音组合、旋律与环境声（中英）"
+>
+  <p>故事接续<a href={url('concepts/timbre-perception') + '#film'}>《一根弦，两种声音》</a>。A 与 B 采用本文图 3 的频率组合。从 A 中去掉 200 Hz 后，余下的 400、600 和 800 Hz 分量叠加，波形仍每 5 毫秒重复一次。再去掉 600 Hz 得到 C，最短重复周期缩短到 2.5 毫秒。听者感到的音高可能随之升高一个八度。</p>
+  <p>A、B、C 均由程序合成，每段 1.72 秒，采用相同的响度目标。动画根据演示参数逐帧计算。末尾五个音各自保留了第 2、3、4 次谐波。</p>
+  <p>林浩、艾米莉和琴手为虚构人物。录音棚、夜景与人物静帧由 OpenAI ImageGen 辅助创作。推子音效和配乐编排由本系列制作。英式英语旁白由 <a href="https://huggingface.co/hexgrad/Kokoro-82M">Kokoro</a> 合成。</p>
+  <p>小提琴 G3、A3 和 C4 采样来自 <a href="https://github.com/sgossner/VSCO-2-CE">Versilian Studios Chamber Orchestra 2 Community Edition</a>（CC0），通过 <a href="https://github.com/nbrosowsky/tonejs-instruments/tree/master/samples/violin">nbrosowsky 的 tonejs-instruments 音色库</a> 取得。<a href="https://github.com/nbrosowsky/tonejs-instruments/blob/master/sample-source-info.txt">原库来源表</a>列明了小提琴采样来源。雨声来自 <a href="https://commons.wikimedia.org/wiki/File:Rain_%281%29.ogg">ezwa · Rain</a>（公有领域），经过滤波、选段及混音。</p>
+  <p>摄影及实拍素材按 <a href="https://www.pexels.com/license/">Pexels 许可</a>使用，经选段、裁切、变速、调色或重新配音。素材来自
+    <a href="https://www.pexels.com/video/playing-violin-6670723/">Tima Miroshnichenko（小提琴）</a>、
+    <a href="https://www.pexels.com/video/close-up-view-of-a-person-working-on-a-mixing-console-5657846/">cottonbro studio（调音台）</a>、
+    <a href="https://www.pexels.com/video/trees-rainy-rain-macro-4019397/">Camilo Hernández（雨窗）</a>、
+    <a href="https://www.pexels.com/video/close-up-on-rain-drops-on-window-10058884/">Bruchin Noeka（雨滴与叶片）</a>。</p>
+</ConceptFilm>

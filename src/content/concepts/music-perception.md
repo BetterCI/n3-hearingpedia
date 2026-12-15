@@ -9,7 +9,7 @@ aliases: ["音乐知觉", "乐音感知", "music perception", "musical perceptio
 level: ["undergraduate", "graduate"]
 status: "draft"
 depth: "in-depth"
-last_updated: "2026-10-10"
+last_updated: "2026-12-15"
 literature_checked_at: "2026-10-10"
 authors: ["AI 辅助编写"]
 reviewer: null

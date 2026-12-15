@@ -12,6 +12,11 @@ import ListeningEffortFilm from '../../components/ListeningEffortFilm.astro';
 import SpatialHearingFilm from '../../components/SpatialHearingFilm.astro';
 import RoomAcousticsFilm from '../../components/RoomAcousticsFilm.astro';
 import SpeechIntelligibilityFilm from '../../components/SpeechIntelligibilityFilm.astro';
+import AuditoryIllusionFilm from '../../components/AuditoryIllusionFilm.astro';
+import TimbrePerceptionFilm from '../../components/TimbrePerceptionFilm.astro';
+import PitchPerceptionFilm from '../../components/PitchPerceptionFilm.astro';
+import MusicPerceptionFilm from '../../components/MusicPerceptionFilm.astro';
+import ComparativeHearingFilm from '../../components/ComparativeHearingFilm.astro';
 import ConceptShareDialog from '../../components/ConceptShareDialog.astro';
 import LearningContext from '../../components/LearningContext.astro';
 import { references, accessLabels } from '../../data/references';
@@ -79,6 +84,11 @@ if (['reviewed','stable'].includes(data.status) && (!data.reviewer || !data.revi
         {data.slug === 'spatial-hearing' && <SpatialHearingFilm />}
         {data.slug === 'room-acoustics' && <RoomAcousticsFilm />}
         {data.slug === 'speech-intelligibility' && <SpeechIntelligibilityFilm />}
+        {data.slug === 'auditory-illusion' && <AuditoryIllusionFilm />}
+        {data.slug === 'timbre-perception' && <TimbrePerceptionFilm />}
+        {data.slug === 'pitch-perception' && <PitchPerceptionFilm />}
+        {data.slug === 'music-perception' && <MusicPerceptionFilm />}
+        {data.slug === 'comparative-hearing' && <ComparativeHearingFilm />}
         <div class="wiki-content">
           <details class="wiki-infobox" aria-label={data.kind==='person'?'人物信息':'术语信息'} data-pagefind-ignore open>
             <summary class="infobox-heading">{data.title}<small>{data.english} · {data.kind==='person'?'人物与研究信息':'术语信息与图示'}</small></summary>

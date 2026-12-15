@@ -9,7 +9,7 @@ aliases: ["动物听觉对人类听觉研究的启示", "比较听觉研究", "c
 level: ["undergraduate", "graduate"]
 status: draft
 depth: "in-depth"
-last_updated: "2026-10-12"
+last_updated: "2026-12-15"
 literature_checked_at: "2026-10-10"
 authors: ["AI 辅助编写"]
 reviewer: null

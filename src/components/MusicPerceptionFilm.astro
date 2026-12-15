@@ -1,0 +1,27 @@
+---
+import ConceptFilm from './ConceptFilm.astro';
+import { url } from '../lib/paths';
+---
+<ConceptFilm
+  slug="music-perception"
+  filename="the-same-tune"
+  title="还是那段旋律"
+  duration="1 分 30 秒"
+  intro="广州珠江边，晓晴用手机录下外公拉高胡的五个音。回到家，她在钢琴上换了个调。先听 A 和 B，再比较 B 和 C。你能找出哪一个音变了吗？"
+  track="sounds.zh-en.vtt"
+  trackLabel="高胡、钢琴与哼唱（中英）"
+>
+  <p>片中的五个音沿用<a href={url('concepts/pitch-perception') + '#film'}>《消失的基频》</a>结尾的节奏和旋律走向，按十二平均律改编。比较方法取自本文图 1。B 把 A 的每个音升高五个半音，C 只把 B 的第三个音再升高三个半音。三段的升降方向相同，第二次改动却改变了两个相邻音程。</p>
+  <p>四次试听使用同一组钢琴采样、相同的节奏与响度目标。高胡音色由谐波、滑音、揉弦和弓弦摩擦声合成。片尾的哼唱也由程序合成。钢琴实拍画面与录音分开制作。</p>
+  <p>钢琴采用 Alexander Holm 的 <a href="https://archive.org/details/SalamanderGrandPianoV3">Salamander Grand Piano V3</a>，按 <a href="https://creativecommons.org/licenses/by/3.0/">CC BY 3.0</a> 使用。单音取自 <a href="https://tonejs.github.io/audio/salamander/">Tone.js 采样库</a>，经截取、移调、包络调整、编排和混音。</p>
+  <p>陈伯与晓晴是虚构人物。江边榕树下的演奏场景、西关老宅及人物静帧由 OpenAI ImageGen 辅助创作。片头和片尾采用广州实景照片，水面、树影、茶具和琴键的近景取自不同地点。英式英语旁白由 <a href="https://huggingface.co/hexgrad/Kokoro-82M">Kokoro</a> 合成。</p>
+  <p>鸟声取自 Dengis Chantal 的 <a href="https://commons.wikimedia.org/wiki/File:Parus_major_15mars2011.ogg">Parus major 15mars2011</a>，按 <a href="https://creativecommons.org/licenses/by/3.0/">CC BY 3.0</a> 选段、滤波与混音。水声取自 Dsw4 的 <a href="https://commons.wikimedia.org/wiki/File:Waves.ogg">Waves</a>，倒茶声取自 chocoholic 的 <a href="https://commons.wikimedia.org/wiki/File:Pouring_iced_tea.ogg">Pouring iced tea</a>，均为公有领域录音，经过选段、滤波和混音。</p>
+  <p>摄影及实拍素材按 <a href="https://www.pexels.com/license/">Pexels 许可</a>使用，经选段、裁切、变速、调色或重新配音。素材来自
+    <a href="https://www.pexels.com/photo/aerial-view-of-expressway-1720029/">戴宇扬（广州日出航拍）</a>、
+    <a href="https://www.pexels.com/zh-cn/photo/25865508/">jiahua zhou（广州天际线与珠江）</a>、
+    <a href="https://www.pexels.com/video/close-up-video-of-green-leaves-on-a-windy-day-5049502/">Griffin Wooldridge（风中的树叶）</a>、
+    <a href="https://www.pexels.com/video/close-up-video-of-water-ripples-5476220/">Dan Cristian Pădureț（水面涟漪）</a>、
+    <a href="https://www.pexels.com/video/finger-sliding-over-piano-keys-10222216/">cottonbro studio（琴键）</a>、
+    <a href="https://www.pexels.com/video/extreme-close-up-of-a-hand-playing-the-piano-7502172/">Boris Pavlikovsky（钢琴演奏特写）</a>、
+    <a href="https://www.pexels.com/video/close-up-video-of-tea-cup-and-tea-pot-10326735/">Supercreat Huang（茶杯与茶壶）</a>。</p>
+</ConceptFilm>

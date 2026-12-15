@@ -1,0 +1,23 @@
+---
+import ConceptFilm from './ConceptFilm.astro';
+import { url } from '../lib/paths';
+---
+<ConceptFilm
+  slug="timbre-perception"
+  filename="one-string-two-voices"
+  title="一根弦，两种声音"
+  duration="1 分 30 秒"
+  intro="雨停了，隔壁琴房传来一声拨弦。第 23 秒和第 30 秒，同一根小提琴弦先后响了两次。听听每个音怎样开始，又怎样消失。"
+  track="sounds.zh-en.vtt"
+  trackLabel="琴声、合成音与环境声（中英）"
+>
+  <p>故事接续<a href={url('concepts/auditory-illusion') + '#film'}>《雨中长音》</a>。两段琴声取自爱荷华大学电子音乐工作室 Lawrence Fritts 主持的<a href="https://theremin.music.uiowa.edu/mis.html">乐器采样项目</a>。<a href="https://theremin.music.uiowa.edu/MISviolin2012.html">Leonid Iogansen 用同一把 Nicolai Tambovsky（1998）小提琴演奏</a>，两次都用 G 弦空弦音 G3，标称基频约 196 Hz。录音经截取、重采样和电平调整。波形按各自峰值缩放，不能用于比较绝对响度。</p>
+  <p>随后四段合成音取自本文，基频均为 200 Hz。A、B 两种声音的谐波强弱比例不同。第二轮把两者的起音时间从 20 毫秒延长到 200 毫秒，虚线保留第一轮的起音曲线。</p>
+  <p>故事设定在深圳华侨城创意文化园。林浩、Emily 和琴手均为虚构角色。人物、琴房、街巷、琴桥与指尖特写由 OpenAI ImageGen 辅助创作。实拍镜头与演奏录音分开取材。水滴撞击声、快门声、配乐及图示由本系列制作。英式英语旁白由 <a href="https://huggingface.co/hexgrad/Kokoro-82M">Kokoro</a> 合成。</p>
+  <p>环境声选用 Ezwa 的公有领域录音 <a href="https://commons.wikimedia.org/wiki/File:Rainthunderandbirds.ogg">Rain, thunder and birds</a>，经选段、滤波、淡入淡出和混音。</p>
+  <p>摄影及实拍素材按 <a href="https://www.pexels.com/license/">Pexels 许可</a>使用，经选段、裁切、变速、调色或重新配音。素材来自
+    <a href="https://www.pexels.com/video/sunlight-through-tree-branches-and-leaves-5437124/">K（林间透光）</a>、
+    <a href="https://www.pexels.com/video/water-droplets-falling-from-a-roof-9454925/">Kush Mani（屋檐滴水）</a>、
+    <a href="https://www.pexels.com/video/dust-motes-floating-5234909/">Taryn Elliott（光中的微尘）</a>、
+    <a href="https://www.pexels.com/video/playing-violin-6670723/">Tima Miroshnichenko（小提琴弓奏特写）</a>。</p>
+</ConceptFilm>

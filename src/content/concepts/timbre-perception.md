@@ -8,7 +8,7 @@ tags: [timbre, spectral-centroid, attack-time, multidimensional-scaling, sound-i
 aliases: [音色, 音色知觉, 音色空间, timbre space, tone color, timbral brightness]
 status: draft
 depth: in-depth
-last_updated: "2026-10-09"
+last_updated: "2026-12-15"
 literature_checked_at: "2026-10-09"
 authors: ["AI 辅助编写"]
 reviewer: null

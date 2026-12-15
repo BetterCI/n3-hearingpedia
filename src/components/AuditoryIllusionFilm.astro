@@ -1,0 +1,24 @@
+---
+import ConceptFilm from './ConceptFilm.astro';
+import { url } from '../lib/paths';
+---
+<ConceptFilm
+  slug="auditory-illusion"
+  filename="a-note-in-the-rain"
+  title="雨中长音"
+  duration="1 分 30 秒"
+  intro="深圳的画廊里，林浩戴上耳机。把音量调到较低、舒适的水平，依次听第 22、32、43 秒开始的三段声音。哪一段里的长音听起来没有中断？"
+  track="sounds.zh-en.vtt"
+  trackLabel="长音与环境声（中英）"
+>
+  <p>故事接续<a href={url('concepts/speech-intelligibility') + '#film'}>《画面之外》</a>。三段声音取自本文的连续性错觉示例，长音的频率为 1,000 Hz。三段中有两段删掉了完全相同的三小段纯音。A 留下静音，B 只在缺口处填入噪声，C 则在完整的长音上叠加相同的噪声。</p>
+  <p>三段试听采用相同的增益，不加配乐或旁白。片中动画按本文图 1 绘制，说明信号的构成。每个人的听感可能不同，无需为听出效果而调高音量。</p>
+  <p>林浩和 Emily 是虚构人物。画廊、人物和白鹭照片由 OpenAI ImageGen 辅助创作。片头沿用上一期的照片和语音。钢琴与弦乐配乐、耳机触碰声和动画由本系列制作。实拍雨景与环境声来自不同地点。英式英语旁白与 Emily 的声音由 <a href="https://huggingface.co/hexgrad/Kokoro-82M">Kokoro</a> 合成。</p>
+  <p>公有领域录音经选段、滤波和混音。环境声来自<a href="https://commons.wikimedia.org/wiki/File:On_a_pebble_beach.ogg">earthcalling · On a pebble beach</a>、<a href="https://commons.wikimedia.org/wiki/File:Rain_%281%29.ogg">ezwa · Rain</a>、<a href="https://commons.wikimedia.org/wiki/File:Rainthunderandbirds.ogg">Ezwa · Rain, thunder and birds</a>。</p>
+  <p>摄影及实拍素材按 <a href="https://www.pexels.com/license/">Pexels 许可</a>使用，经选段、裁切、变速、调色或重新配音。素材来自
+    <a href="https://www.pexels.com/video/raindrops-falling-on-a-puddle-in-a-brick-road-6167245/">Al d’Vilas（砖路水洼）</a>、
+    <a href="https://www.pexels.com/video/slow-motion-video-of-raindrops-7949070/">Wayne Speedy（慢镜头雨滴）</a>、
+    <a href="https://www.pexels.com/video/trees-rainy-rain-macro-4019397/">Camilo Hernández（雨窗）</a>、
+    <a href="https://www.pexels.com/video/close-up-on-rain-drops-on-window-10058884/">Bruchin Noeka（雨窗前的叶片）</a>、
+    <a href="https://www.pexels.com/video/sunlight-through-tree-branches-and-leaves-5437124/">K（林间透光）</a>。</p>
+</ConceptFilm>
