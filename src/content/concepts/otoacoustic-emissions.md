@@ -9,7 +9,7 @@ level: ["undergraduate", "graduate"]
 aliases: ["OAE", "耳声发射测量"]
 status: "draft"
 depth: "in-depth"
-last_updated: "2026-11-06"
+last_updated: "2026-12-15"
 authors: ["AI 辅助编写"]
 reviewer: null
 reviewed_at: null

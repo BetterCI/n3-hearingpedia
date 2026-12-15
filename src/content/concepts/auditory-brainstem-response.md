@@ -7,7 +7,7 @@ categories: ["audiology","neuroscience"]
 tags: ["auditory-brainstem-response"]
 aliases: ["ABR","脑干听觉诱发电位","BAEP","电诱发听觉脑干反应","eABR"]
 status: draft
-last_updated: "2026-11-06"
+last_updated: "2026-12-15"
 authors: ["AI 辅助编写"]
 references: ["jewett-abr-1971","picton-aep-1974","asha-abr","core-upgrade-abr-gorga","core-upgrade-jcih-2019","verhulst-model-2018","core-upgrade-abr-don","core-upgrade-stapells","core-upgrade-dau-chirp","core-upgrade-bsa-newborn","core-upgrade-jcih-faq","core-upgrade-bsa-current","core-upgrade-bsa-abr-adult","core-upgrade-abr-starr","core-upgrade-abr-human","kujawa-synaptopathy-2009","guest-synaptopathy-2018","widmann-2015","jennings-chirp-2026"]
 batch: 3

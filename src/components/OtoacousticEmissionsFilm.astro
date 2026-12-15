@@ -1,0 +1,19 @@
+---
+import ConceptFilm from './ConceptFilm.astro';
+import GuangzhouFilmCredits from './GuangzhouFilmCredits.astro';
+import { url } from '../lib/paths';
+---
+<ConceptFilm
+  slug="otoacoustic-emissions"
+  filename="the-sound-within"
+  title="耳朵也会发出声音"
+  duration="1 分 50 秒"
+  intro="送进耳朵两个音，麦克风为什么可能收到第三个音？把音量调到舒适的水平，先听第 30 秒的两个输入音，再听第 87 秒单独合成的第三个音。它更高，还是更低？"
+  track="sounds.zh-en.vtt"
+  trackLabel="单音、双音与配乐提示（中英）"
+>
+  <p>本片以畸变产物耳声发射为例。输入音为 1000 Hz 和 1200 Hz，一种常见的畸变产物频率为 2 × 1000 − 1200 = 800 Hz。示范音均为合成，响度经过调整。无需在双音中自己听出第三个音，请勿用示范音自测听力。</p>
+  <p>睡眠状态下的筛查说明转述自<a href="https://gzdaily.dayoo.com/pc/html/2021-03/05/content_880_747051.htm">《广州日报》2021 年 3 月 5 日的报道</a>。耳道和中耳状况也会影响记录。若初筛未通过，请按筛查机构的安排复查或进一步评估。详见 <a href="https://www.asha.org/practice-portal/professional-issues/newborn-hearing-screening/">ASHA 新生儿听力筛查指南</a>。</p>
+  <p>如果把耳道里的麦克风换成贴在皮肤上的电极，又能记录到什么？继续观看<a href={url('concepts/auditory-brainstem-response') + '#film'}>《声音之后的十毫秒》</a>。</p>
+  <GuangzhouFilmCredits><a href="https://www.pexels.com/photo/aerial-view-of-expressway-1720029/">戴宇扬</a></GuangzhouFilmCredits>
+</ConceptFilm>

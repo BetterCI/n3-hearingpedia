@@ -1,0 +1,19 @@
+---
+import ConceptFilm from './ConceptFilm.astro';
+import GuangzhouFilmCredits from './GuangzhouFilmCredits.astro';
+import { url } from '../lib/paths';
+---
+<ConceptFilm
+  slug="auditory-brainstem-response"
+  filename="the-first-ten-milliseconds"
+  title="声音之后的十毫秒"
+  duration="2 分钟"
+  intro="宝宝熟睡时，头皮上的电极能记录到什么？一声短响后，微弱的反应藏在起伏的曲线里。看到第 84 秒，试着找一找两组曲线上哪些波峰出现在相近的时刻。"
+  track="sounds.zh-en.vtt"
+  trackLabel="模拟短声与配乐提示（中英）"
+>
+  <p>在<a href={url('concepts/otoacoustic-emissions') + '#film'}>《耳朵也会发出声音》</a>里，麦克风拾取耳道中的声音。这一集跟随听神经和脑干的活动，看电极怎样记录微小的电位变化。</p>
+  <p>片中短声与波形均为教学模拟。按短声起点对齐后，依次显示 1、10、100 和 1000 次记录的平均结果，再把同一批记录按奇偶分成两组，各取 500 次的平均，比较波峰出现的时间。</p>
+  <p>十毫秒是本例采用的观察窗。年龄、刺激类型和声级等都会影响波峰时间。图中的峰位不作临床参考，曲线重合也不能用来判定筛查通过。有关自动筛查和后续评估，见 <a href="https://www.asha.org/practice-portal/professional-issues/newborn-hearing-screening/">ASHA 新生儿听力筛查指南</a>。</p>
+  <GuangzhouFilmCredits><a href="https://www.pexels.com/zh-cn/photo/25865508/">jiahua zhou</a></GuangzhouFilmCredits>
+</ConceptFilm>
