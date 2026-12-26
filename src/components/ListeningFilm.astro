@@ -5,14 +5,12 @@ import { filmAnchor } from '../data/film-catalog';
 import { url } from '../lib/paths';
 
 interface Props { concept: string }
-const index = films.findIndex(f => f.concept === Astro.props.concept);
-const film = films[index];
-const next = films[index + 1];
-const previous = films[index - 1];
-// The original continuity illusion film keeps its existing #film link.
-const watch = (f: typeof film) => url('concepts/' + f.concept) + '#' + filmAnchor(f);
+// Keep neighbours in publication order even when a concept has multiple films.
+const matches = films.flatMap((film, i) => film.concept === Astro.props.concept
+  ? [{film, previous: films[i - 1], next: films[i + 1]}] : []);
+const watch = (f: typeof films[number]) => url('concepts/' + f.concept) + '#' + filmAnchor(f);
 ---
-{film && (
+{matches.map(({film, previous, next}) => (
   <ConceptFilm
     id={filmAnchor(film)}
     slug={film.slug}
@@ -38,7 +36,7 @@ const watch = (f: typeof film) => url('concepts/' + f.concept) + '#' + filmAncho
     ))}。按 <a href="https://www.pexels.com/license/">Pexels 许可</a>选段、裁切和配音，未使用原声。</p>
     <p>情景示意图由 OpenAI ImageGen 辅助制作。英文旁白使用 <a href="https://huggingface.co/hexgrad/Kokoro-82M">Kokoro</a> 合成，图形和声音演示由本栏目制作。本片仅供科普，请在舒适的音量下收听。</p>
   </ConceptFilm>
-)}
+))}
 <style>
   nav { display: flex; align-items: baseline; justify-content: space-between; flex-wrap: wrap; gap: 8px 18px; margin: 14px 0; font-size: 14px; }
   nav span { color: var(--muted); font-size: 13px; }

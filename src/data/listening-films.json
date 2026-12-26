@@ -558,5 +558,159 @@
         "href": "https://www.pexels.com/video/20559735/"
       }
     ]
+  },
+  {
+    "episode": 31,
+    "concept": "auditory-illusion",
+    "slug": "stream-bounce",
+    "filename": "did-they-bounce",
+    "title": "撞上了吗？",
+    "intro": "两个白点迎面而来。它们穿过了彼此，还是撞了一下又弹开了？先看两遍，再决定。",
+    "trackLabel": "两次演示中的圆点和轻响（中英）",
+    "notes": "前三次演示使用相同的圆点轨迹，每次 72 帧。第一遍无声，第二遍在重合时加一声轻响，第三遍把轻响推迟 0.30 秒。这个延时为短片演示所选，原研究的实验条件有所不同。每个人的观察都可能不同，蓝牙延迟也可能影响体验。点击声由程序合成。",
+    "sources": [
+      {
+        "label": "Sekuler、Sekuler 与 Lau（1997）· Sound alters visual motion perception，Nature",
+        "href": "https://www.nature.com/articles/385308a0"
+      },
+      {
+        "label": "论文全文 · 作者公开版",
+        "href": "https://people.brandeis.edu/~sekuler/papers/SekulerNature1997.pdf"
+      }
+    ],
+    "footage": [
+      {
+        "label": "Pexels 853830",
+        "href": "https://www.pexels.com/video/853830/"
+      },
+      {
+        "label": "Pexels 853958",
+        "href": "https://www.pexels.com/video/853958/"
+      }
+    ]
+  },
+  {
+    "episode": 32,
+    "concept": "timbre-perception",
+    "slug": "sound-and-texture",
+    "filename": "one-bite-two-crunches",
+    "title": "一片薯片，两种味道？",
+    "intro": "一声像刚开袋，另一声呢？依次听 A 和 B，猜猜哪一片薯片更脆。",
+    "trackLabel": "薯片脆响与重放（中英）",
+    "notes": "从同一段由 Sound 合成的薯片脆响中截取 0.92 秒，分别减弱、增强高频，再匹配均方根电平。频谱图根据两版声音计算。片中观众只听声音，原研究中的参与者实际咬了薯片，评价酥脆感与新鲜感。片名里的“味道”是个悬念，结尾把口感和咸淡分开。",
+    "sources": [
+      {
+        "label": "Zampini 与 Spence（2004）· The Role of Auditory Cues in Modulating the Perceived Crispness and Staleness of Potato Chips",
+        "href": "https://doi.org/10.1111/j.1745-459X.2004.080403.x"
+      }
+    ],
+    "footage": [
+      {
+        "label": "Pexels 6201669",
+        "href": "https://www.pexels.com/video/6201669/"
+      },
+      {
+        "label": "Pexels 4872859",
+        "href": "https://www.pexels.com/video/4872859/"
+      },
+      {
+        "label": "Pexels 7255749",
+        "href": "https://www.pexels.com/video/7255749/"
+      }
+    ]
+  },
+  {
+    "episode": 33,
+    "concept": "vibrations-and-acoustics",
+    "slug": "air-column-resonance",
+    "filename": "is-it-almost-full",
+    "title": "杯子快满了吗？",
+    "intro": "只听两段水声，哪一段更接近倒满的那一刻？选好后，再看水面上方的空气柱和频谱里的亮线。",
+    "trackLabel": "倒水声与重放（中英）",
+    "notes": "两段试听取自同一段由 Sound 合成的倒水声，片头把结尾放在开头之前。两段各 1.57 秒，淡入淡出后再匹配均方根电平。水声中突出了直筒杯空气柱的轴向共鸣。画面里的频谱来自本片水声，金线是按杯中剩余空气高度计算的模型轨迹。模拟取杯高 17 厘米、内半径 3.4 厘米，水高从 1.1 厘米升至 14.4 厘米，采用论文式（2）的开口端修正。不同容器的共鸣会有差异，听声猜水位只作定性演示。",
+    "sources": [
+      {
+        "label": "Bagad 等（2024）· The Sound of Water，论文第 3.1 节",
+        "href": "https://arxiv.org/html/2411.11222v1#S3.SS1"
+      },
+      {
+        "label": "论文摘要与作者信息",
+        "href": "https://arxiv.org/abs/2411.11222"
+      }
+    ],
+    "footage": [
+      {
+        "label": "Pexels 5697638",
+        "href": "https://www.pexels.com/video/5697638/"
+      },
+      {
+        "label": "Pexels 4392069",
+        "href": "https://www.pexels.com/video/4392069/"
+      },
+      {
+        "label": "Pexels 4753089",
+        "href": "https://www.pexels.com/video/4753089/"
+      }
+    ]
+  },
+  {
+    "episode": 34,
+    "concept": "sound-waves-and-propagation",
+    "slug": "doppler-effect",
+    "filename": "as-the-train-goes-by",
+    "title": "列车经过的那一秒",
+    "intro": "站在站台上，听见汽笛声拐了个弯。坐在驾驶室的司机，也会听到同样的变化吗？",
+    "trackLabel": "列车与汽笛声（中英）",
+    "notes": "同一音源的基频设为 360 Hz。假定空气静止，声速为每秒 343 米，列车沿直线以每秒 36 米匀速行驶，固定听者离声源轨迹 13 米。按传播距离和到达时间合成站台声音，音高从约 402 Hz 滑至 326 Hz。驾驶室段只演示随车同速的听者听到的稳定音高。波峰慢放刻意放大间距差异，列车与站台的画面比例只作示意。汽笛由程序合成，车站环境声由 Sound 合成。",
+    "sources": [
+      {
+        "label": "OpenStax · University Physics, Volume 1，第 17.7 节 The Doppler Effect",
+        "href": "https://openstax.org/books/university-physics-volume-1/pages/17-7-the-doppler-effect"
+      }
+    ],
+    "footage": [
+      {
+        "label": "Pexels 15217967",
+        "href": "https://www.pexels.com/video/15217967/"
+      },
+      {
+        "label": "Pexels 5593088",
+        "href": "https://www.pexels.com/video/5593088/"
+      }
+    ]
+  },
+  {
+    "episode": 35,
+    "concept": "signals-and-systems",
+    "slug": "active-noise-cancellation",
+    "filename": "when-the-world-goes-quiet",
+    "title": "世界突然安静了",
+    "intro": "列车还在开，车厢里的低鸣却轻了。耳机又发出了什么声音？低音消失时，请保持原来的音量。",
+    "trackLabel": "车厢低鸣、低音和钥匙声（中英）",
+    "notes": "车厢低鸣和钥匙声由 Sound 合成，片中用滤波模拟低鸣减弱。中段用 220 Hz 纯音演示理想条件下一个位置的声压叠加，先对齐，再把反向波推迟 0.45 毫秒。延时是为演示选取的数值，影片未测量任何耳机。低音消失时请保持原音量。",
+    "sources": [
+      {
+        "label": "密歇根大学 · 主动降噪技术简报（PDF）",
+        "href": "https://cad3e.eecs.umich.edu/techbriefs/tb22.pdf"
+      },
+      {
+        "label": "亚琛工业大学 · Active Noise Control",
+        "href": "https://www.iks.rwth-aachen.de/en/research/audio/active-noise-control/"
+      },
+      {
+        "label": "南加州大学 Illumin · 降噪耳机的工作方式",
+        "href": "https://illumin.usc.edu/engineering-healthy-silence-using-noise-cancelling-headphones-to-block-harmful-sound/"
+      }
+    ],
+    "footage": [
+      {
+        "label": "Pexels 11939557",
+        "href": "https://www.pexels.com/video/11939557/"
+      },
+      {
+        "label": "Pexels 5593088",
+        "href": "https://www.pexels.com/video/5593088/"
+      }
+    ]
   }
 ]

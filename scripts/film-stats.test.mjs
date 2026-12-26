@@ -182,14 +182,17 @@ test('film report excludes page views, combines pages and uses all starts as the
 });
 
 test('film catalogue has contiguous episodes, unique players and local thumbnails', async () => {
-  assert.ok(filmCatalog.length >= 25);
+  assert.ok(filmCatalog.length >= 35);
   assert.equal(new Set(filmCatalog.map(f => f.slug)).size, filmCatalog.length);
+  const players = filmCatalog.map(f => f.concept + '#' + filmAnchor(f));
+  assert.equal(new Set(players).size, filmCatalog.length);
   for (const [i, film] of filmCatalog.entries()) {
     assert.equal(film.episode, i + 1);
     await access(new URL('../public/video/' + film.slug + '/thumb.webp', import.meta.url));
   }
   const illusions = filmCatalog.filter(f => f.concept === 'auditory-illusion');
-  assert.deepEqual(illusions.map(filmAnchor), ['film', 'film-shepard-scale']);
+  assert.deepEqual(illusions.map(filmAnchor).slice(0, 3), ['film', 'film-shepard-scale', 'film-stream-bounce']);
+  assert.ok(players.includes('timbre-perception#film-sound-and-texture'));
 });
 
 test('only approved film metrics reach the two public windows', async () => {

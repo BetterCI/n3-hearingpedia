@@ -35,6 +35,11 @@ const activities: Record<string, {lab?: string; task: string}> = {
   'speech-audiometry': { lab: 'speech-bands', task: '用频带删减演示听到声音与认出词语的差别。你还能认出几个词？' },
   'cochlear-implant-programming-and-mapping': { lab: 'electric-range', task: '固定包络，更换教学映射并观察输出范围。这个模型没有包含哪些个体信息？' },
   'auditory-attention-decoding': { lab: 'eeg-tracking', task: '改变模拟噪声，观察相关峰位置。追问要判断正在注意哪段语音，还需比较哪些候选信号？' },
+  'stream-bounce': { task: '分别回看第 6、13 和 46 秒的两点运动。哪一遍更像发生了碰撞？再静音看一次，比较自己的判断。' },
+  'sound-and-texture': { lab: 'timbre', task: '先听第 38 秒的两声脆响。再到音色实验里，保持基频和起音不变，调整高频成分，听听声音的明暗怎么变。' },
+  'air-column-resonance': { lab: 'spectrogram', task: '看第 56 秒开始的频谱，找出随水面上升的亮线。再用自己的声音从低音滑到高音，观察语谱图里的曲线。' },
+  'doppler-effect': { task: '从第 23 秒和第 30 秒各听一次汽笛。哪一次音高在变？回看慢镜头，比较车头前方和车尾后方的波峰间距。' },
+  'active-noise-cancellation': { task: '保持音量不变，对比第 47 秒和第 56 秒的低音。把反向声波稍微推迟后，两条波形相加还会得到一条水平线吗？' },
 };
 
 export const lessons = filmCatalog.map(film => {
