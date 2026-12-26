@@ -6,6 +6,12 @@
 
 网站地址：<https://betterci.github.io/n3-hearingpedia/>
 
+## v1.2.0 · 搜索、导航与词条阅读
+
+首页输入时给出跨类型建议。在其他页面点击页顶搜索或按 Ctrl / ⌘ + K，使用方向键选择建议，直接回车进入全站搜索。搜索建议和完整目录都由 `src/lib/search-catalog.ts` 生成，详情页的正文索引由 Pagefind 在构建时生成。概念目录可组合使用 `q`、`area`、`domain`、`film=1` 和 `lab=1`，例如[同时带短片与实验的测量词条](https://betterci.github.io/n3-hearingpedia/explore/?area=measurement&film=1&lab=1)。
+
+词条目录随阅读位置显示当前小节，插图可以放大，点正文引文可预览出处。短片按期数或名称查找，实验按条件筛选。搜索与筛选无需登录，不建立个人学习档案。
+
 ## v1.1.0 · 从试听到对照实验
 
 首页试听与拍频、音色、缺失基频实验共用 `src/lib/studio/listening-presets.ts` 中的预设。可用 `?compare=A`、`?compare=B` 或 `?compare=C` 直接打开某一组。复位会恢复进入实验时的参数。选组不会自动播放，试听和切换不需要账号。详见[更新记录](CHANGELOG.md)。

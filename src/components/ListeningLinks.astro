@@ -1,0 +1,40 @@
+---
+import { examples, trace } from '../lib/daily-sounds';
+import { lessonFor } from '../lib/film-lessons';
+import { url } from '../lib/paths';
+
+const links = examples.map(example => {
+  const lab = lessonFor(example.film).lab!;
+  const variant = example.variants[1];
+  return { title: lab.title, topic: example.topic, path: url('lab/' + lab.id) + '?compare=B',
+    line: trace(variant.tones, example.window), name: variant.name };
+});
+---
+<nav class="listening" aria-label="入门试听实验">
+  <h2>从试听开始</h2>
+  {links.map(({path, topic, title, line, name}) => (
+    <a href={path} aria-label={topic + ' · ' + name + '，进入' + title}>
+      <strong>{topic}</strong>
+      <span>{name}</span>
+      <svg viewBox="0 0 400 72" preserveAspectRatio="none" aria-hidden="true">
+        <path d="M0 36H400" stroke="currentColor" opacity=".25" />
+        <path d={line} fill="none" stroke="currentColor" stroke-width="1.6" vector-effect="non-scaling-stroke" />
+      </svg>
+      <span aria-hidden="true">→</span>
+    </a>
+  ))}
+</nav>
+<style>
+  .listening{border-radius:18px;background:radial-gradient(ellipse at 96% 0%,#4e457e,transparent 70%),#24233d;color:white;padding:20px 24px 12px;box-shadow:0 18px 46px -28px #30275199}
+  h2{font-size:13px;letter-spacing:.05em;color:#dfd7f9;margin:0 0 6px}
+  a{display:grid;grid-template-columns:auto 6em minmax(0,1fr) auto;align-items:center;gap:18px;min-height:52px;font-size:14px}
+  a+a{border-top:1px solid #ffffff20}
+  strong{font-size:16px}span{color:#ddd9f2}span:last-child{font-size:19px;color:#b8afde}
+  a:focus-visible{outline:2px solid #9de7db;outline-offset:2px}
+  svg{width:100%;height:40px;color:#9de7db}
+  a:nth-of-type(2) svg{color:#c8b2ff}
+  a:nth-of-type(3) svg{color:#ffcb91}
+  a:is(:hover,:focus-visible) span{color:white}
+  a:is(:hover,:focus-visible) svg{filter:drop-shadow(0 0 4px currentColor)}
+  @media(max-width:540px){.listening{padding:16px 18px 6px}a{gap:10px;grid-template-columns:auto 5em minmax(0,1fr) auto;font-size:13px}strong{font-size:14px}}
+</style>

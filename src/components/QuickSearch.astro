@@ -1,0 +1,40 @@
+---
+import {asset, url} from '../lib/paths';
+---
+<dialog id="quick-search" aria-labelledby="quick-label" data-index={asset('search-index.json')} data-pagefind-ignore>
+  <div class="quick-title">
+    <h2 id="quick-label">全站搜索</h2>
+    <button type="button" aria-label="关闭搜索">×</button>
+  </div>
+  <form class="hero-search" action={url('search')} role="search">
+    <input id="quick-query" type="search" name="q" placeholder="输入中文、英文或缩写" aria-label="搜索全站内容" autocomplete="off" autofocus />
+    <button type="submit">搜索</button>
+  </form>
+  <div id="quick-options" class="instant-list" role="listbox" aria-label="搜索建议" hidden></div>
+  <p id="quick-status" role="status">试试 OAE、声码器、缺失基频</p>
+  <nav aria-label="浏览更多内容"><a href={url('explore')}>概念目录</a><a href={url('topics')}>研究专题</a><a id="quick-all" href={url('search')}>全部搜索结果 →</a></nav>
+</dialog>
+<script>import '../scripts/quick-search';</script>
+<style>
+  #quick-search{width:min(610px,94vw);max-width:none;max-height:84dvh;overscroll-behavior:contain;margin:clamp(20px,12vh,108px) auto auto;padding:18px 22px;border:1px solid var(--line);border-radius:18px;color:var(--ink);box-shadow:0 22px 80px #21172d33}
+  #quick-search::backdrop{background:#20183870}
+  .quick-title,nav{display:flex;align-items:center;gap:16px}.quick-title{justify-content:space-between;margin-bottom:12px}
+  h2{font-size:18px}.quick-title button{color:var(--muted);background:none;border:none;font-size:25px;width:38px;height:38px}
+  .hero-search{margin:0 0 8px;max-width:none;padding-left:6px}.hero-search input{font-size:16px}
+  .hero-search button{min-height:40px;padding-inline:18px;background:#49386c;color:white;font-size:14px}
+  nav,p{font-size:13px;color:var(--muted);margin-top:12px}nav{border-top:1px solid var(--line);padding-top:14px;flex-wrap:wrap;gap:10px 16px}
+  nav a{color:var(--accent)}nav a:last-child{margin-left:auto;font-weight:600}nav a:hover{text-decoration:underline}
+  @media(max-width:540px){#quick-search{margin-top:4dvh;padding:12px 14px;max-height:91dvh}nav{font-size:12px;gap:9px}}
+</style>
+<style is:global>
+  html:has(#quick-search[open]){overflow:hidden}
+  .hero-lookup{position:relative}
+  #hero-options{position:absolute;z-index:12;inset:calc(100% + 7px) 0 auto;background:white;border:1px solid var(--line);border-radius:13px;padding:6px;box-shadow:0 15px 45px #24223c22}
+  .instant-list{max-height:min(340px,42dvh);overflow:auto;overscroll-behavior:contain;scrollbar-width:thin}
+  .instant-list a{display:flex;align-items:center;padding:12px 10px;gap:12px;color:var(--ink);border-radius:8px;min-height:46px}
+  .instant-list a:hover,.instant-list a[aria-selected=true]{background:#f1eef9}
+  .instant-list a::after{content:'↗';color:var(--accent);margin-left:auto}
+  .instant-list span{flex:none;color:var(--accent);font-size:12px}
+  .instant-list strong{font-size:14px;font-weight:550;white-space:nowrap;text-overflow:ellipsis;overflow:hidden}
+  .instant-list mark,.finder mark{background:#ffe9a8;color:inherit;border-radius:2px}
+</style>

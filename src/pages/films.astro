@@ -3,34 +3,160 @@ import { getCollection } from 'astro:content';
 import BaseLayout from '../layouts/BaseLayout.astro';
 import FilmTile from '../components/FilmTile.astro';
 import { lessons } from '../lib/film-lessons';
+import { normalizeTerms } from '../lib/directory-search';
 import { url } from '../lib/paths';
-const names = new Map((await getCollection('concepts')).map(c=>[c.data.slug,c.data.title]));
+
+const concepts = new Map((await getCollection('concepts')).map(c => [c.data.slug, c.data]));
+const films = [...lessons].reverse().map(item => {
+  const c = concepts.get(item.concept)!;
+  const terms = normalizeTerms([item.title, item.slug, ...item.keywords, item.lab?.title, item.lab?.id, c.title, c.english, ...c.aliases].join(' '));
+  return { item, terms, topic: c.title };
+});
+const practice = films.filter(f => f.item.lab).length;
+const filters = [
+  { id: 'all', label: '全部', count: films.length },
+  { id: 'practice', label: '有配套实验', count: practice },
+  { id: 'observe', label: '观察题', count: films.length - practice },
+];
 ---
 <BaseLayout title="听觉科普短片" description="从一个声音现象开始，看中英字幕短片，动手做实验，再回到词条理解听觉原理。">
-  <div class="container">
-    <header class="page-intro">
-      <div class="eyebrow">Listening films</div><h1>听觉科普短片</h1>
-      <p>{lessons.length} 部短片，英语旁白，中英字幕。选择片名进入播放器，或从实验直接开始。</p>
+  <div class="container films">
+    <header>
+      <div>
+        <div class="eyebrow">Listening films</div>
+        <h1>听觉科普短片</h1>
+        <p>{films.length} 部短片，英语旁白，中英字幕。看完可以做实验或回答观察题。</p>
+      </div>
+      <div class="lookup">
+        <form role="search" aria-label="搜索短片">
+          <svg aria-hidden="true" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="10" cy="10" r="7"/><path d="M15 15L21 21"/></svg>
+          <input name="q" type="search" aria-label="搜索片名、期数、词条或实验" placeholder="搜片名、期数、词条或实验" />
+          <button type="reset">清除</button>
+        </form>
+        <div class="suggest" hidden>试试 {['缺失基频','OAE','声码器'].map(text=><button type="button">{text}</button>)}</div>
+      </div>
     </header>
-    <nav aria-label="短片浏览"><button aria-pressed="true" data-filter="all">全部 {lessons.length}</button>
-      <button aria-pressed="false" data-filter="practice">有配套实验 {lessons.filter(f=>f.lab).length}</button>
-      <a href={url('film-stats')}>播放看板 ↗</a>
-    </nav>
-    <div class="shelf">{[...lessons].reverse().map(item=><div data-practice={item.lab?'yes':'no'}><FilmTile item={item} topic={names.get(item.concept)!}/></div>)}</div>
+    <div class="bar">
+      <div role="group" aria-label="短片浏览">
+        {filters.map(({id,label,count})=><button type="button" data-filter={id} aria-pressed={id==='all'?'true':'false'}>{label} <span>{count}</span></button>)}
+      </div>
+      <div class="tools">
+        <button id="sort-episodes" type="button">
+          <svg width="17" height="17" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2 8L6 4L10 8M6 4V20M14 16L18 20L22 16M18 20V4"/></svg>
+          <span>最新在前</span>
+        </button>
+        <a href={url('film-stats')}>播放看板 ↗</a>
+      </div>
+    </div>
+    <div class="summary" role="status" aria-live="polite" aria-atomic="true"></div>
+    <div class="empty" hidden>
+      <h2>没有匹配的短片</h2>
+      <p>可以试试更短的关键词，或查看全部短片。</p>
+      <button type="button">清除全部筛选</button>
+    </div>
+    <div class="shelf">
+      {films.map(({item, topic, terms})=><div data-practice={item.lab?'yes':'no'} data-episode={item.episode} data-terms={terms}>
+        <FilmTile item={item} topic={topic}/>
+      </div>)}
+    </div>
   </div>
 </BaseLayout>
 <script>
-  const filters=document.querySelectorAll<HTMLButtonElement>('[data-filter]');
-  filters.forEach(button=>button.addEventListener('click',()=>{
-    filters.forEach(b=>b.setAttribute('aria-pressed',String(button===b)));
-    document.querySelectorAll<HTMLElement>('[data-practice="no"]').forEach(el=>el.hidden=button.dataset.filter==='practice');
-  }));
+  import { filmMatch } from '../lib/directory-search';
+  const root=document.querySelector<HTMLElement>('.films')!;
+  const form=root.querySelector('form')!;
+  const search=form.querySelector('input')!;
+  const buttons=Array.from(root.querySelectorAll<HTMLButtonElement>('[data-filter]'));
+  const shelf=root.querySelector<HTMLElement>('.shelf')!;
+  const entries=Array.from(shelf.querySelectorAll<HTMLElement>('[data-practice]'));
+  const order=root.querySelector<HTMLButtonElement>('#sort-episodes')!;
+  const empty=root.querySelector<HTMLElement>('.empty')!;
+  const suggestions=root.querySelector<HTMLElement>('.suggest')!;
+  const status=root.querySelector<HTMLElement>('.summary')!;
+  const params=new URLSearchParams(location.search);
+  let filter=buttons.find(b=>b.dataset.filter===params.get('activity'))?.dataset.filter ?? 'all';
+  let ascending=params.get('order')==='asc';
+  search.value=params.get('q') ?? '';
+  function sort(){
+    const text=ascending?'最早在前':'最新在前';
+    order.querySelector('span')!.textContent=text;
+    order.setAttribute('aria-label',text+'，切换期数顺序');
+    shelf.replaceChildren(...(ascending?[...entries].reverse():entries));
+  }
+  function update(changeURL=true) {
+    const query=search.value.trim();
+    const counts={all:0, practice:0, observe:0};
+    let total=0;
+    for(const entry of entries){
+      const kind=entry.dataset.practice==='yes'?'practice':'observe';
+      const matched=filmMatch(entry.dataset.terms!,Number(entry.dataset.episode),query);
+      if(matched){counts.all++;counts[kind]++;}
+      entry.hidden=!matched || (filter!=='all' && filter!==kind);
+      if(!entry.hidden)total++;
+    }
+    for(const button of buttons){
+      const key=button.dataset.filter as keyof typeof counts;
+      button.setAttribute('aria-pressed',String(filter===key));
+      button.querySelector('span')!.textContent=String(counts[key]);
+    }
+    empty.hidden=total>0;
+    shelf.hidden=total===0;
+    status.textContent=(query||filter!=='all') ? '找到 '+total+' 部短片' : '';
+    form.querySelector('button')!.disabled=!search.value;
+    if(changeURL){
+      const here=new URL(location.href);
+      for(const [key,value] of Object.entries({q:query,activity:filter==='all'?'':filter,order:ascending?'asc':''})){
+        if(value)here.searchParams.set(key,value);else here.searchParams.delete(key);
+      }
+      history.replaceState(null,'',here);
+    }
+  }
+  search.oninput=()=>update();
+  form.onsubmit=event=>{event.preventDefault();update();};
+  form.onreset=event=>{event.preventDefault();search.value='';update();search.focus();};
+  empty.querySelector('button')!.onclick=()=>{filter='all';form.reset();};
+  suggestions.hidden=false;
+  suggestions.querySelectorAll('button').forEach(button=>button.onclick=()=>{
+    search.value=button.textContent!;filter='all';update();
+  });
+  buttons.forEach(button=>button.onclick=()=>{filter=button.dataset.filter!;update();});
+  order.onclick=()=>{ascending=!ascending;sort();update();};
+  sort();update(false);
 </script>
 <style>
-  .shelf{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:34px 24px;margin:28px 0 56px}
-  nav{display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding-block:16px;border-bottom:1px solid var(--line);font-size:13px}
-  button{border:1px solid var(--line);background:white;color:var(--ink);border-radius:8px;padding:8px 14px}
-  button[aria-pressed=true]{background:#38334e;color:#fff}nav a{color:var(--accent);margin-left:auto}
-  @media(max-width:900px){.shelf{grid-template-columns:repeat(2,minmax(0,1fr))}}
-  @media(max-width:540px){.shelf{grid-template-columns:1fr}}
+  .films{padding-block:44px 60px}
+  header{display:grid;grid-template-columns:1fr 1fr;align-items:center;gap:clamp(30px,5vw,74px);margin-bottom:30px}
+  h1{font-size:clamp(34px,4vw,46px);margin:12px 0}
+  p{color:#5d6076;font-size:15px;line-height:1.8}
+  button{border:0;font-size:14px;color:var(--accent);background:none;border-radius:8px;min-height:40px;padding:6px 12px}
+  form{display:flex;align-items:center;padding:6px 8px 6px 16px;border:1px solid #d6d3e7;box-shadow:0 5px 20px #37295908;border-radius:12px;background:white;color:var(--muted)}
+  form:focus-within{outline:2px solid #ac9bdf;outline-offset:3px}
+  input{flex:1;min-width:0;padding:8px 12px;border:0;background:none;outline:0}
+  form button:not(:disabled),.empty button{background:var(--accent-light)}
+  form button:disabled{cursor:default;color:var(--muted)}
+  .suggest:not([hidden]),.bar,.bar>div,.tools button{display:flex;align-items:center}
+  .suggest{gap:14px;color:var(--muted);font-size:13px;margin-top:4px}
+  .suggest button,.tools button{padding:0;min-height:36px;font-size:13px}
+  .suggest button:hover,.tools a:hover,.tools button:hover{text-decoration:underline;text-underline-offset:4px}
+  .bar{gap:12px;flex-wrap:wrap;justify-content:space-between;border-bottom:1px solid var(--line);padding-bottom:14px}
+  .bar [role=group]{gap:5px}
+  [data-filter]{font-size:13px;color:#534f67;background:#ecebf4;font-weight:550}
+  [data-filter]:hover{background:#e4def7}
+  [aria-pressed=true],[aria-pressed=true]:hover{background:#41365f;color:white}
+  button span{font-variant-numeric:tabular-nums}
+  .tools{gap:20px;font-size:13px;color:var(--accent)}
+  .tools button{display:flex;gap:6px;color:#534f67}
+  .tools a{border-left:1px solid #dcd9e6;padding-left:20px}
+  .summary:not(:empty){margin-top:16px;color:var(--muted);font-size:13px}
+  .empty{text-align:center;padding-block:60px}
+  .empty h2{font-size:21px}.empty p{margin:8px 0 18px}
+  .shelf:not([hidden]){display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:26px 22px;margin-top:22px}
+  @media(max-width:930px){.shelf:not([hidden]){grid-template-columns:repeat(2,minmax(0,1fr))}}
+  @media(max-width:840px){.films{padding-block:28px 46px}header{grid-template-columns:1fr;gap:18px;margin-bottom:14px}p{font-size:14px}}
+  @media(max-width:620px){
+    .shelf:not([hidden]){grid-template-columns:1fr;gap:20px;margin-top:16px}
+    .bar{gap:5px;padding-bottom:6px}.bar>div{width:100%;justify-content:space-between}
+    .bar [data-filter]{flex:auto;padding-inline:5px;font-size:12px}
+    .tools a{border:0;padding:6px 0}form{padding-inline:10px 6px}input{padding-inline:8px;font-size:14px}
+  }
 </style>

@@ -43,15 +43,23 @@ const featured = homepageFeaturedSlugs.map(slug => {
 
     <section class="welcome">
       <div class="lead">
-        <div class="eyebrow">n³ Hearingpedia</div>
+        <div class="eyebrow">
+          <svg width="38" height="22" viewBox="0 0 38 22" aria-hidden="true">
+            <path d="M1 11H6M9 7V15M13 3V19M17 6V16M21 9V13M25 2V20M29 6V16M33 10V12M36 11H37" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+          </svg>
+          n³ Hearingpedia
+        </div>
         <h1>听觉科学百科</h1>
         <p>从声音到听觉，连接机制、感知与工程。<br/>读一个概念，听一段声音，亲手验证你的想法。</p>
+        <div class="hero-lookup">
         <form class="hero-search" action={url('search')} method="get" role="search">
           <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="#716689" stroke-width="2" aria-hidden="true"><circle cx="10" cy="10" r="7"/><path d="M15 15L22 22"/></svg>
           <label class="sr-only" for="hero-query">全站搜索</label>
-          <input id="hero-query" type="search" name="q" placeholder="搜词条、短片、实验、模型或课程" required />
+          <input id="hero-query" type="search" name="q" placeholder="搜词条、短片、实验、模型或课程" autocomplete="off" required />
           <button type="submit">搜索</button>
         </form>
+        <div class="instant-list" id="hero-options" role="listbox" aria-label="搜索建议" hidden></div>
+        </div>
         <nav class="sample" aria-label="搜索示例"><span>试试</span>{['OAE','声码器','缺失基频'].map(q=><a href={url('search')+'?q='+encodeURIComponent(q)}>{q}</a>)}</nav>
       </div>
       <DailySound />
@@ -104,22 +112,34 @@ const featured = homepageFeaturedSlugs.map(slug => {
   .lead .hero-search button{background:#443963;color:white;min-height:40px;padding-inline:18px}.lead .hero-search button:hover{background:#5a4881}
   .welcome{display:grid;grid-template-columns:1fr 1fr;align-items:center;gap:clamp(30px,5vw,74px);padding:50px 0 38px}
   .lead{min-width:0}.lead h1{font-size:clamp(40px,4.5vw,62px);letter-spacing:-.055em;margin:18px 0 20px}
-  .lead p{color:#585972;font-size:16px;line-height:1.95}.lead .eyebrow{font-size:13px}
+  .lead p{color:#585972;font-size:16px;line-height:1.95}.lead .eyebrow{font-size:13px;letter-spacing:.16em}.lead .eyebrow:before{display:none}
+  .lead .hero-search{border-color:#d6d3e7;box-shadow:0 5px 20px #37295908}
+  .lead .hero-search input{font-size:15px}.lead .hero-search button{font-size:14px}
+  .sample a{font-weight:550}
   .lead .hero-search{max-width:none;margin-top:28px}.hero-search:focus-within{outline:2px solid #ac9bdf;outline-offset:3px}
   .sample{display:flex;align-items:center;gap:16px;flex-wrap:wrap;color:var(--muted);font-size:13px;margin-top:13px}
   .sample a{color:var(--accent)}.sample a:hover{text-decoration:underline}
   .doors{display:grid;grid-template-columns:repeat(4,1fr);background:white;border:1px solid var(--line);border-radius:14px;padding:18px 0}
   .doors a{display:flex;align-items:center;padding:6px clamp(12px,1.9vw,28px);gap:15px}.doors a+a{border-left:1px solid var(--line)}
-  .doors svg{color:#7056bc;flex-shrink:0}.doors strong{font-size:17px}.doors small{display:block;font-size:12px;color:var(--muted)}
+  .doors svg{color:#694db0;flex-shrink:0;background:#f1edff;width:43px;height:43px;padding:10px;border-radius:12px}
+  .doors a:nth-child(2) svg{color:#a25831;background:#fff1e7}
+  .doors a:nth-child(3) svg{color:#147367;background:#e0f7f2}
+  .doors a:nth-child(4) svg{color:#395eb0;background:#e9effe}
+  .doors a:focus-visible{outline-offset:2px}
+  .doors strong{font-size:17px}.doors small{display:block;font-size:12px;color:var(--muted)}
   .doors span,.rooms b{margin-left:auto;color:#8477a8;font-weight:400}.doors a:hover,.rooms a:hover{color:var(--accent)}
   .pick-grid,.rooms{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:26px}
   .case-link{display:flex;align-items:center;flex-wrap:wrap;gap:6px 22px;padding:16px 20px;background:#efedf8;border-radius:10px;color:#5d4987}.case-link span{font-size:13px;color:#5b5b74}.case-link:hover strong{text-decoration:underline}
   .rooms{gap:0 28px}.rooms a{display:flex;gap:14px;align-items:center;font-weight:550;padding:18px 0;border-bottom:1px solid var(--line)}
   .rooms span{font-size:12px;font-variant-numeric:tabular-nums;color:#806abe}.discover .section-heading{flex-wrap:wrap;gap:12px}
   @media(max-width:990px){.doors a{gap:10px}.doors span{display:none}.lead p{font-size:14px}.rooms{grid-template-columns:1fr 1fr}}
-  @media(max-width:840px){.welcome{grid-template-columns:1fr;gap:24px;padding:32px 0 22px}.doors{grid-template-columns:1fr 1fr;row-gap:18px;padding:14px 0}.doors a:nth-child(3){border:0}.lead h1{margin:10px 0}.lead .hero-search{margin-top:18px}.doors strong{font-size:15px}.doors small{font-size:11px}.doors svg{width:19px}.pick-grid{gap:14px}}
-  @media(max-width:630px){.pick-grid,.rooms{grid-template-columns:1fr}.pick-grid{gap:24px}.rooms a{padding:14px 0}.lead p{font-size:13px}.sample{font-size:12px}.hero-search input{font-size:13px;padding-inline:8px}.doors a{padding-inline:12px;gap:8px}}
-  @media(max-width:390px){.doors svg{display:none}.doors small{font-size:10px}.lead p br{display:none}}
+  @media(max-width:840px){.welcome{grid-template-columns:1fr;gap:24px;padding:32px 0 22px}.doors{grid-template-columns:1fr 1fr;row-gap:18px;padding:14px 0}.doors a:nth-child(3){border:0}.lead h1{margin:10px 0}.lead .hero-search{margin-top:18px}.doors strong{font-size:15px}.doors small{font-size:11px}.doors svg{width:34px;height:34px;padding:7px;border-radius:9px}.pick-grid{gap:14px}}
+  @media(max-width:630px){.pick-grid,.rooms{grid-template-columns:1fr}.pick-grid{gap:24px}.rooms a{padding:14px 0}.lead p{font-size:13px}.sample{font-size:12px}.lead .hero-search input{font-size:14px;padding-inline:7px}.doors a{padding-inline:12px;gap:8px}}
+  @media(max-width:470px){.doors a{align-items:start;padding:4px 10px;gap:8px}.doors strong{font-size:14px}
+    .doors svg{width:29px;height:29px;padding:6px;margin-top:3px}.doors small{font-size:11px;line-height:1.5}
+    .lead p br{display:none}.hero-search svg{display:none}.lead .hero-search{padding-left:6px}
+    .lead .hero-search button{padding-inline:14px}.lead .hero-search input{font-size:13px}}
+  @media(max-width:360px){.doors a{display:grid;grid-template-columns:1fr;gap:4px}}
 
   .recent-updates{display:grid;grid-template-columns:130px minmax(0,1fr);align-items:center;gap:24px;margin-top:22px;padding:18px 22px;border:1px solid var(--line);border-radius:8px;background:var(--surface)}
   .recent-updates-heading h2{font-size:17px;letter-spacing:0}.recent-updates-heading p{margin-top:4px;font-size:11px;color:var(--muted)}

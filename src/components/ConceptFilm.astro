@@ -31,7 +31,7 @@ const film = media + '/' + filename + '.mp4';
     <track kind="captions" src={media + '/' + track} srclang="zh" label={trackLabel} />
     <a href={film}>打开 MP4 视频</a>
   </video>
-  <div class="activity" data-film-activity={slug}>
+  <div class="activity" id={'observe-'+slug} data-film-activity={slug}>
     <div><strong>{lesson.lab ? '看完动手试试' : '看完想一想'}</strong><p>{lesson.task}</p></div>
     <div class="activity-actions">
       {lesson.lab && <a class="try" href={lesson.labUrl}>{lesson.lab.title} →</a>}
@@ -52,7 +52,7 @@ const film = media + '/' + filename + '.mp4';
 </section>
 
 <style>
-  section[data-film] { margin: 24px 0 32px; scroll-margin-top: 100px; }
+  section[data-film] { margin: 24px 0 32px; }
   .film-heading, .film-links { display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px 18px; }
   h2 { font-size: 22px; margin: 0; }
   span, .film-links, details { font-size: 13px; line-height: 1.8; }

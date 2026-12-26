@@ -4,11 +4,16 @@ import { lessonFor } from '../lib/film-lessons';
 import { url } from '../lib/paths';
 ---
 <section class="sound" aria-label="今日听觉现象">
-  <header><span><i></i> 今日听觉现象</span><button type="button" id="next-sound" hidden>换一个 ↻</button></header>
+  <header>
+    <span class="today"><i></i>今日听觉现象</span>
+    <div id="sound-topics" role="group" aria-label="选择试听主题" hidden>
+      {examples.map(({topic},i)=><button type="button" aria-controls={'sound-example-'+i}>{topic}</button>)}
+    </div>
+  </header>
   {examples.map((example,i)=>{
     const item=lessonFor(example.film);
     const lab = url('lab/' + item.lab!.id);
-    return <div class="example" hidden={i!==0}>
+    return <div class="example" id={'sound-example-'+i} hidden={i!==0}>
       <h2>{example.question}</h2>
       <div class="traces">
         {example.variants.map((variant,j)=><button type="button" aria-pressed="false" aria-label={'试听 '+variant.name} disabled>
@@ -33,7 +38,8 @@ import { url } from '../lib/paths';
 <script>
   import { examples,signal } from '../lib/daily-sounds';
   const cards = Array.from(document.querySelectorAll<HTMLElement>('.sound .example'));
-  const next = document.querySelector<HTMLButtonElement>('#next-sound')!;
+  const topics = document.getElementById('sound-topics')!;
+  const switches = Array.from(topics.querySelectorAll('button'));
   const status = document.getElementById('sound-state')!;
   let context:AudioContext|undefined;
   let source:AudioBufferSourceNode|undefined;
@@ -46,11 +52,16 @@ import { url } from '../lib/paths';
     status.textContent='';
   }
   const today=new Date();
-  let index=(Date.UTC(today.getFullYear(),today.getMonth(),today.getDate())/86400000)%cards.length;
-  function show(){stop();cards.forEach((el,i)=>el.hidden=i!==index)}
-  show();
-  next.hidden=false;
-  next.onclick=()=>{index=(index+1)%cards.length;show()};
+  function show(index:number){
+    stop();
+    cards.forEach((el,i)=>{
+      el.hidden=i!==index;
+      switches[i].setAttribute('aria-pressed',String(i===index));
+    });
+  }
+  show((Date.UTC(today.getFullYear(),today.getMonth(),today.getDate())/86400000)%cards.length);
+  switches.forEach((button,i)=>button.onclick=()=>show(i));
+  topics.hidden=false;
   cards.forEach((card,i)=>card.querySelectorAll('button').forEach((button,j)=>{
     const link=card.querySelector<HTMLAnchorElement>('.go')!;
     button.disabled=false;
@@ -87,8 +98,15 @@ import { url } from '../lib/paths';
 <style>
   .sound{background:radial-gradient(ellipse at 96% 0%,#4e457e 0,transparent 60%),#24233d;color:white;padding:24px 28px;border-radius:20px;min-width:0;box-shadow:0 18px 46px -28px #30275199}
   header,footer,p{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
-  header{font-size:12px;color:#d6cdef;letter-spacing:.06em}i{display:inline-block;width:7px;height:7px;background:#78dfcf;border-radius:50%;margin-right:6px}
-  button{border:0;background:none;color:inherit;padding:0}header button{padding:5px;color:#f4efff}
+  .today{display:inline-flex;align-items:center;gap:9px;color:#e3dffa;font-size:13px;letter-spacing:.035em}
+  .today i{width:7px;height:7px;border-radius:50%;background:#78dfcf;box-shadow:0 0 0 4px #78dfcf1c}
+  #sound-topics:not([hidden]){display:flex;padding:3px;background:#16142c90;border:1px solid #ffffff1c;border-radius:10px}
+  #sound-topics button{font-size:13px;min-height:33px;padding:0 14px;border-radius:7px;color:#dfdbf6}
+  #sound-topics button:hover{background:#ffffff1a}
+  #sound-topics button[aria-pressed=true]{color:#231b41;background:#ede9ff;font-weight:650}
+  .sound :is(button,summary,a):focus-visible{outline:2px solid #a0ebdf;outline-offset:2px}
+  .wave{background-image:linear-gradient(to right,#ffffff10 1px,transparent 1px);background-size:12.5% 100%}
+  button{border:0;background:none;color:inherit;padding:0}
   h2{font-size:clamp(20px,1.9vw,26px);margin:12px 0 20px;line-height:1.4}
   .traces{display:grid;gap:8px}.traces button{min-width:0;display:flex;align-items:center;text-align:left;gap:11px;color:#9de7db;background:#10132b61;border:1px solid #ffffff1c;border-radius:10px;padding:0 14px;height:60px}
   .traces button+button{color:#c8b2ff}.traces button:hover,.traces button[aria-pressed=true]{border-color:currentColor;background:#141428}
@@ -101,6 +119,9 @@ import { url } from '../lib/paths';
   details div{padding-top:5px}
   details a{color:#9de7db;white-space:nowrap;text-decoration:underline;text-underline-offset:3px}
   footer{border-top:1px solid #ffffff2b;margin-top:10px;padding-top:14px;font-size:13px}
-  footer a:hover,header button:hover{text-decoration:underline}.go{background:#ebebff;color:#2b254b;border-radius:7px;padding:8px 13px;font-weight:600}
-  @media(max-width:540px){.sound{padding:16px}.traces button{padding:0 10px;gap:8px}.name{font-size:12px;min-width:76px}.icon{width:26px;height:26px}footer,p{font-size:11px}.go{padding:8px}h2{margin-top:8px}}
+  footer a:hover{text-decoration:underline}.go{background:#ebebff;color:#2b254b;border-radius:7px;padding:8px 13px;font-weight:600}
+  @media(max-width:540px){.sound{padding:16px}.traces button{padding:0 10px;gap:8px}.name{font-size:12px;min-width:76px}.icon{width:26px;height:26px}footer,p{font-size:11px}.go{padding:8px}h2{margin:14px 0 16px}
+  #sound-topics button{padding:0 10px;font-size:12px;min-height:34px}.today{font-size:12px}}
+  @media(max-width:380px){#sound-topics button{padding-inline:7px}.today{gap:6px;font-size:11px;letter-spacing:0}}
+  @media(max-width:345px){#sound-topics:not([hidden]){width:100%}#sound-topics button{flex:1}}
 </style>

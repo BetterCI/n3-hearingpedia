@@ -23,6 +23,13 @@ export const filmCatalog = [
   ...listeningFilms.map(({ slug, title, concept, episode }) => ({ slug, title, concept, episode })),
 ];
 
+// Length of the published cut in seconds. Only episodes 13 and 14 exceed 90 s.
+export function filmSeconds(slug: string) {
+  if (slug === 'otoacoustic-emissions') return 110;
+  if (slug === 'auditory-brainstem-response') return 120;
+  return 90;
+}
+
 export function filmAnchor(film: { slug: string; concept: string }) {
   return film.slug === film.concept ? 'film' : 'film-' + film.slug;
 }

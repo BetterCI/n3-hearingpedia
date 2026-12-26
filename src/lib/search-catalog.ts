@@ -1,0 +1,64 @@
+import { getCollection } from 'astro:content';
+import { url } from '../lib/paths';
+import { modelGroups } from '../data/computational-models';
+import { lessons } from '../lib/film-lessons';
+import { labCatalog } from '../data/lab-catalog';
+import { introductoryPaths, fullLearningPaths } from '../data/paths';
+import { topics } from '../data/topics';
+import type { Resource } from '../lib/resource-search';
+
+export async function searchCatalog() {
+  const concepts=(await getCollection('concepts')).map(c=>c.data).sort((a,b)=>a.order-b.order);
+  const bySlug=new Map(concepts.map(c=>[c.slug,c]));
+  function related(slugs:readonly string[]){
+    const data=[...new Set(slugs)].map(s=>bySlug.get(s)!);
+    return {
+      terms:data.flatMap(c=>[c.title,c.english,c.slug,...c.aliases]),
+      domains:[...new Set(data.flatMap(c=>c.categories))],
+    };
+  }
+  const resources:Resource[]=[];
+  for(const c of concepts){
+    const associated=lessons.filter(f=>f.concept===c.slug);
+    const links=associated.map(f=>({label:associated.length>1?'短片 · '+f.title:'看短片',href:f.watch}));
+    const labs=new Set<string>();
+    for(const film of associated){
+      if(!film.lab || !film.labUrl || labs.has(film.lab.id))continue;
+      labs.add(film.lab.id);
+      links.push({label:associated.length>1?film.lab.title:'做实验',href:film.labUrl});
+    }
+    const media=associated.flatMap(f=>[f.title,...(f.lab?[f.lab.title]:[])]);
+    resources.push({title:c.title,type:c.kind==='course'?'课程':c.kind==='person'?'人物':'词条',
+      terms:[...new Set([c.english,c.slug,...c.aliases,...c.tags,...media])],summary:c.summary,
+      area:c.kind==='course'?undefined:c.knowledge_area,
+      links,english:c.english,
+      domains:c.categories,href:url('concepts/'+c.slug)});
+  }
+  for(const f of lessons){
+    const context=related([f.concept]);
+    resources.push({title:f.title,type:'短片',summary:bySlug.get(f.concept)!.title+' · '+f.task,
+      ...context,terms:[...context.terms,...f.keywords,f.slug,'第'+f.episode+'期',f.lab?.title||''],href:f.watch,
+      links:[{label:'读原理',href:f.read},f.labUrl?{label:'做实验',href:f.labUrl}:{label:'观察题',href:f.observe}]});
+  }
+  for(const l of labCatalog){
+    const associated=lessons.filter(f=>f.lab?.id===l.id);
+    const context=related([...l.readings.map(r=>r.slug),...associated.map(f=>f.concept)]);
+    resources.push({title:l.title,type:'实验',summary:l.kind+' · '+l.question,...context,
+      primary:related(associated.map(f=>f.concept)).terms,
+      terms:[l.id,l.extra||'',...context.terms,...associated.map(f=>f.title)],href:url('lab/'+l.id)});
+  }
+  for(const group of modelGroups)for(const m of group.models){
+    const context=related(m.slugs);
+    resources.push({title:m.name,type:'模型',summary:group.title+' · '+m.purpose,...context,
+      terms:[m.id,m.input,m.output,...context.terms],href:url('models')+'#model-'+m.id});
+  }
+  for(const p of [...introductoryPaths,...fullLearningPaths]){
+    const context=related('steps' in p?p.steps.map(s=>s.slug):p.slugs);
+    resources.push({title:p.title,type:'路线',summary:p.description,...context,terms:[p.english,...context.terms],href:url('learn')+'#'+p.id});
+  }
+  for(const topic of topics){
+    const context=related(topic.slugs);
+    resources.push({title:topic.title,type:'专题',summary:topic.note,...context,href:url('topics')+'#'+topic.id});
+  }
+  return resources;
+}

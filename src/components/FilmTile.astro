@@ -1,23 +1,45 @@
 ---
-import {asset} from '../lib/paths';
-import type {Lesson} from '../lib/film-lessons';
+import { asset } from '../lib/paths';
+import { filmSeconds } from '../data/film-catalog';
+import type { Lesson } from '../lib/film-lessons';
 interface Props { item: Lesson; topic: string }
-const {item,topic}=Astro.props;
+const { item, topic } = Astro.props;
+const seconds = filmSeconds(item.slug);
+const duration = Math.floor(seconds / 60) + ':' + String(seconds % 60).padStart(2, '0');
+const episode = String(item.episode).padStart(2, '0');
 ---
 <article class="film-tile">
-  <a class="watch" href={item.watch}>
-    <div class="cover"><img loading="lazy" src={asset('video/'+item.slug+'/cover.jpg')} width="480" height="270" alt="" />
-      <span aria-hidden="true"><svg viewBox="0 0 20 20" width="18" height="18"><path d="M6 3L17 10 6 17Z" fill="currentColor"/></svg></span>
+  <a class="watch" href={item.watch} aria-label={'第 '+episode+' 期 '+topic+' '+item.title}>
+    <div class="cover">
+      <img loading="lazy" decoding="async" src={asset('video/'+item.slug+'/cover.jpg')} width="480" height="270" alt="" />
+      <span class="runtime">
+        <svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path d="M3 2L14 8 3 14Z" fill="currentColor"/></svg>
+        <time datetime={'PT'+seconds+'S'}>{duration}</time>
+      </span>
     </div>
-    <div class="meta">第 {String(item.episode).padStart(2,'0')} 期<span>{topic}</span></div>
+    <div class="meta">第 {episode} 期<span>{topic}</span></div>
     <h3>{item.title}</h3>
   </a>
-  <a class="practice" href={item.labUrl || item.read}>{item.lab ? '实验 · '+item.lab.title : '阅读与思考'} <span>↗</span></a>
+  <a class="practice" href={item.labUrl || item.observe}>
+    <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <path d={item.lab?'M2 12H5L8 4L12 20L16 8L19 12H22':'M3 4Q8 3 12 6Q16 3 21 4V19Q16 18 12 21Q8 18 3 19ZM12 6V21'}/>
+    </svg>
+    {item.lab ? '实验 · '+item.lab.title : '看观察题'}
+    <span aria-hidden="true">→</span>
+  </a>
 </article>
 <style>
-  .film-tile{min-width:0}.watch{display:block}.cover{position:relative;overflow:hidden;border-radius:12px;background:#232235;aspect-ratio:16/9}
-  img{display:block;width:100%;height:100%;object-fit:cover}.cover span{position:absolute;bottom:12px;left:12px;background:#191629bf;border:1px solid #ffffff9c;color:white;width:34px;aspect-ratio:1;display:grid;place-items:center;border-radius:50%}
-  .watch:hover .cover span{background:var(--accent)} .meta{display:flex;gap:10px;align-items:center;font-size:12px;color:var(--muted);margin:14px 0 6px}
-  .meta span{color:#5d4987;border-left:1px solid #d1cde2;padding-left:10px;line-height:1.3} h3{font-size:19px}
-  .practice{font-size:13px;color:var(--accent);display:inline-block;margin-top:8px;padding-block:3px}.practice:hover{text-decoration:underline}
+  .film-tile{min-width:0;display:flex;flex-direction:column;height:100%;background:white;border:1px solid var(--line);border-radius:15px;box-shadow:0 4px 16px #231d4406}
+  .film-tile:is(:hover,:focus-within){border-color:#c6bae5;box-shadow:0 8px 24px #3920650e}
+  .watch{display:block;flex:1;border-radius:14px 14px 0 0;padding-bottom:14px}
+  .cover{position:relative;overflow:hidden;border-radius:14px 14px 0 0;background:#232235;aspect-ratio:16/9}
+  img{display:block;width:100%;height:100%;object-fit:cover}
+  .runtime{position:absolute;bottom:10px;right:10px;background:#11101fda;color:white;display:inline-flex;align-items:center;gap:5px;padding:3px 9px 3px 6px;font-size:12px;font-variant-numeric:tabular-nums;border-radius:6px}
+  .watch:is(:hover,:focus-visible) .runtime{background:#6450ab}
+  .meta{display:flex;gap:10px;align-items:baseline;font-size:12px;color:#66677a;margin:16px 18px 5px;font-variant-numeric:tabular-nums}
+  .meta span{min-width:0;color:#624b90;border-left:1px solid #d1cde2;padding-left:10px;line-height:1.45}
+  h3{font-size:19px;line-height:1.45;padding-inline:18px}
+  .practice{font-size:13px;color:#5e479c;display:flex;align-items:center;gap:8px;padding:10px 0;min-height:46px;margin:0 18px;border-top:1px solid var(--line)}
+  .practice svg{flex-shrink:0}.practice span{margin-left:auto;font-size:16px}
+  .practice:hover{color:#332264;text-decoration:underline;text-underline-offset:4px}
 </style>

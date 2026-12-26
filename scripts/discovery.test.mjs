@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {prepare, rank} from '../src/lib/resource-search.ts';
+import {prepare, rank, highlightedParts, queryMatcher, normalize} from '../src/lib/resource-search.ts';
 import {examples,signal,trace} from '../src/lib/daily-sounds.ts';
 
 const demo=[
@@ -29,4 +29,22 @@ for(const item of examples)test('Daily listening pair · '+item.film,()=>{
     assert.ok(Math.abs(rms-.05/Math.SQRT2)<1e-6);
     assert.doesNotMatch(trace(tones,item.window),/NaN|Infinity/);
   }
+});
+
+test('The knowledge directory and quick search agree on abbreviations and compound queries',()=>{
+  for(const q of ['Ｏ．Ａ．Ｅ．','O.A.E.','oae','OAE，耳声','耳声 OAE']){
+    assert.equal(rank(demo,q)[0].title,'耳声发射');
+    assert.ok(queryMatcher(q).matches(['耳声发射','oae']));
+  }
+  assert.ok(queryMatcher('F₀').matches([normalize('F0')]));
+  assert.ok(!queryMatcher('OAE 噪声').matches(['oae','声学']));
+  assert.ok(!queryMatcher('---').matches(['oae']));
+  assert.ok(queryMatcher('').matches(['oae']));
+});
+test('Search highlights are literal, preserve text, and prefer longer overlapping terms',()=>{
+  const label='OAE [A+B] 声音 <b>声音</b>';
+  const parts=highlightedParts(label,'oae [A+B] 声 声音');
+  assert.equal(parts.map(p=>p.text).join(''),label);
+  assert.deepEqual(parts.filter(p=>p.match).map(p=>p.text),['OAE','[A+B]','声音','声音']);
+  assert.deepEqual(highlightedParts('A & B',''),[{text:'A & B',match:false}]);
 });

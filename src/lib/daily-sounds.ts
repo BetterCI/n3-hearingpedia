@@ -7,19 +7,19 @@ function pair(id: keyof typeof comparisons, tonesFor: (values: number[]) => numb
 // Generate the preview spectrum from the same parameters as its lab preset.
 export const examples = [
   {
-    film: 'pitch-perception', question: '去掉基频，音高会变吗？', window: 15,
+    film: 'pitch-perception', topic: '音高', question: '去掉基频，音高会变吗？', window: 15,
     insight: 'B 去掉了 200 Hz，剩下的三个分量仍每 5 毫秒一起重复一次。试着分别比较声音的高低和音色。',
     variants: pair('missing-fundamental', ([base, mask]) =>
       Array.from({length: 8}, (_, i) => i).filter(i => mask & (1 << i)).map(i => [base * (i + 1), 1])),
   },
   {
-    film: 'timbre-perception', question: '音高相同，音色也相同吗？', window: 15,
+    film: 'timbre-perception', topic: '音色', question: '音高相同，音色也相同吗？', window: 15,
     insight: 'A 只有 200 Hz。B 保留它，再叠加四个高次谐波。两条波形都每 5 毫秒重复一次，形状却不同。',
     variants: pair('timbre', ([base, slope, , , count]) =>
       Array.from({length: count}, (_, i) => [base * (i + 1), harmonicWeight(i + 1, slope)])),
   },
   {
-    film: 'pure-and-complex-tones', question: '两个纯音，为什么会忽强忽弱？', window: 1000,
+    film: 'pure-and-complex-tones', topic: '拍频', question: '两个纯音，为什么会忽强忽弱？', window: 1000,
     insight: '固定一个音在 450 Hz，把另一个从 452 调到 454 Hz。相邻两次最强之间的时间从半秒缩短到四分之一秒。',
     variants: pair('beats', ([center, gap]) => [[center - gap / 2, 1], [center + gap / 2, 1]]),
   },

@@ -20,6 +20,9 @@ import MusicPerceptionFilm from '../../components/MusicPerceptionFilm.astro';
 import ComparativeHearingFilm from '../../components/ComparativeHearingFilm.astro';
 import OtoacousticEmissionsFilm from '../../components/OtoacousticEmissionsFilm.astro';
 import AuditoryBrainstemResponseFilm from '../../components/AuditoryBrainstemResponseFilm.astro';
+import ArticleContents from '../../components/ArticleContents.astro';
+import ReadingDialogs from '../../components/ReadingDialogs.astro';
+import '../../styles/article-reading.css';
 import ConceptShareDialog from '../../components/ConceptShareDialog.astro';
 import LearningContext from '../../components/LearningContext.astro';
 import { labs } from '../../data/labs';
@@ -95,15 +98,19 @@ if (['reviewed','stable'].includes(data.status) && (!data.reviewer || !data.revi
 ---
 <BaseLayout title={`${data.title} · ${data.english}`} description={data.summary}>
   <div class="container">
-    <div class="breadcrumb">{data.kind==='course'?<><a href={url('learn')}>学习</a><span>/</span><a href={url('learn')+'#foundations'}>基础课程与声学案例</a></>:<><a href={url('explore')}>Explore</a><span>/</span><a href={url(`domains/${data.categories[0]}`)}>{domainById[data.categories[0]].zh}</a></>}<span>/</span><span>{data.title}</span></div>
-    <div class="article-shell">
+    <div class="breadcrumb article-trail" id="article-top">{data.kind==='course'?<><a href={url('learn')}>学习</a><span>/</span><a href={url('learn')+'#foundations'}>基础课程与声学案例</a></>:<><a href={url('explore')}>概念目录</a><span>/</span><a href={url(`domains/${data.categories[0]}`)}>{domainById[data.categories[0]].zh}</a></>}<span>/</span><span>{data.title}</span></div>
+    <div class="article-shell reading-layout">
       <article data-pagefind-body>
         <header class="article-header">
           <div class="article-badges">{data.kind==='course' && <span class="course-label">基础课程 · 声学案例</span>}<DepthBadge depth={data.depth} /><span class:list={['status-pill',data.status]}>{statusLabels[data.status]}</span></div>
           <h1 data-pagefind-meta="title">{data.title}</h1>
           <p class="article-english" data-pagefind-weight="5">{data.english}</p>
           <p class="lead">{data.summary}</p>
-          <p class="reading-time" data-pagefind-ignore>预计阅读 {readingMinutes} 分钟 · 公式与参考文献可按需深入</p>
+          <nav class="reading-links" aria-label="阅读概览" data-pagefind-ignore>
+            <span><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 6V12L16 14"/></svg>预计阅读 {readingMinutes} 分钟</span>
+            <a href="#explanation">正文 {sections.length} 节 ↓</a>
+            <a href="#references">参考文献 {data.references.length} 项 ↓</a>
+          </nav>
           <span class="sr-only" data-pagefind-weight="15">{data.aliases.join(' ')}</span>
           <span class="sr-only" data-pagefind-weight="3">{data.tags.join(' ')}</span>
           <div class="article-metadata"><span>更新 {data.last_updated.replaceAll('-','.')}</span><span>{data.authors.join(' / ') || '作者待登记'}</span><span>{data.reviewer ? `审阅：${data.reviewer} · ${data.reviewed_at}` : '尚未完成专业审阅'}<span class="article-actions" data-pagefind-ignore><a class="feedback-shortcut" href="#feedback">帮助完善这个词条</a><a class="article-share-link" href={url(`share/${data.slug}`)} aria-haspopup="dialog" aria-controls="concept-share">词条分享</a></span></span></div>
@@ -148,17 +155,25 @@ if (['reviewed','stable'].includes(data.status) && (!data.reviewer || !data.revi
           <div class="prose wiki-prose"><Content /></div>
         </div>
         <section class="references" id="references" data-pagefind-ignore>
-          <h2>参考文献与证据范围</h2>
-          <ol class="reference-list">{data.references.map(id=>{const ref=references[id];return <li id={`ref-${id}`}><a class="reference-title" href={ref.url} target="_blank" rel="noopener noreferrer">{ref.title} ↗</a><p class="reference-detail">{ref.publicationType==='preprint' && <strong class="preprint-label">预印本 · 未同行评审 · </strong>}{ref.authors} ({ref.year}). {ref.publication}.</p><div class="reference-links">{ref.doi && <a href={`https://doi.org/${ref.doi}`} target="_blank" rel="noopener noreferrer">DOI: {ref.doi}</a>}<a href={ref.url} target="_blank" rel="noopener noreferrer">{accessLabels[ref.access]} ↗</a></div><p class="source-scope">引用用途：{ref.supports}</p></li>})}</ol>
+          <div class="reference-heading">
+            <h2>参考文献与证据范围</h2>
+            <div id="reference-tools" hidden>
+              <input type="search" aria-label="筛选参考文献" placeholder="搜作者、标题或 DOI"/>
+              <span id="reference-count" role="status">{data.references.length} 项</span>
+            </div>
+          </div>
+          <p id="no-references" hidden>没有找到匹配的文献。<button type="button">清除筛选</button></p>
+          <ol class="reference-list">{data.references.map((id,i)=>{const ref=references[id];return <li data-number={i+1} id={`ref-${id}`}><a class="reference-title" href={ref.url} target="_blank" rel="noopener noreferrer">{ref.title}&nbsp;↗</a><p class="reference-detail">{ref.publicationType==='preprint' && <strong class="preprint-label">预印本 · 未同行评审 · </strong>}{ref.authors} ({ref.year}). {ref.publication}.</p><div class="reference-links">{ref.doi && <a href={`https://doi.org/${ref.doi}`} target="_blank" rel="noopener noreferrer">DOI: {ref.doi}</a>}<a href={ref.url} target="_blank" rel="noopener noreferrer">{accessLabels[ref.access]} ↗</a></div><p class="source-scope">引用用途：{ref.supports}</p></li>})}</ol>
         </section>
         <section class="related-section" id="related" data-pagefind-ignore><h2>参见与关联概念</h2><p class="relation-note">关系说明区分类型、表征、机制、测量与应用；学习顺序见学习路径。</p><div class="related-list">{links.map(item=><a class="related-link" href={url(`concepts/${item.neighbor}`)}><div><strong>{bySlug[item.neighbor].data.title}</strong><span>{item.label}</span><small>{item.note}</small></div><span aria-hidden="true">↗</span></a>)}</div></section>
         <LearningContext slug={data.slug} titles={titles} headings={headings} position="bottom" />
         <nav class="article-next" aria-label="其他阅读入口" data-directory-navigation data-pagefind-ignore><a href={url('explore')}>← 返回概念目录</a><a href={url('learn')}>选择学习路线 →</a></nav>
         <FeedbackPanel title={data.title} slug={data.slug} />
       </article>
-      <aside class="article-sidebar" aria-label="词条目录"><div class="toc-label">CONTENTS / 目录</div><nav>{sections.map((h,i)=><div class="wiki-toc-section"><a href={`#${h.slug}`}>{i+1}. {h.text}</a><div>{h.children.map(n=><a class="wiki-toc-sub" href={`#${n.slug}`}>{n.text}</a>)}</div></div>)}<a href="#references">参考文献与证据范围</a><a href="#related">参见与关联概念</a></nav><div class="sidebar-info">{area.title}<br />{kindLabels[data.kind]}<br /><a class="text-link" href={url('contribute')}>参与审阅 ↗</a></div></aside>
+      <ArticleContents sections={sections} area={area.title} kind={kindLabels[data.kind]} slug={data.slug} />
     </div>
   </div>
+  <ReadingDialogs />
   <ConceptShareDialog concept={concept} />
 </BaseLayout>
 <style>.course-label{font-size:11px;padding:5px 9px;border:1px solid var(--line);border-radius:4px;color:var(--muted);background:var(--panel,#f7f8fa)}</style>
@@ -169,9 +184,9 @@ const wide=matchMedia('(min-width:761px)');
 if(box){box.open=wide.matches;wide.addEventListener('change',e=>{box.open=e.matches;});}
 </script>
 <style>
-.wiki-prose :global(.section-anchor){display:block}.wiki-content{display:flow-root}.wiki-infobox{float:right;width:290px;max-width:42%;margin:5px 0 24px 25px;border:1px solid #d8e0ea;border-radius:8px;background:#f3f6fb;font-size:12px;overflow:hidden}.infobox-heading{text-align:center;background:#e7edf5;padding:16px;font-weight:650;font-size:17px}.infobox-heading small{display:block;font-size:11px;font-weight:400;margin-top:6px;color:var(--muted)}.wiki-infobox dl{padding:0 13px;margin:0}.wiki-infobox dl>div{display:grid;grid-template-columns:80px 1fr;gap:10px;padding:10px 0;border-bottom:1px solid var(--line)}.wiki-infobox dt{font-weight:600}.wiki-infobox dd{margin:0;line-height:1.8}.infobox-map-link{display:block;padding:14px;color:var(--accent);font-size:11px}.infobox-figure{margin:0;padding:10px}.infobox-figure img{width:100%;height:auto;background:white}.infobox-figure figcaption{font-size:10px;line-height:1.7;margin-top:8px;color:var(--muted)}.wiki-prose :global(>p:first-child){font-size:16px;line-height:2}.wiki-prose :global(a[href^="#ref-"]){font-size:.72em;vertical-align:super;white-space:nowrap;text-decoration:none;padding:0 2px}.wiki-prose :global(a[href^="#ref-"]::before){content:'['}.wiki-prose :global(a[href^="#ref-"]::after){content:']'}.wiki-prose :global(h2){border-bottom:1px solid var(--line);padding-bottom:9px;margin-top:38px}.wiki-prose :global(h3){font-size:17px;line-height:1.7;margin:25px 0 10px}.wiki-prose :global(th),.wiki-prose :global(td){min-width:130px}.related-link small{display:block;font-size:11px;font-weight:400;line-height:1.8;margin-top:6px;color:var(--muted)}.relation-note{font-size:12px;color:var(--muted);margin-bottom:20px}.wiki-toc-section>div{padding-left:13px}.article-sidebar .wiki-toc-sub{display:block;font-size:10px;margin-top:7px}.wiki-toc-section{margin-bottom:9px}
+.wiki-prose :global(.section-anchor){display:block}.wiki-content{display:flow-root}.wiki-infobox{float:right;width:290px;max-width:42%;margin:5px 0 24px 25px;border:1px solid #d8e0ea;border-radius:8px;background:#f3f6fb;font-size:12px;overflow:hidden}.infobox-heading{text-align:center;background:#e7edf5;padding:16px;font-weight:650;font-size:17px}.infobox-heading small{display:block;font-size:11px;font-weight:400;margin-top:6px;color:var(--muted)}.wiki-infobox dl{padding:0 13px;margin:0}.wiki-infobox dl>div{display:grid;grid-template-columns:80px 1fr;gap:10px;padding:10px 0;border-bottom:1px solid var(--line)}.wiki-infobox dt{font-weight:600}.wiki-infobox dd{margin:0;line-height:1.8}.infobox-map-link{display:block;padding:14px;color:var(--accent);font-size:11px}.infobox-figure{margin:0;padding:10px}.infobox-figure img{width:100%;height:auto;background:white}.infobox-figure figcaption{font-size:10px;line-height:1.7;margin-top:8px;color:var(--muted)}.wiki-prose :global(>p:first-child){font-size:16px;line-height:2}.wiki-prose :global(a[href^="#ref-"]){font-size:.72em;vertical-align:super;white-space:nowrap;text-decoration:none;padding:0 2px}.wiki-prose :global(a[href^="#ref-"]::before){content:'['}.wiki-prose :global(a[href^="#ref-"]::after){content:']'}.wiki-prose :global(h2){border-bottom:1px solid var(--line);padding-bottom:9px;margin-top:38px}.wiki-prose :global(h3){font-size:17px;line-height:1.7;margin:25px 0 10px}.wiki-prose :global(th),.wiki-prose :global(td){min-width:130px}.related-link small{display:block;font-size:11px;font-weight:400;line-height:1.8;margin-top:6px;color:var(--muted)}.relation-note{font-size:12px;color:var(--muted);margin-bottom:20px}
 @media(max-width:1000px){.wiki-infobox{max-width:48%;width:265px}}
-@media(max-width:760px){.wiki-infobox{float:none;max-width:none;width:100%;margin:0 0 26px}.wiki-infobox dl{display:grid;grid-template-columns:1fr 1fr;gap:0 16px}.wiki-infobox dl>div{grid-template-columns:1fr}.infobox-figure{max-width:480px;margin:auto}.wiki-toc-section>div{display:none}.wiki-toc-section{margin:0}.wiki-prose :global(>p:first-child){font-size:15px}}
+@media(max-width:760px){.wiki-infobox{float:none;max-width:none;width:100%;margin:0 0 26px}.wiki-infobox dl{display:grid;grid-template-columns:1fr 1fr;gap:0 16px}.wiki-infobox dl>div{grid-template-columns:1fr}.infobox-figure{max-width:480px;margin:auto}.wiki-prose :global(>p:first-child){font-size:15px}}
 </style>
 <style>
 .article-badges{display:flex;align-items:center;flex-wrap:wrap;gap:10px}

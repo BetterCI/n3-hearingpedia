@@ -5,13 +5,14 @@ import { kindLabels } from '../data/knowledge';
 import DepthBadge from './DepthBadge.astro';
 import { lessons } from '../lib/film-lessons';
 import { labCatalog } from '../data/lab-catalog';
-interface Props { concept: CollectionEntry<'concepts'>; }
+interface Props { concept: CollectionEntry<'concepts'>; directory?:boolean }
 const { concept } = Astro.props;
 const { data } = concept;
 const films=lessons.filter(f=>f.concept===data.slug);
 const hasLab=films.some(f=>f.lab) || labCatalog.some(l=>l.readings.some(r=>r.slug===data.slug));
 ---
-<a data-film-ready={films.length?'yes':'no'} data-lab-ready={hasLab?'yes':'no'} class:list={['concept-card',{'in-depth-card':data.depth==='in-depth'}]} href={url(`concepts/${data.slug}`)}>
+<a data-aliases={Astro.props.directory?JSON.stringify([data.slug,...data.aliases,...data.tags,...films.flatMap(f=>[f.title,...f.keywords])]):undefined}
+  data-domains={Astro.props.directory?data.categories.join(' '):undefined} data-film-ready={films.length?'yes':'no'} data-lab-ready={hasLab?'yes':'no'} class:list={['concept-card',{'in-depth-card':data.depth==='in-depth'}]} href={url(`concepts/${data.slug}`)}>
   <div class="card-meta"><span>{kindLabels[data.kind]}</span><DepthBadge depth={data.depth} /></div>
   <h3>{data.title}</h3><p class="english">{data.english}</p>
   <p class="card-description">{data.summary}</p>

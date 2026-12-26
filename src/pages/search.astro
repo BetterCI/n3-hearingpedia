@@ -1,85 +1,92 @@
 ---
-import { getCollection } from 'astro:content';
 import BaseLayout from '../layouts/BaseLayout.astro';
 import { asset, url } from '../lib/paths';
-import { modelGroups } from '../data/computational-models';
-import { lessons } from '../lib/film-lessons';
-import { labCatalog } from '../data/lab-catalog';
-import { introductoryPaths, fullLearningPaths } from '../data/paths';
 import { domains } from '../data/domains';
-import type { Resource } from '../lib/resource-search';
+import { knowledgeAreas } from '../data/knowledge';
+import { searchCatalog } from '../lib/search-catalog';
 
-const concepts=(await getCollection('concepts')).map(c=>c.data).sort((a,b)=>a.order-b.order);
-const bySlug=new Map(concepts.map(c=>[c.slug,c]));
-function related(slugs:readonly string[]){
-  const data=slugs.map(s=>bySlug.get(s)!);
-  return {
-    terms:data.flatMap(c=>[c.title,c.english,c.slug,...c.aliases]),
-    domains:[...new Set(data.flatMap(c=>c.categories))],
-  };
-}
-const resources:Resource[]=[];
-for(const c of concepts){
-  const associated=lessons.filter(f=>f.concept===c.slug);
-  const media=associated.flatMap(f=>[f.title,...(f.lab?[f.lab.title]:[])]);
-  resources.push({title:c.title,type:c.kind==='course'?'课程':c.kind==='person'?'人物':'词条',
-    terms:[c.english,c.slug,...c.aliases,...c.tags,...media],summary:c.summary,domains:c.categories,href:url('concepts/'+c.slug)});
-}
-for(const f of lessons){
-  const context=related([f.concept]);
-  resources.push({title:f.title,type:'短片',summary:bySlug.get(f.concept)!.title+' · '+f.task,
-    ...context,terms:[...context.terms,f.slug,f.lab?.title||''],href:f.watch});
-}
-for(const l of labCatalog){
-  const associated=lessons.filter(f=>f.lab?.id===l.id);
-  const context=related([...l.readings.map(r=>r.slug),...associated.map(f=>f.concept)]);
-  resources.push({title:l.title,type:'实验',summary:l.kind+' · '+l.question,...context,
-    terms:[l.id,l.extra||'',...context.terms,...associated.map(f=>f.title)],href:url('lab/'+l.id)});
-}
-for(const group of modelGroups)for(const m of group.models){
-  const context=related(m.slugs);
-  resources.push({title:m.name,type:'模型',summary:group.title+' · '+m.purpose,...context,
-    terms:[m.id,m.input,m.output,...context.terms],href:url('models')+'#model-'+m.id});
-}
-for(const p of [...introductoryPaths,...fullLearningPaths]){
-  const context=related('steps' in p?p.steps.map(s=>s.slug):p.slugs);
-  resources.push({title:p.title,type:'路线',summary:p.description,...context,terms:[p.english,...context.terms],href:url('learn')+'#'+p.id});
-}
+const resources = await searchCatalog();
 ---
-<BaseLayout title="全站搜索" description="搜索听觉科学中英文术语、短片、互动实验、人物、计算模型、学习路线和课程。">
+<BaseLayout title="全站搜索" description="查找听觉科学中英文术语、短片、互动实验、研究专题、人物、计算模型、学习路线和课程。">
   <div class="container finder">
-    <div class="page-intro"><div class="eyebrow">Search Hearingpedia</div><h1>全站搜索</h1></div>
+    <header>
+      <div><div class="eyebrow">Search Hearingpedia</div><h1>全站搜索</h1></div>
+      <nav aria-label="探索知识"><a href={url('explore')}>概念目录</a><a href={url('map')}>三维知识地图 ↗</a></nav>
+    </header>
     <form id="find-form" role="search" action={url('search')}>
-      <div class="hero-search"><input id="find-input" name="q" type="search" aria-label="全站搜索" placeholder="输入中文、英文术语或缩写" /><button type="submit">搜索</button></div>
+      <div class="hero-search">
+        <svg aria-hidden="true" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="10" cy="10" r="7"/><path d="M15 15L21 21"/></svg>
+        <input id="find-input" name="q" type="search" aria-label="全站搜索" placeholder="输入中文、英文或缩写" autocomplete="off" />
+        <button type="submit">搜索</button>
+      </div>
       <select id="find-domain" name="domain" aria-label="按领域筛选"><option value="">全部领域</option>{domains.map(d=><option value={d.id}>{d.zh}</option>)}</select>
     </form>
     <div class="suggest">试试 {['OAE','声码器','消失的基频','ABR','CARFAC','线性代数'].map(q=><a href={url('search')+'?q='+encodeURIComponent(q)}>{q}</a>)}</div>
     <div class="types" role="group" aria-label="按内容类型筛选">
-      {['','词条','短片','实验','模型','人物','课程','路线'].map(t=><button data-kind={t} type="button">{t||'全部'} <span></span></button>)}
+      {['','词条','短片','实验','模型','人物','课程','路线','专题'].map(t=><button data-kind={t} type="button">{t||'全部'} <span></span></button>)}
     </div>
     <noscript>交互搜索需要 JavaScript。也可浏览<a href={url('explore')}>词条</a>、<a href={url('films')}>短片</a>或<a href={url('lab')}>实验</a>。</noscript>
-    <section><p role="status" id="find-count"></p><div class="results" id="find-list"></div><button hidden id="find-more" class="load">更多目录结果 ↓</button></section>
-    <section id="body-search" hidden data-index={asset('pagefind/pagefind.js')}><p role="status" id="body-status"></p>
+    <section aria-label="目录匹配">
+      <div class="summary">
+        <p role="status" id="find-count"></p>
+        <a id="body-jump" href="#body-search" hidden>查正文 ↓</a>
+        <button type="button" id="find-reset" hidden>清除筛选</button>
+      </div>
+      <div class="results" id="find-list"></div>
+      <button hidden id="find-more" class="load">更多目录结果 ↓</button>
+      <a id="broaden-search" hidden href={url('search')}>在所有类型和领域中查找 →</a>
+    </section>
+    <section id="body-search" tabindex="-1" hidden data-index={asset('pagefind/pagefind.js')}>
+      <div class="summary"><p role="status" id="body-status"></p><a href="#find-form">返回搜索 ↑</a></div>
       <div class="results" id="body-list"></div><button hidden id="body-more" class="load">更多正文结果 ↓</button>
+    </section>
+    <section id="area-links">
+      <h2>按知识层面浏览</h2>
+      <div>{knowledgeAreas.map(a=><a href={url('explore')+'?area='+a.id} data-area={a.id} style={'--tone:'+a.color}><span>{a.title}</span><small>{resources.filter(r=>r.area===a.id).length} 个词条 ↗</small></a>)}</div>
     </section>
     <script is:inline type="application/json" id="resources" set:html={JSON.stringify(resources).replaceAll('<','\\u003c')}></script>
   </div>
   <script>import '../scripts/resource-search';</script>
 </BaseLayout>
 <style>
-  .types button[aria-pressed=true] span{opacity:1}.finder .hero-search button{background:#443963;color:white;min-height:40px;padding-inline:18px}.finder .hero-search button:hover{background:#5a4881}
-  .finder{max-width:990px;padding-bottom:60px}.page-intro{padding-bottom:28px}
-  form,.types,.suggest{display:flex;align-items:center;flex-wrap:wrap;gap:10px}
-  .hero-search{margin:0;flex:1 1 310px;min-width:0;max-width:none}.hero-search:focus-within{outline:2px solid #b6a2ef}
-  select,.types button,.load{font-size:14px;background:#fff;border:1px solid #dedce8;border-radius:9px;color:var(--ink);padding:9px 14px}
-  select{padding:16px 18px;max-width:100%}.suggest{gap:8px 18px;margin:18px 0 28px;color:var(--muted);font-size:13px}
-  .suggest a,noscript a{color:var(--accent)}.suggest a:hover{text-decoration:underline}
-  .types button[aria-pressed=true]{background:#393353;color:white;border-color:#393353}.types span{font-size:12px;opacity:.82}
-  section{margin-top:30px}section p{font-size:14px;color:var(--muted);padding-block:12px}
-  .results :global(a){display:flex;align-items:baseline;gap:16px;padding:18px 0;border-top:1px solid var(--line)}
-  .results :global(span){flex:none;padding:2px 9px;font-size:12px;color:#584391;background:#eeeafa;border-radius:5px}
-  .results :global(strong){font-size:17px}.results :global(a:hover strong){color:var(--accent)}
-  .results :global(p){font-size:14px;line-height:1.8;color:#5e6177;margin-top:4px;overflow-wrap:anywhere}
-  .load{color:var(--accent);margin-top:12px}
-  @media(max-width:640px){.hero-search{flex-basis:100%}select{padding:9px}.types{gap:6px}.types button{padding:7px 10px;font-size:13px}.results :global(a){gap:10px}.results :global(strong){font-size:15px}}
+  .finder{max-width:1040px;padding-bottom:60px}
+  header,header nav,form,.types,.suggest,.summary{display:flex;align-items:center;flex-wrap:wrap;gap:10px}
+  header{justify-content:space-between;margin:44px 0 24px;align-items:flex-end}
+  header nav{gap:20px;font-size:14px;padding-bottom:6px}h1{font-size:38px;margin-top:10px;letter-spacing:-.035em}
+  .hero-search{margin:0;flex:1 1 340px;min-width:0;max-width:none;color:#736e8c}
+  .hero-search input{font-size:16px;color:var(--ink)}.hero-search:focus-within{outline:2px solid #b6a2ef}
+  .finder .hero-search button{background:#443963;color:white;min-height:42px;padding-inline:20px;font-size:14px}.finder .hero-search button:hover{background:#5a4881}
+  select,.types button,.load{font-size:14px;background:#fff;border:1px solid #dedce8;border-radius:9px;color:var(--ink);padding:9px 14px;min-height:40px}
+  select{min-height:58px;max-width:100%}.suggest{gap:8px 18px;margin:16px 0 24px;color:var(--muted);font-size:13px}
+  .finder a,.summary button{color:var(--accent)}.finder a:hover,.summary button:hover{text-decoration:underline}
+  .types{gap:7px}.types button{padding-inline:12px}.types button:hover,.load:hover{border-color:var(--accent)}
+  .types button[aria-pressed=true]{background:#393353;color:white;border-color:#393353}.types span{font-size:12px;opacity:.9}
+  section{margin-top:20px}section,form{scroll-margin-top:98px}
+  .summary{font-size:14px;color:var(--muted);padding-block:14px;gap:8px 16px}.summary p{margin-right:auto}
+  .summary button{background:none;border:none;padding:6px 0;font-size:inherit}
+  .results :global(article){padding:20px 0;border-top:1px solid var(--line)}
+  .results :global(.hit){display:flex;align-items:baseline;gap:16px;overflow-wrap:anywhere}
+  .results :global(.hit>span){flex:none;padding:3px 9px;font-size:12px;color:#584391;background:#eeeafa;border-radius:5px}
+  .results :global(.hit[data-type="实验"]>span){background:#e0f3ed;color:#235e50}
+  .results :global(.hit[data-type="短片"]>span){background:#fae8dc;color:#86421a}
+  .results :global(strong){font-size:18px;line-height:1.55}.results :global(.hit:hover strong){color:var(--accent)}
+  .results :global(small){display:inline-block;margin:2px 0 0 10px;color:#6a697e;font-size:13px;line-height:1.6}
+  .results :global(p){font-size:14px;line-height:1.85;color:#595b71;margin-top:5px}
+  .results :global(nav){display:flex;flex-wrap:wrap;gap:4px 18px;margin:8px 0 0 58px}
+  .results :global(nav a){font-size:13px;color:#6047a2;padding:5px 0}.results :global(nav a:hover){text-decoration:underline}
+  .load{color:var(--accent);margin-top:8px}#broaden-search{font-size:14px}
+  #area-links h2{font-size:20px;margin-bottom:18px}#area-links>div{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+  #area-links a{display:flex;flex-direction:column;gap:8px;background:white;border:1px solid var(--line);border-left:4px solid var(--tone);border-radius:10px;padding:18px;color:var(--ink);font-weight:600}
+  #area-links a:hover{text-decoration:none;box-shadow:0 4px 16px #27233d0c;color:var(--accent)}#area-links small{font-weight:400;font-size:12px;color:var(--muted)}
+  @media(max-width:680px){
+    .results :global(small){display:block;margin-left:0}
+    .finder:has(#find-input:not(:placeholder-shown)) .suggest{display:none}
+    form{margin-bottom:14px}
+    header{margin:26px 0 18px;gap:12px}header nav{font-size:12px;gap:12px;padding-bottom:0}h1{font-size:30px}
+    .hero-search{flex-basis:100%;padding-left:4px}.hero-search svg{display:none}select{min-height:40px;padding:7px 10px}
+    .suggest{gap:8px 12px;margin-bottom:18px}.types{gap:6px}.types button{padding:7px 10px;font-size:13px}
+    section{margin-top:8px}.summary{font-size:13px;gap:6px 12px}.results :global(.hit){gap:10px}
+    .results :global(article){padding:16px 0}.results :global(strong){font-size:16px}.results :global(nav){margin-left:52px;gap:3px 12px}
+    #area-links>div{grid-template-columns:1fr 1fr;gap:8px}#area-links a{font-size:14px;padding:13px 9px}#area-links h2{font-size:17px}
+  }
 </style>

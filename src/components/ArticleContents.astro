@@ -1,0 +1,142 @@
+---
+import { url } from '../lib/paths';
+import { filmCatalog, filmAnchor } from '../data/film-catalog';
+
+type Link = {slug: string; text: string};
+interface Props {
+  sections: (Link & {children: Link[]})[];
+  area: string;
+  kind: string;
+  slug: string;
+}
+const { sections, area, kind, slug } = Astro.props;
+const films = filmCatalog.filter(f => f.concept === slug);
+---
+<aside class="reader-index" aria-label="词条目录" data-pagefind-ignore>
+  <div class="index-title">
+    <strong>目录</strong>
+    <a href="#article-top">回到顶部 ↑</a>
+  </div>
+  <button type="button" class="index-toggle" aria-controls="reader-sections" aria-expanded="false" hidden>
+    <svg width="18" height="18" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true">
+      <path d="M7 4H18M7 10H18M7 16H18M2 4H3M2 10H3M2 16H3"/>
+    </svg>
+    目录 <span>词条概览</span>
+    <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M3 6L8 11L13 6"/></svg>
+  </button>
+  <nav id="reader-sections" aria-label="跳转到章节">
+    <a href="#article-top">词条概览</a>
+    {films.map(f=><a href={'#'+filmAnchor(f)}>短片 · {f.title}</a>)}
+    <a href="#explanation">正文导言</a>
+    {sections.map((h,i)=><div class="index-section">
+      <a href={'#'+h.slug}><span>{String(i+1).padStart(2,'0')}</span> {h.text}</a>
+      {h.children.map(n=><a class="index-sub" href={'#'+n.slug}>{n.text}</a>)}
+    </div>)}
+    <a href="#references">参考文献与证据范围</a>
+    <a href="#related">参见与关联概念</a>
+  </nav>
+  <div class="index-meta">{area} · {kind}<br/><a href={url('contribute')}>参与审阅 ↗</a></div>
+</aside>
+<script>
+  const index = document.querySelector<HTMLElement>('.reader-index')!;
+  const list = index.querySelector('nav')!;
+  const toggle = index.querySelector<HTMLButtonElement>('.index-toggle')!;
+  const current = toggle.querySelector('span')!;
+  const compact = matchMedia('(max-width: 760px)');
+  const targets = Array.from(list.querySelectorAll('a')).flatMap(link=>{
+    const heading = document.getElementById(link.getAttribute('href')!.slice(1));
+    return heading ? [{link, heading}] : [];
+  });
+  let active: HTMLAnchorElement | undefined;
+  function reveal(){
+    if (!active || !list.clientHeight) return;
+    const rect = active.getBoundingClientRect();
+    const frame = list.getBoundingClientRect();
+    if(rect.top < frame.top || rect.bottom > frame.bottom){
+      list.scrollTop += rect.top - frame.top - list.clientHeight / 3;
+    }
+  }
+  function expand(open: boolean){
+    toggle.setAttribute('aria-expanded',String(open));
+    list.hidden=compact.matches && !open;
+    if(open) reveal();
+  }
+  function update(){
+    const boundary = compact.matches ? 143 : 112;
+    // Headings follow document order. Only measure a few per frame on long articles.
+    let low = 0, high = targets.length;
+    while(low+1 < high){
+      const middle = Math.floor((low+high)/2);
+      if(targets[middle].heading.getBoundingClientRect().top <= boundary) low=middle;
+      else high=middle;
+    }
+    const match = targets[low];
+    if (!match || match.link===active) return;
+    active?.removeAttribute('aria-current');
+    active = match.link;
+    active.setAttribute('aria-current','location');
+    current.textContent=active.textContent!.trim();
+    if (!compact.matches && !index.matches(':hover,:focus-within')) reveal();
+  }
+  function layout(){
+    toggle.hidden = !compact.matches;
+    expand(false);
+    update();
+    reveal();
+  }
+  toggle.onclick=()=>expand(list.hidden);
+  list.addEventListener('click',event=>{
+    if(compact.matches && (event.target as Element).closest('a'))expand(false);
+  });
+  document.addEventListener('keydown',event=>{
+    if(event.key==='Escape' && compact.matches && !list.hidden){
+      expand(false);
+      toggle.focus({preventScroll:true});
+    }
+  });
+  document.addEventListener('pointerdown',event=>{
+    if(compact.matches && !list.hidden && !index.contains(event.target as Node))expand(false);
+  });
+  index.addEventListener('focusout',event=>{
+    if(compact.matches && event.relatedTarget && !index.contains(event.relatedTarget as Node))expand(false);
+  });
+  compact.addEventListener('change',layout);
+  let pending=false;
+  function schedule(){
+    if(pending)return;
+    pending=true;
+    requestAnimationFrame(()=>{pending=false;update();});
+  }
+  window.addEventListener('scroll',schedule,{passive:true});
+  window.addEventListener('hashchange',schedule);
+  window.addEventListener('pageshow',schedule);
+  new ResizeObserver(schedule).observe(document.querySelector('.reading-layout article')!);
+  layout();
+</script>
+<style>
+  .reader-index{position:sticky;top:99px;min-width:0;align-self:start;color:#4c4d64;z-index:8}
+  .index-title,.index-meta{font-size:12px}
+  .index-title{display:flex;align-items:center;justify-content:space-between;padding-bottom:12px;border-bottom:1px solid var(--line);margin-bottom:10px}
+  .index-title strong{font-size:15px;color:var(--ink)}
+  .index-meta{color:var(--muted);line-height:1.9;margin-top:16px}
+  .index-meta a,.index-title a{color:var(--accent)}
+  nav{max-height:calc(100vh - 235px);overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:#cdcadc transparent}
+  nav a{display:block;font-size:13px;line-height:1.5;padding:7px 9px;border-radius:6px;overflow-wrap:anywhere}
+  nav a:focus-visible{outline-offset:-2px}
+  nav .index-sub{font-size:12px;color:#626479;padding:5px 8px 5px 33px}
+  nav a span{font-size:11px;color:#79728f;margin-right:6px;font-variant-numeric:tabular-nums}
+  nav a:hover{color:#553c9b;background:#efedf8}
+  nav a[aria-current]{background:#e9e5fa;color:#51388e;font-weight:600;box-shadow:inset 3px 0 0 #7d61cc}
+  .index-section{margin-bottom:5px}
+  @media(max-width:760px){
+    .reader-index{grid-row:1;top:66px;background:var(--bg);box-shadow:0 1px 0 var(--line)}
+    .index-title,.index-meta{display:none}
+    .index-toggle:not([hidden]){display:flex;align-items:center;gap:8px;width:100%;font-size:14px;font-weight:600;min-height:46px;background:transparent;color:#55428c;border:0;padding:0 4px;text-align:left}
+    .index-toggle span{flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:#56586c;font-size:13px;font-weight:400;padding-left:12px;border-left:1px solid #d9d7e9}
+    [aria-expanded=true] svg:last-child{transform:rotate(180deg)}
+    nav{max-height:56vh;max-height:min(62dvh, calc(100dvh - 145px));padding:8px}
+    .index-toggle:not([hidden])+nav{position:absolute;inset:100% 0 auto;background:white;border-radius:0 0 12px 12px;border:1px solid var(--line);box-shadow:0 16px 28px #1e193b1a}
+    nav a{font-size:15px;padding:10px 9px}
+    nav .index-sub{font-size:14px;padding-block:9px}
+  }
+</style>

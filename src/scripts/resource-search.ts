@@ -1,3 +1,4 @@
+import {highlight} from './search-text';
 import {prepare, rank, type Resource} from '../lib/resource-search';
 
 const node=<T extends HTMLElement>(id:string)=>document.getElementById(id) as T;
@@ -15,14 +16,42 @@ select.value=params.get('domain')||'';
 if(select.selectedIndex<0)select.selectedIndex=0;
 let type=filters.find(f=>f.dataset.kind===params.get('type'))?.dataset.kind||'';
 let limit=12, version=0, pending=0;
-function card(href:string,type:string,title:string,summary:string){
+const reset=node('find-reset'), jump=node('body-jump');
+const areas=node('area-links'), broader=node<HTMLAnchorElement>('broaden-search');
+const areaById=new Map(Array.from(areas.querySelectorAll<HTMLAnchorElement>('a[data-area]'),a=>[a.dataset.area,a]));
+function card({href,type,title,summary,links,area,english}:Pick<Resource,'href'|'type'|'title'|'summary'|'links'|'area'|'english'>){
+  const result=document.createElement('article');
   const a=document.createElement('a');
   a.href=href;
+  a.className='hit';
+  a.dataset.type=type;
   const label=document.createElement('span'), info=document.createElement('div');
   const heading=document.createElement('strong'), sub=document.createElement('p');
-  label.textContent=type;heading.textContent=title;sub.textContent=summary;
-  info.append(heading,sub);a.append(label,info);
-  return a;
+  label.textContent=type;
+  highlight(heading,title,input.value);
+  highlight(sub,summary,input.value);
+  info.append(heading);
+  if(english){
+    const name=document.createElement('small');
+    name.lang='en';
+    highlight(name,english,input.value);
+    info.append(name);
+  }
+  info.append(sub);a.append(label,info);
+  result.append(a);
+  const group=area&&areaById.get(area);
+  const actions=[...(links||[])];
+  if(group)actions.push({label:group.querySelector('span')!.textContent!,href:group.href});
+  if(actions.length){
+    const nav=document.createElement('nav');
+    nav.setAttribute('aria-label',title+'相关内容');
+    for(const link of actions){
+      const go=document.createElement('a');
+      go.href=link.href;go.textContent=link.label+' ↗';nav.append(go);
+    }
+    result.append(nav);
+  }
+  return result;
 }
 type TextHit={data:()=>Promise<{url:string;meta:{title:string};excerpt:string;sub_results?:{url:string;title:string;excerpt:string}[]}>};
 type Pagefind={search:(query:string, options:object)=>Promise<{results:TextHit[]}>};
@@ -39,7 +68,7 @@ async function showHits(ticket:number) {
     offset+=data.length;
     for(const item of data){
       const section=item.sub_results?.find(s=>s.url.includes('#'));
-      textList.append(card(section?.url||item.url,'正文',item.meta.title+(section?' · '+section.title:''),plain(section?.excerpt||item.excerpt)));
+      textList.append(card({href:section?.url||item.url,type:'正文',title:item.meta.title+(section?' · '+section.title:''),summary:plain(section?.excerpt||item.excerpt)}));
     }
     textStatus.textContent=hits.length?'正文匹配 · '+hits.length+' 篇':'正文没有匹配，试试更短的词或英文缩写。';
     textMore.hidden=offset>=hits.length;
@@ -55,6 +84,7 @@ async function searchBody(ticket:number, query:string) {
     const result=await api.search(query,select.value?{filters:{'领域':[domain]}}:{});
     if(ticket!==version)return;
     hits=result.results;offset=0;
+    jump.textContent='正文 '+hits.length+' 篇 ↓';
     await showHits(ticket);
   }catch{
     engine=undefined;
@@ -72,9 +102,15 @@ function render(restart=true) {
     button.setAttribute('aria-pressed',String(kind===type));
     button.querySelector('span')!.textContent=String(n);
   }
-  list.replaceChildren(...(initial?[]:visible.slice(0,limit).map(r=>card(r.href,r.type,r.title,r.summary))));
+  list.replaceChildren(...(initial?[]:visible.slice(0,limit).map(card)));
   more.hidden=initial||visible.length<=limit;
-  message.textContent=initial?'输入关键词，或选择上方分类浏览。':visible.length?'目录匹配 · '+visible.length+' 项':'该分类没有匹配项，请换个关键词或选择全部分类。';
+  areas.hidden=!initial;
+  reset.hidden=initial;
+  reset.textContent=q&&!type&&!domain?'清空搜索':'重置全部';
+  broader.hidden=!!visible.length||!(type||domain);
+  broader.href=location.pathname+(q?'?q='+encodeURIComponent(q):'');
+  message.textContent=initial?'收录 '+items.length+' 项内容，可按类型或领域浏览。':visible.length?'目录匹配 · '+visible.length+' 项':
+    type||domain?'当前筛选条件下没有结果。':'目录中没有匹配项。';
   const updated=new URLSearchParams();
   if(q)updated.set('q',q);
   if(type)updated.set('type',type);
@@ -85,12 +121,16 @@ function render(restart=true) {
   window.clearTimeout(pending);
   const ticket=++version;
   textList.replaceChildren();textMore.hidden=true;
-  full.hidden=!q||!!type;
+  full.hidden=jump.hidden=!q||!!type;
+  jump.textContent='查正文 ↓';
   if(!full.hidden){
     textStatus.textContent='正在检索词条正文…';
     pending=window.setTimeout(()=>searchBody(ticket,q),220);
   }
 }
+reset.onclick=()=>{
+  type='';select.value='';input.value='';limit=12;render();input.focus();
+};
 form.onsubmit=e=>{e.preventDefault();limit=12;render()};
 let composing=false;
 input.addEventListener('compositionstart',()=>{composing=true});

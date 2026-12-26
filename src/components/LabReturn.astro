@@ -3,6 +3,13 @@ import { lessons } from '../lib/film-lessons';
 const matching = lessons.filter(f => f.labUrl?.split('?')[0] === Astro.url.pathname);
 ---
 {matching.length > 0 && <div class="lab-return container" data-pagefind-ignore>
+  <nav aria-label="配套短片" class="related-films">
+    <strong>配套短片</strong>
+    {matching.map(f=><a href={f.watch}>
+      <svg width="14" height="14" viewBox="0 0 16 16" aria-hidden="true"><path fill="currentColor" d="M3 2L14 8 3 14Z"/></svg>
+      {f.title}
+    </a>)}
+  </nav>
   {matching.map(f => <aside data-lesson={f.slug} hidden>
     <div><a href={f.watch}>← 回看《{f.title}》</a><span>{f.task}</span></div>
     <a href={f.read}>回到词条读原理 →</a>
@@ -10,11 +17,16 @@ const matching = lessons.filter(f => f.labUrl?.split('?')[0] === Astro.url.pathn
 </div>}
 <script>
   const source = new URLSearchParams(location.search).get('film');
+  const related = document.querySelector<HTMLElement>('.lab-return .related-films');
   for (const section of document.querySelectorAll<HTMLElement>('[data-lesson]')) {
     section.hidden = section.dataset.lesson !== source;
+    if (!section.hidden && related) related.hidden = true;
   }
 </script>
 <style>
+  .related-films:not([hidden]){display:flex;align-items:center;flex-wrap:wrap;gap:4px 16px;margin-top:15px;font-size:13px;color:#67637b}
+  .related-films strong{font-weight:500}
+  .related-films a{display:inline-flex;align-items:center;gap:5px;padding-block:6px}
   aside:not([hidden]){margin:18px 0 4px;padding:14px 18px;background:#eeebfa;display:flex;align-items:center;flex-wrap:wrap;gap:10px 22px;border-radius:10px;font-size:13px;color:#373049}
   div>aside>div{flex:1 1 430px}span{display:block;margin-top:4px}a{color:#593f9d;font-weight:600}a:hover{text-decoration:underline}
 </style>

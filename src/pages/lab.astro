@@ -1,6 +1,9 @@
 ---
 import { getCollection } from 'astro:content';
 import BaseLayout from '../layouts/BaseLayout.astro';
+import { lessons } from '../lib/film-lessons';
+import { normalizeTerms } from '../lib/directory-search';
+import ListeningLinks from '../components/ListeningLinks.astro';
 import LabFigure from '../components/LabFigure.astro';
 import { platforms, intros, sections, entries, type Card } from '../data/lab-catalog';
 import { audiometry } from '../data/audiometry';
@@ -14,19 +17,29 @@ import { waveform } from '../lib/abr';
 import { url } from '../lib/paths';
 
 const concepts = new Map((await getCollection('concepts')).map(({data}) => [data.slug,data]));
-const terms=(item:Card)=>[item.id,item.title,item.extra,item.question,...item.readings.flatMap(r=>{
+const related = new Map(entries.map(entry => [entry.id, lessons.filter(f=>f.lab?.id===entry.id)]));
+const paired = entries.filter(s=>related.get(s.id)?.length).length;
+const terms=(item:Card)=>normalizeTerms([item.id,item.title,item.extra,item.question,
+  ...related.get(item.id)!.flatMap(f=>[f.title, f.slug]), ...item.readings.flatMap(r=>{
   const c=concepts.get(r.slug)!;
   return [c.title,c.english,c.slug,...c.aliases];
-})].join(' ').toLowerCase();
+})].join(' '));
 const steps=[20,35,49,64,54,67,81,70,80,91,82,73,83,73,82,92,83,74,84,75,85];
 const seq=(n:number)=>Array.from({length:n},(_,i)=>i);
 ---
 <BaseLayout title="Labs · 听觉实验室" description="从听觉错觉、语音处理到听觉神经，试听声音、调整模型、设计心理声学实验，回到对应的听觉词条理解原理。">
   <div class="container labs">
     <header>
-      <div class="eyebrow">Labs / 互动实验</div>
-      <h1>听觉实验室</h1>
-      <p>从一段声音开始，追踪它如何被感知、编码和测量。<a href="#catalog">浏览 {entries.length} 个单项实验 ↓</a></p>
+      <div>
+        <div class="eyebrow">Labs / 互动实验</div>
+        <h1>听觉实验室</h1>
+        <p>从一段声音开始，追踪它如何被感知、编码和测量。</p>
+        <nav aria-label="实验目录导航">
+          <a href="#catalog">浏览 {entries.length} 个单项实验 ↓</a>
+          <a href="#platforms">综合实验室与病例 ↓</a>
+        </nav>
+      </div>
+      <ListeningLinks />
     </header>
     <section id="platforms" aria-label="综合实验室" class="tiles">
       <a class="case-entry" href={url('lab/'+casebook.id)}>
@@ -90,9 +103,17 @@ const seq=(n:number)=>Array.from({length:n},(_,i)=>i);
       </a>)}
     </section>
     <div id="catalog">
-      <h2>单项实验 <small id="total" aria-live="polite">{entries.length} 项</small></h2>
+      <div class="catalog-title">
+        <h2>单项实验 <small id="total" aria-live="polite">{entries.length} 项</small></h2>
+        <button id="with-film" type="button" aria-pressed="false" hidden>
+          <svg width="16" height="16" viewBox="0 0 20 20" stroke="currentColor" stroke-width="1.5" fill="none" aria-hidden="true">
+            <rect x="1.5" y="3.5" width="17" height="13" rx="3"/><path d="M8 7L13 10L8 13Z" fill="currentColor"/>
+          </svg>
+          有配套短片 {paired}
+        </button>
+      </div>
       <form role="search" aria-label="筛选单项实验">
-        <input name="q" aria-label="搜索实验与词条" type="search" placeholder="搜索实验、词条或英文缩写" />
+        <input name="q" aria-label="搜索实验与词条" type="search" placeholder="搜实验、词条、短片或缩写" />
         <select name="group" aria-label="主题"><option value="">全部主题</option>{sections.map(g=><option value={g.id}>{g.title}</option>)}</select>
         <select name="kind" aria-label="类型"><option value="">全部类型</option>{['试听','模型','作答'].map(v=><option>{v}</option>)}</select>
         <select name="level" aria-label="难度"><option value="">全部难度</option>{['入门','进阶','研究'].map(v=><option>{v}</option>)}</select>
@@ -102,11 +123,25 @@ const seq=(n:number)=>Array.from({length:n},(_,i)=>i);
       {sections.map(g=><section id={g.id}>
         <h3>{g.title}</h3>
         <div class="tiles">
-          {entries.filter(s=>s.group===g.id).map(s=><article data-kind={s.kind} data-level={s.level} data-terms={terms(s)+' '+g.title}>
+          {entries.filter(s=>s.group===g.id).map(s=><article data-video={related.get(s.id)!.length?'yes':'no'} data-kind={s.kind} data-level={s.level} data-terms={terms(s)+' '+g.title}>
             <a href={url('lab/'+s.id)}>
               {s.art && <div class="art"><LabFigure slug={s.art}/></div>}
-              <div class="copy"><small>{s.kind} &nbsp; / &nbsp; {s.level}</small><h4>{s.title} <span>→</span></h4><p>{s.question}</p></div>
+              <div class="copy">
+                <small class="kind">
+                  <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d={s.kind==='试听'?'M2 12H5L8 4L12 20L16 8L19 12H22':s.kind==='模型'?'M3 3V21H21M6 16L10 10L14 13L20 5':'M4 7L6 9L10 4M4 16L6 18L10 13M13 7H21M13 16H21'}/>
+                  </svg>
+                  {s.kind}<em>{s.level}</em>
+                </small>
+                <h4>{s.title} <span aria-hidden="true">→</span></h4><p>{s.question}</p>
+              </div>
             </a>
+            {related.get(s.id)!.length>0 && <div class="film-links">
+              {related.get(s.id)!.map(f=><a href={f.watch}>
+                <svg width="14" height="14" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 2L14 8 3 14Z" fill="currentColor"/></svg>
+                短片《{f.title}》
+              </a>)}
+            </div>}
             <div class="readings">{s.readings.map(r=><a href={url('concepts/'+r.slug)+(r.section?'#'+r.section:'')}>{concepts.get(r.slug)?.title} ↗</a>)}</div>
           </article>)}
         </div>
@@ -115,20 +150,25 @@ const seq=(n:number)=>Array.from({length:n},(_,i)=>i);
   </div>
 </BaseLayout>
 <script>
+  import { directoryMatch } from '../lib/directory-search';
   const catalog=document.getElementById('catalog')!;
   const form=catalog.querySelector('form')!;
   const controls=Array.from(form.querySelectorAll<HTMLSelectElement|HTMLInputElement>('select,input'));
   const params=new URLSearchParams(location.search);
+  const video=catalog.querySelector<HTMLButtonElement>('#with-film')!;
+  let withFilm=params.get('withFilm')==='1';
+  video.hidden=false;
   for(const el of controls)el.value=params.get(el.name)||'';
   function filter(update:boolean){
     const values:Record<string,string>=Object.fromEntries(controls.map(el=>[el.name,el.value.trim()]));
-    const terms=values.q.toLowerCase().split(/\s+/);
+    video.setAttribute('aria-pressed',String(withFilm));
+    values.withFilm=withFilm?'1':'';
     let total=0;
     for(const section of catalog.querySelectorAll('section')){
       let n=0;
       for(const card of section.querySelectorAll('article')){
         const d=card.dataset;
-        card.hidden=Boolean((values.group&&values.group!==section.id)||(values.kind&&values.kind!==d.kind)||(values.level&&values.level!==d.level)||!terms.every(t=>d.terms!.includes(t)));
+        card.hidden=Boolean((values.group&&values.group!==section.id)||(values.kind&&values.kind!==d.kind)||(values.level&&values.level!==d.level)||(withFilm&&d.video!=='yes')||!directoryMatch(d.terms!,values.q));
         if(!card.hidden)n++;
       }
       section.hidden=!n;
@@ -143,9 +183,11 @@ const seq=(n:number)=>Array.from({length:n},(_,i)=>i);
       history.replaceState(null,'',here);
     }
   }
+  video.onclick=()=>{withFilm=!withFilm;filter(true);};
   form.oninput=()=>filter(true);
   form.onreset=e=>{
     e.preventDefault();
+    withFilm=false;
     for(const el of controls)el.value='';
     filter(true);
   };
@@ -155,8 +197,13 @@ const seq=(n:number)=>Array.from({length:n},(_,i)=>i);
 <style>
   .labs{padding-block:44px 70px}
   h1{font-size:clamp(34px,4vw,46px);margin:12px 0}
-  header p{font-size:16px}
-  header a{color:var(--accent);font-size:14px;white-space:nowrap;margin-left:8px}
+  header p{font-size:16px;text-wrap:pretty}
+  header{display:grid;grid-template-columns:1fr 1fr;align-items:center;gap:clamp(30px,5vw,74px)}
+  header nav{display:flex;gap:10px 20px;align-items:center;margin-top:22px;flex-wrap:wrap}
+  header nav a{color:var(--accent);font-size:14px;white-space:nowrap;font-weight:550}
+  header nav a:first-child{color:white;background:#443963;padding:10px 15px;border-radius:8px}
+  header nav a:first-child:hover{background:#5a4881;text-decoration:none}
+  @media(max-width:840px){header{grid-template-columns:1fr;gap:20px}}
   p{color:#606377;font-size:14px;line-height:1.75}
   h2{font-size:23px}
   #platforms{margin:28px 0 40px;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
@@ -181,7 +228,19 @@ const seq=(n:number)=>Array.from({length:n},(_,i)=>i);
   h3{font-size:18px;margin:26px 0 14px}
   h4{font-size:18px;margin:6px 0 8px;line-height:1.45}
   small{color:var(--accent);font-size:12px;font-weight:550}
-  #total{margin-left:8px;letter-spacing:0}
+  #total{margin-left:8px;letter-spacing:0;font-variant-numeric:tabular-nums}
+  .catalog-title{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
+  #with-film:not([hidden]){display:inline-flex;align-items:center;gap:7px;font-size:13px;font-weight:550;min-height:40px;padding:6px 12px}
+  #with-film[aria-pressed=true]{background:#41365f;color:white}
+  .kind{display:flex;gap:7px;align-items:center;color:#117165}
+  .kind em{font-weight:400;font-style:normal;border-left:1px solid #d7d5e0;margin-left:3px;padding-left:10px;color:#66677a;line-height:1.3}
+  [data-kind="模型"] .kind{color:#6747a8}
+  [data-kind="作答"] .kind{color:#395da2}
+  .film-links{margin:0 20px 12px;display:grid;gap:4px}
+  .film-links a{display:flex;align-items:center;gap:5px;color:#644e9b;background:#f5f3fc;padding:7px 10px;font-size:13px;border-radius:7px}
+  .film-links a:hover{background:#ece7fb}
+  .film-links svg{flex-shrink:0}
+  @media(max-width:380px){.catalog-title h2{font-size:20px}#with-film:not([hidden]){padding-inline:8px;font-size:12px}}
   article{display:flex;flex-direction:column}
   article[hidden]{display:none}
   article>a{flex:1;outline-offset:-4px}
@@ -197,7 +256,7 @@ const seq=(n:number)=>Array.from({length:n},(_,i)=>i);
   @media(max-width:760px){
     .labs{padding-block:28px 42px}
     header p{font-size:14px}
-    header a{display:block;margin:6px 0 0}
+    header nav{gap:8px 14px;margin-top:16px}header nav a{font-size:12px}header nav a:first-child{padding-inline:11px}
     .tiles,#catalog .tiles{grid-template-columns:1fr}
     #platforms{margin:18px 0 26px;grid-template-columns:1fr}
     #platforms svg{height:100%}

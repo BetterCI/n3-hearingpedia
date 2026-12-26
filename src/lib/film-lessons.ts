@@ -42,6 +42,15 @@ const activities: Record<string, {lab?: string; task: string}> = {
   'active-noise-cancellation': { task: '保持音量不变，对比第 47 秒和第 56 秒的低音。把反向声波稍微推迟后，两条波形相加还会得到一条水平线吗？' },
 };
 
+// The film title may be a question rather than the term used to find it.
+const filmKeywords:Record<string,string[]>={
+  'stream-bounce':['流动碰撞错觉','视听整合','碰撞错觉'],
+  'sound-and-texture':['薯片','酥脆感','声音与口感'],
+  'air-column-resonance':['空气柱','空气柱共振','气柱共鸣','倒水'],
+  'doppler-effect':['多普勒效应','多普勒频移','汽笛'],
+  'active-noise-cancellation':['主动降噪','主动噪声控制','ANC','降噪耳机'],
+};
+
 export const lessons = filmCatalog.map(film => {
   const activity = activities[film.slug];
   if (!activity) throw new Error('Missing film activity: ' + film.slug);
@@ -50,7 +59,7 @@ export const lessons = filmCatalog.map(film => {
   const article = url('concepts/' + film.concept);
   const labUrl = lab && url('lab/' + lab.id) + '?film=' + film.slug + (lab.id === 'virtual-oae' ? '#dp' : '');
   const section = (lab && comparisonFor(lab.id)?.section) ?? 'explanation';
-  return { ...film, task: activity.task, lab, labUrl, section, watch: article + '#' + filmAnchor(film), read: article + '#' + section };
+  return { ...film, keywords:filmKeywords[film.slug]||[], observe: article + '#observe-' + film.slug, task: activity.task, lab, labUrl, section, watch: article + '#' + filmAnchor(film), read: article + '#' + section };
 });
 export type Lesson = typeof lessons[number];
 export function lessonFor(slug: string) {
