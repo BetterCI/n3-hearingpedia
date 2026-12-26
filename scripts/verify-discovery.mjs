@@ -1,6 +1,7 @@
 import {readFile} from 'node:fs/promises';
 import assert from 'node:assert/strict';
 import {prepare, rank} from '../src/lib/resource-search.ts';
+import {comparisonFor} from '../src/lib/studio/listening-presets.ts';
 import {filmAnchor,filmCatalog} from '../src/data/film-catalog.ts';
 
 const base=(process.env.BASE_PATH||'/n3-hearingpedia').replace(/\/$/,'');
@@ -44,7 +45,10 @@ for(const film of filmCatalog){
   const practice=html.match(new RegExp('href="'+base+'/lab/([a-z0-9-]+)/[?]film='+film.slug+'(?:#dp)?"'));
   if(practice){
     const lab=await get('lab/'+practice[1]+'/');
-    assert.ok(lab.includes('data-lesson="'+film.slug+'"') && lab.includes('/concepts/'+film.concept+'/#explanation'),film.slug);
+    const section=comparisonFor(practice[1])?.section ?? 'explanation';
+    assert.ok(html.includes('id="'+section+'"') && html.includes('href="#'+section+'"'),film.slug+' explanation');
+    assert.ok(lab.includes('data-lesson="'+film.slug+'"') && lab.includes('/concepts/'+film.concept+'/#'+section),film.slug);
+    if(section!=='explanation')assert.ok(html.includes('/lab/'+practice[1]+'/?compare='),film.slug+' comparison');
     activities++;
   }
 }

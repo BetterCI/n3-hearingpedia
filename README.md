@@ -6,7 +6,9 @@
 
 网站地址：<https://betterci.github.io/n3-hearingpedia/>
 
-## v1.0.0 · 从听觉现象到互动实验
+## v1.1.0 · 从试听到对照实验
+
+首页试听与拍频、音色、缺失基频实验共用 `src/lib/studio/listening-presets.ts` 中的预设。可用 `?compare=A`、`?compare=B` 或 `?compare=C` 直接打开某一组。复位会恢复进入实验时的参数。选组不会自动播放，试听和切换不需要账号。详见[更新记录](CHANGELOG.md)。
 
 首页的每日试听在浏览器内合成两秒钟的测试音，使用本机日期切换示例。短片目录由 `src/data/film-catalog.ts` 生成，`src/lib/film-lessons.ts` 维护每部短片的观察题和可选实验。新实验从 `src/data/lab-catalog.ts` 进入实验目录和站内搜索。导航栏的全站搜索可以按类型或学科浏览，生产构建会额外提供 Pagefind 正文检索。
 

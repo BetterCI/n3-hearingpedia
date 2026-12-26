@@ -1,8 +1,10 @@
 ---
 import {models} from '../lib/studio/index';
 import {asset} from '../lib/paths';
+import {comparisonFor} from '../lib/studio/listening-presets';
 const {id}=Astro.props as {id:string};
 const spec=models[id];
+const comparison=comparisonFor(id);
 const folder=asset('audio/cochlear-implant-sound-perception/');
 const custom=['paint','strf','mandarin-contour','vowels','poles','beam','hrtf'].includes(id);
 const stochastic=['abr','ffr','locking','synapse-count','eeg-tracking','denoise','quality','staircase','multiplicity','reliability','power','continuity','bmld','restoration','precedence','echolocation','vot'].includes(id);
@@ -12,6 +14,13 @@ const stochastic=['abr','ffr','locking','synapse-count','eeg-tracking','denoise'
     <div class="display" id="plots" aria-label="随参数更新的实验图"></div>
     <div class="adjust">
       <div class="control-title"><h2>实验条件</h2><button class="reset">复位</button></div>
+      {comparison && <fieldset class="comparison">
+        <legend>{id==='beats'?'拍频对照 · 低音 450 Hz':'音色对照 · 基频 200 Hz'}</legend>
+        <div class="choices">
+          {comparison.choices.map(({name},i)=><button type="button" data-compare={i}>{'ABC'[i]} · {name}</button>)}
+        </div>
+        <p class="hint">{id==='beats'?'先听双音数起伏，再听单音作对照。':'A 和 B 的谐波数不同，B 和 C 只改变起音。'}</p>
+      </fieldset>}
       {spec.knobs.map((k,i)=>k.length===3 ?
         <label>{k[0]}<select data-param={i}>{k[1].map((text,j)=><option selected={j===k[2]} value={j}>{text}</option>)}</select></label>
         : <div><label for={'k'+i}>{k[0]}<output for={'k'+i}></output></label>

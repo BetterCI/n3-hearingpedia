@@ -8,7 +8,7 @@ tags: [timbre, spectral-centroid, attack-time, multidimensional-scaling, sound-i
 aliases: [音色, 音色知觉, 音色空间, timbre space, tone color, timbral brightness]
 status: draft
 depth: in-depth
-last_updated: "2026-12-15"
+last_updated: "2026-12-26"
 literature_checked_at: "2026-10-09"
 authors: ["AI 辅助编写"]
 reviewer: null
@@ -48,6 +48,8 @@ references: ["timbre-definition-2017","timbre-grey-1977","timbre-mcadams-1995","
 有音高的复合音常包含基频及其整数倍频率成分。各谐波的相对振幅决定频谱的细节，连接其总体趋势可得到频谱包络。改变[基频](../fundamental-frequency/)会移动谐波位置；固定基频、改变振幅配比则可以改变频谱形状。两种操作在物理上可分开，但感知上的独立性还需要行为检验。[4](#ref-timbre-caclin-2005)[13](#ref-timbre-brightness-2024)
 
 频谱包络反映声源激励与共振的共同作用。人声的声带激励、声道[共振峰](../formant/)和噪声成分形成不同品质；乐器的共振、激励方式与演奏动作也影响频谱。不能用“泛音多”完整定义好坏或某一种音色：成分落在哪些频率、是否可听、彼此怎样变化，同样重要。[7](#ref-timbre-town-2013)
+
+**分两次比较**　[打开音色合成器，从纯音 A 开始](../../lab/timbre/?compare=A)。A 只有 200 Hz，B 另加 400、600、800、1000 Hz，起音时间都为 20 ms。先听声音持续的部分，用自己的话描述两者的差别。再从 B 切到 C，五个分量保持不变，起音延长到 400 ms。只听开头，再对照“幅度轮廓”图。你在两次比较中分别用到了什么线索？
 
 ### 频谱重心与明亮感
 

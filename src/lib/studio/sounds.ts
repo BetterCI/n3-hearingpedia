@@ -4,7 +4,6 @@ import {
   wave,
   gate,
   level,
-  clamp,
   random,
   sine,
   tau,
@@ -18,6 +17,7 @@ import {
   gain,
   rms,
 } from './core.ts';
+import { harmonicWeight } from './listening-presets.ts';
 
 function shepard(t: number, base: number, c: number, width: number) {
   let sum = 0;
@@ -105,7 +105,7 @@ export const sounds: Record<string, Spec> = {
   },
   beats: {
     knobs: [
-      ['中心频率', 300, 1100, 10, 440, 'Hz'],
+      ['中心频率', 300, 1100, 1, 440, 'Hz'],
       ['两音频差', 0, 160, 1, 4, 'Hz'],
     ],
     run: ([f, d]) => {
@@ -120,9 +120,9 @@ export const sounds: Record<string, Spec> = {
             0,
             1,
             { 包络: grid(1601, (x) => Math.abs(Math.cos(Math.PI * d * x))) },
-            [0, 1.05],
+            [0, 1],
           ),
-          chart('双音相加', 'ms', 0, 15, { 波形: range(241, (i) => a[1600 + i] + b[1600 + i]) }),
+          chart('双音相加', 'ms', 100, 115, { 波形: range(241, (i) => a[1600 + i] + b[1600 + i]) }),
         ],
         audio: { 双音: [a.map((v, i) => v + b[i])], 单音: [a] },
         note:
@@ -131,7 +131,7 @@ export const sounds: Record<string, Spec> = {
           ' Hz 和 ' +
           (f + d / 2) +
           ' Hz。' +
-          (d ? '每秒有 ' + d + ' 次包络起伏。' : '两音完全同频，包络没有起伏。'),
+          (d ? '包络每秒起伏 ' + d + ' 次，相邻峰值相隔 ' + num(1000 / d, 1) + ' ms。' : '两音完全同频，包络没有起伏。'),
       };
     },
   },
@@ -141,23 +141,31 @@ export const sounds: Record<string, Spec> = {
       ['谱斜率', 0, 18, 1, 6, 'dB/倍频程'],
       ['相位弯曲', 0, 1, 0.1, 0.4],
       ['起音', 5, 600, 5, 30, 'ms'],
+      ['谐波总数（含基频）', 1, 12, 1, 12],
     ],
-    run: ([f, s, p, r]) => {
-      const amps = range(12, (k) => gain(-s * Math.log2(k + 1)));
+    run: ([f, s, p, r, count = 12]) => {
+      const amps = range(12, (k) => k < count ? harmonicWeight(k + 1, s) : 0);
+      const norm = Math.hypot(...amps);
       const y = wave(1.8, (t) => {
         let v = 0;
-        for (let k = 0; k < 12; k++)
+        for (let k = 0; k < count; k++)
           v += amps[k] * Math.sin(tau * (k + 1) * f * t + (p * Math.PI * k * (k + 1)) / 12);
-        return v * gate(t, 1.8, 0.06) * clamp((t * 1000) / r);
+        // Independent attack and release. Keep steady-state RMS fixed across spectra.
+        const envelope = t < 0.9 ? gate(t, 1.8, r / 1000) : gate(t, 1.8, 0.06);
+        return v * envelope / norm;
       });
       return {
         plots: [
-          chart('谐波相对幅度', '谐波序号', 1, 12, { 幅度: amps }),
+          chart('谐波相对幅度', '谐波序号', 1, 12, { 幅度: amps }, [0, 1]),
           chart('稳态波形', 'ms', 0, 20, { 合成: y.slice(fs, fs + 321) }),
           chart('幅度轮廓', 's', 0, 1.8, { 短时RMS: outline(y) }),
         ],
         audio: { 合成音: [y] },
-        note: '前 12 次谐波按倍频程衰减。相位参数只改变各分量的初相位。',
+        playbackGain: 0.05,
+        note: (count === 1
+          ? '只有 ' + f + ' Hz 一个分量。增加谐波总数后，再试试谱斜率和相位。'
+          : '从 ' + f + ' 到 ' + f * count + ' Hz 共 ' + count + ' 个分量，相邻谱线间隔 ' + f + ' Hz。') +
+          '起音用时 ' + r + ' ms。各组稳态均方根幅度相同，听感响度仍可能不同。',
       };
     },
   },

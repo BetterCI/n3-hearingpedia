@@ -1,3 +1,4 @@
+import { comparisonFor, comparisonIndex } from '../lib/studio/listening-presets';
 import { models } from '../lib/studio/index';
 import { initial, clamp, fs, defaults, type Result } from '../lib/studio/core';
 import { charts, download, chartCSV } from './studio-charts';
@@ -14,9 +15,14 @@ export function initModel() {
   const anchors = Array.from(host.querySelectorAll<HTMLInputElement>('.pitch-anchors input'));
   const notice = byId('notice'),
     tracks = byId('tracks');
+  // Keep playback next to the comparison switches, also in mobile reading order.
+  host.querySelector('.comparison')?.after(tracks);
   const listen = player();
+  const presets = comparisonFor(id)?.choices ?? [];
+  const switches = Array.from(host.querySelectorAll<HTMLButtonElement>('[data-compare]'));
+  const entry = presets[comparisonIndex(location.search)]?.values ?? defaults(spec);
   let state = initial(id),
-    params = defaults(spec),
+    params = [...entry],
     result: Result | undefined;
   let scheduled = 0,
     ready = !spec.speech,
@@ -114,7 +120,8 @@ export function initModel() {
           btn.textContent = '▶ ' + name;
         };
         try {
-          const ok = await listen.play(channels, 0.18 / peak, clear, i === 0 ? data.spatial : undefined);
+          const gain = Math.min(data.playbackGain ?? Infinity, 0.18 / peak);
+          const ok = await listen.play(channels, gain, clear, i === 0 ? data.spatial : undefined);
           if (ok) {
             btn.dataset.playing = 'true';
             btn.textContent = '■ 停止';
@@ -150,6 +157,11 @@ export function initModel() {
         el.setAttribute('aria-valuetext', text);
       }
     });
+    switches.forEach((btn, i) => {
+      const matches = presets[i].values.every((v, j) => params[j] === v);
+      btn.setAttribute('aria-pressed', String(matches));
+    });
+    if (id === 'timbre') inputs[1].disabled = inputs[2].disabled = params[4] === 1;
     anchors.forEach((el, i) => (el.value = String(state.path[i])));
     entries.forEach((el, i) => {
       if (el !== document.activeElement) el.value = String(state.counts[i >> 2][i % 4]);
@@ -158,6 +170,12 @@ export function initModel() {
     cancelAnimationFrame(scheduled);
     scheduled = requestAnimationFrame(renderResult);
   }
+  switches.forEach((btn, i) => {
+    btn.onclick = () => {
+      params = [...presets[i].values];
+      refresh();
+    };
+  });
   inputs.forEach(
     (el, i) =>
       (el.oninput = () => {
@@ -217,7 +235,7 @@ export function initModel() {
     };
   host.querySelector<HTMLButtonElement>('.reset')!.onclick = () => {
     state = { ...initial(id), a: state.a, b: state.b };
-    params = defaults(spec);
+    params = [...entry];
     undo.length = 0;
     refresh();
   };

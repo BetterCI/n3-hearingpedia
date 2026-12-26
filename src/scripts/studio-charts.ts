@@ -44,7 +44,9 @@ function render(canvas: HTMLCanvasElement, c: Chart, id: string) {
   ctx.strokeStyle = '#ffffff20';
   ctx.fillStyle = '#c9cce1';
   ctx.beginPath();
-  const ticks = w < 370 ? 3 : 5;
+  const harmonics = id === 'timbre' && c.x === '谐波序号';
+  const beats = id === 'beats' && c.x === 's';
+  const ticks = harmonics ? c.hi - c.lo : beats ? 4 : w < 370 ? 3 : 5;
   for (let i = 0; i <= ticks; i++) {
     const a = left + (dx * i) / ticks;
     const tick = c.lo + ((c.hi - c.lo) * i) / ticks;
@@ -116,6 +118,15 @@ function render(canvas: HTMLCanvasElement, c: Chart, id: string) {
     ctx.stroke();
   }
   Object.values(c.series).forEach((row, j) => {
+    if (harmonics) {
+      // Discrete harmonics have no energy between adjacent orders.
+      ctx.fillStyle = colors[j % colors.length];
+      const width = Math.min(8, dx / (2 * row.length));
+      for (let i = 0; i < row.length; i++) {
+        ctx.fillRect(x(c.lo + i) - width / 2, y(row[i]), width, y(0) - y(row[i]));
+      }
+      return;
+    }
     const positions = c.positions?.[j];
     const scatter = !!positions?.length;
     ctx.strokeStyle = ctx.fillStyle = colors[j % colors.length];
@@ -203,7 +214,7 @@ export function charts(host: HTMLElement, id: string, drag?: Drag) {
     if (canvases.length !== plots.length) {
       host.replaceChildren();
       picker.replaceChildren();
-      if (plots.length >= 3) {
+      if (plots.length >= 3 || id === 'beats') {
         host.append(picker);
         plots.forEach((p, i) =>
           picker.add(new Option(i + 1 + ' / ' + plots.length + '　' + p.title, String(i))),

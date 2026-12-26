@@ -2,6 +2,8 @@
 import ExperimentLayout from '../../layouts/ExperimentLayout.astro';
 import LabRange from '../../components/LabRange.astro';
 import LabChoices from '../../components/LabChoices.astro';
+import { comparisons } from '../../lib/studio/listening-presets';
+const presets = comparisons['missing-fundamental'].choices;
 ---
 <ExperimentLayout slug="missing-fundamental">
   <Fragment slot="display">
@@ -16,9 +18,13 @@ import LabChoices from '../../components/LabChoices.astro';
   <Fragment slot="adjust">
     <div class="control-title"><h2>选择谐波</h2><button class="reset">复位</button></div>
     <input type="hidden" id="mask" value="254"/>
-    <LabChoices label="复现《消失的基频》 · 200 Hz" choices={[
-      ['A · H1–4',{base:200,mask:15}],['B · H2–4',{base:200,mask:14}],['C · H2、H4',{base:200,mask:10}]
-    ]}/>
+    <LabChoices label="复现《消失的基频》 · 200 Hz" choices={presets.map(({values:[base,mask]},i)=>
+      [['A · H1–4','B · H2–4','C · H2、H4'][i],{base,mask}]
+    )}/>
+    <div>
+      <button class="play">试听复合音 · 4 秒</button>
+      <p role="status">请先调低音量。播放时可逐个开关谐波。</p>
+    </div>
     <LabChoices label="比较条件"  choices={[
       ['全保留',{mask:255}],['去基频',{mask:254}],['仅偶次',{mask:170}],['仅基频',{mask:1}]
     ]}/>
@@ -29,10 +35,6 @@ import LabChoices from '../../components/LabChoices.astro';
       <p id="selection" class="hint"></p>
     </div>
     <LabRange id="base" label="参考基频" min={100} max={350} step={10} value={200} unit=" Hz"/>
-    <div>
-      <button class="play">试听复合音 · 4 秒</button>
-      <p role="status">请先调低音量。播放时可逐个开关谐波。</p>
-    </div>
   </Fragment>
   <details>
     <summary>片中的 B 和 C 最低谱线都是 400 Hz，重复周期也一样吗？</summary>
@@ -51,6 +53,7 @@ import LabChoices from '../../components/LabChoices.astro';
   canvas{height:275px!important}
 </style>
 <script>
+  import { comparisonIndex, comparisons } from '../../lib/studio/listening-presets';
   import { complexTone,periodicity } from '../../lib/listening-labs';
   import { controls,input,value,write } from '../../scripts/lab-controls';
   import { label,line,plot,curve,mint,lilac,gold } from '../../scripts/lab-plot';
@@ -82,14 +85,20 @@ import LabChoices from '../../components/LabChoices.astro';
     curve(ctx,left,width,x=>mid-h*.14*partials.reduce((sum,k)=>sum+Math.sin(4*Math.PI*k*x),0)/partials.length,lilac);
     for(let i=0;i<=4;i++) label(ctx,String(Number((1000*maxT*i/4).toFixed(2))),left+i*width/4,h-9,i===4?'right':'center');
   });
-  if (new URLSearchParams(location.search).get('film') === 'pitch-perception') input('mask').value='15';
+  const entry = comparisonIndex(location.search);
+  const fromFilm = new URLSearchParams(location.search).get('film') === 'pitch-perception';
+  const preset = comparisons['missing-fundamental'].choices[entry < 0 && fromFilm ? 0 : entry];
+  if (preset) {
+    input('base').value=String(preset.values[0]);
+    input('mask').value=String(preset.values[1]);
+  }
   const refresh=controls(reset=>{
     const parts=active(),f0=value('base'),repeat=f0*periodicity(parts);
     buttons.forEach((btn,i)=>{
       btn.setAttribute('aria-pressed',String(parts.includes(i+1)));
       btn.disabled=parts.length===1 && parts[0]===i+1;
     });
-    write('selection','保留 '+parts.length+' 个分量。H1 是参考基频，至少保留一个分量。');
+    write('selection','已选 '+parts.map(k=>k*f0).join('、')+' Hz。H1 为参考基频，至少保留一个分量。');
     write('lowest',parts[0]*f0+' Hz');
     write('repeat',repeat+' Hz');
     write('cycle',Number((1000/repeat).toFixed(2))+' ms');

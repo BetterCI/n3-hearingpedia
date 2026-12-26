@@ -9,7 +9,7 @@ aliases: ["pitch","音调感知","音高知觉","F0 pitch","periodicity pitch"]
 batch: 2
 status: "draft"
 depth: in-depth
-last_updated: "2026-12-15"
+last_updated: "2026-12-26"
 literature_checked_at: "2026-10-05"
 authors: ["AI 辅助编写"]
 references: ["oxenham-pitch-2023","glasberg-1990","oxenham-2004","hartmann-1990","abrams-pitch-cortex-2025","fung-pitch-development-2025","swanson-ci-pitch-2019","carlyon-temporal-2025","degroote-ci-pitch-2025","berg-ci-music-2025","zeng-2008","zhou-tle-2022","wang-ditone-2022","zhou-f0intfs-2023","li-covarying-2025","shackleton-1994","shepard-1964","shepard-1982"]
@@ -78,6 +78,8 @@ $$
 其中 $F_0$ 为基频，$f_n$ 为第 $n$ 个谐波的频率，两者单位均为 Hz，$n$ 为正整数。许多谐波复合音产生接近 $F_0$ 的整体音高，听者也可能在特定任务中注意到某个单独分量。讨论结果时，应区分整体音高和分量音高。[1](#ref-oxenham-pitch-2023)
 
 缺失基频指声音没有实际的 $F_0$ 频谱分量，却包含其较高阶谐波。例如 400、600 和 800 Hz 是 200 Hz 的第 2、3、4 谐波；在合适条件下，这组分量能够产生接近 200 Hz 的整体音高。这个现象说明，听觉系统可以利用分量之间的共同结构，音高不必对应声谱中的最低实际频率。[1](#ref-oxenham-pitch-2023)
+
+**只改变一个分量**　[打开缺失基频实验，从 B 开始](../../lab/missing-fundamental/?compare=B)。B 包含 400、600、800 Hz。关掉 600 Hz 就得到 C。两组最低谱线相同，为什么图中的周期标记变窄了？在 2.5 ms 内，400 和 800 Hz 分别完成 1 圈和 2 圈，600 Hz 只完成 1 圈半。保留它时，三个分量要等到 5 ms 才一起回到原来的相位。再切回 A，比较你听到的高低与图中周期的变化。
 
 上述例子是教学说明，不是对所有听者的结果保证。实际实验还应检查播放系统及耳蜗非线性是否产生低频失真分量，必要时用掩蔽声限制这类线索。仅展示缺失基频现象，尚不能决定音高究竟由位置、时域还是联合机制形成。
 

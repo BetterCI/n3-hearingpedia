@@ -19,6 +19,7 @@ export interface Result {
   plots: Chart[];
   note: string;
   audio?: Record<string, AudioTrack>;
+  playbackGain?: number; // Fixed gain when comparing normalized stimuli, subject to the player peak limit.
   spatial?: number[][]; // Web Audio x,y,z coordinates for each source
 }
 export interface State {

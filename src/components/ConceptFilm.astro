@@ -35,7 +35,7 @@ const film = media + '/' + filename + '.mp4';
     <div><strong>{lesson.lab ? '看完动手试试' : '看完想一想'}</strong><p>{lesson.task}</p></div>
     <div class="activity-actions">
       {lesson.lab && <a class="try" href={lesson.labUrl}>{lesson.lab.title} →</a>}
-      <a href="#explanation">读原理 ↓</a>
+      <a href={'#' + lesson.section}>读原理 ↓</a>
     </div>
   </div>
   <div class="film-links">

@@ -1,6 +1,7 @@
 import { filmAnchor, filmCatalog } from '../data/film-catalog';
 import { labCatalog } from '../data/lab-catalog';
 import { url } from './paths';
+import { comparisonFor } from './studio/listening-presets';
 
 // A listening prompt is always available, including for films without a matching simulation.
 const activities: Record<string, {lab?: string; task: string}> = {
@@ -12,7 +13,7 @@ const activities: Record<string, {lab?: string; task: string}> = {
   'room-acoustics': { lab: 'room', task: '固定房间大小，只调混响时间。哪两个词之间的停顿最先听不清？' },
   'speech-intelligibility': { lab: 'speech-bands', task: '分别关闭低、中、高频带。记录同一句话里哪些声音最难辨认。' },
   'auditory-illusion': { lab: 'continuity', task: '交替播放静默中断、噪声填补和连续音。指出哪一段在物理上没有目标音。' },
-  'timbre-perception': { lab: 'timbre', task: '保持基频不变，分别改变起音和高次谐波。哪项更影响你对乐器的判断？' },
+  'timbre-perception': { lab: 'timbre', task: '先听 A、B，比较加入高次谐波后的音色。再听 B、C，只比较声音起头的快慢。' },
   'pitch-perception': { lab: 'missing-fundamental', task: '依次切换片中的 A、B、C 三种组合。试听后再看频谱，比较最低谱线、重复周期和听到的音高。' },
   'music-perception': { task: '回看片段，标出旋律听起来相同而音色有变化的时刻。你靠什么认出了这段旋律？' },
   'comparative-hearing': { lab: 'echolocation', task: '调整反射面距离，先猜回声会延迟多久，再对照模型读数。' },
@@ -43,7 +44,8 @@ export const lessons = filmCatalog.map(film => {
   if (activity.lab && !lab) throw new Error('Missing lab: ' + activity.lab);
   const article = url('concepts/' + film.concept);
   const labUrl = lab && url('lab/' + lab.id) + '?film=' + film.slug + (lab.id === 'virtual-oae' ? '#dp' : '');
-  return { ...film, task: activity.task, lab, labUrl, watch: article + '#' + filmAnchor(film), read: article + '#explanation' };
+  const section = (lab && comparisonFor(lab.id)?.section) ?? 'explanation';
+  return { ...film, task: activity.task, lab, labUrl, section, watch: article + '#' + filmAnchor(film), read: article + '#' + section };
 });
 export type Lesson = typeof lessons[number];
 export function lessonFor(slug: string) {

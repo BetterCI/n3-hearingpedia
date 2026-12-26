@@ -5,6 +5,7 @@ import StudyModel from '../../components/StudyModel.astro';
 import StudyTrials from '../../components/StudyTrials.astro';
 import StudyVideo from '../../components/StudyVideo.astro';
 import { groups, studies, type Study } from '../../data/studies';
+import { comparisonFor } from '../../lib/studio/listening-presets';
 import { url, asset } from '../../lib/paths';
 import '../../styles/experiment.css';
 import '../../styles/studio.css';
@@ -20,6 +21,7 @@ const index=siblings.findIndex(s=>s.id===study.id);
 const next=siblings[(index+1)%siblings.length];
 const concept=(await getCollection('concepts')).find(c=>c.data.slug===study.concept);
 if(!concept)throw new Error('Missing lab concept '+study.concept);
+const section = comparisonFor(study.id)?.section;
 const trials=study.group==='trials'||study.id==='virtual-psychoacoustics';
 const cluster:Record<string,string[]>={
   'virtual-cochlea':['middle-ear','active-cochlea','transduction','synapse','population','basilar-membrane'],
@@ -44,7 +46,7 @@ const titles:Record<string,string>={'ci-coding':'CIS 与 ACE 逐轮对照','basi
         <h2>试一试</h2>
         <p>{study.guide}</p>
         <p class="hint">本页为教学演示。图中模拟参数仅用于理解变量关系，不用于诊断、验配或临床决策。</p>
-        <a class="read-back" href={url('concepts/'+study.concept)}>阅读《{concept.data.title}》与参考文献 ↗</a>
+        <a class="read-back" href={url('concepts/'+study.concept)+(section?'#'+section:'')}>阅读《{concept.data.title}》{section?' · '+section:'与参考文献'} ↗</a>
       </section>
       <aside>
         <h2>继续探索</h2>

@@ -1,11 +1,13 @@
 ---
 import { examples, trace } from '../lib/daily-sounds';
 import { lessonFor } from '../lib/film-lessons';
+import { url } from '../lib/paths';
 ---
 <section class="sound" aria-label="今日听觉现象">
   <header><span><i></i> 今日听觉现象</span><button type="button" id="next-sound" hidden>换一个 ↻</button></header>
   {examples.map((example,i)=>{
     const item=lessonFor(example.film);
+    const lab = url('lab/' + item.lab!.id);
     return <div class="example" hidden={i!==0}>
       <h2>{example.question}</h2>
       <div class="traces">
@@ -19,7 +21,11 @@ import { lessonFor } from '../lib/film-lessons';
         </button>)}
       </div>
       <p>请先调低音量，点击试听 <span>{example.window===1000?'包络 · 1 s':'波形 · 15 ms'}</span></p>
-      <footer><a href={item.watch}>看短片《{item.title}》</a><a class="go" href={item.labUrl}>进入实验 →</a></footer>
+      <details>
+        <summary>听完看解释</summary>
+        <div>{example.insight} <a href={item.read}>读原理 ↗</a></div>
+      </details>
+      <footer><a href={item.watch}>看短片《{item.title}》</a><a class="go" href={lab+'?compare=A'}>进入实验 →</a></footer>
     </div>
   })}
   <div id="sound-state" role="status"></div>
@@ -46,6 +52,7 @@ import { lessonFor } from '../lib/film-lessons';
   next.hidden=false;
   next.onclick=()=>{index=(index+1)%cards.length;show()};
   cards.forEach((card,i)=>card.querySelectorAll('button').forEach((button,j)=>{
+    const link=card.querySelector<HTMLAnchorElement>('.go')!;
     button.disabled=false;
     button.onclick=async()=>{
       const same=button===selected;
@@ -67,10 +74,14 @@ import { lessonFor } from '../lib/film-lessons';
         source=context.createBufferSource();
         source.buffer=buffer;source.connect(context.destination);
         source.onended=()=>{if(request===serial){source=undefined;stop()}};
-        selected=button;button.setAttribute('aria-pressed','true');source.start();
+        source.start();
+        selected=button;button.setAttribute('aria-pressed','true');
+        link.search='?compare='+(j?'B':'A');
+        link.textContent='用 '+(j?'B':'A')+' 做实验 →';
       }catch{stop();status.textContent='无法播放，请检查浏览器的音频权限，或直接进入实验。'}
     };
   }));
+  document.addEventListener('visibilitychange',()=>{if(document.hidden)stop()});
   window.addEventListener('pagehide',stop);
 </script>
 <style>
@@ -85,7 +96,11 @@ import { lessonFor } from '../lib/film-lessons';
   [aria-pressed=true] .icon svg{display:none}[aria-pressed=true] .icon:after{content:"";background:#22203a;width:10px;height:10px}
   .name{font-size:13px;white-space:nowrap;min-width:86px}.name b{margin-right:5px}.wave{width:100%;height:50px;min-width:0}
   p,#sound-state{font-size:12px;color:#c4c3d6;margin:11px 0 0}#sound-state:empty{display:none}
-  footer{border-top:1px solid #ffffff2b;margin-top:16px;padding-top:16px;font-size:13px}
+  details{font-size:13px;color:#e5def9;line-height:1.75;margin-top:6px}
+  summary{cursor:pointer;width:fit-content;color:#9de7db;padding:3px 0}
+  details div{padding-top:5px}
+  details a{color:#9de7db;white-space:nowrap;text-decoration:underline;text-underline-offset:3px}
+  footer{border-top:1px solid #ffffff2b;margin-top:10px;padding-top:14px;font-size:13px}
   footer a:hover,header button:hover{text-decoration:underline}.go{background:#ebebff;color:#2b254b;border-radius:7px;padding:8px 13px;font-weight:600}
   @media(max-width:540px){.sound{padding:16px}.traces button{padding:0 10px;gap:8px}.name{font-size:12px;min-width:76px}.icon{width:26px;height:26px}footer,p{font-size:11px}.go{padding:8px}h2{margin-top:8px}}
 </style>

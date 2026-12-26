@@ -49,6 +49,23 @@
   color: #c8cce0;
   font-size: 12px;
 }
+.experiment.studio .comparison .choices {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+.experiment.studio .comparison button {
+  padding: 5px 2px;
+  min-height: 44px;
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+}
+.experiment.studio .comparison .hint {
+  margin-top: 7px;
+}
+.experiment.studio .adjust input:disabled {
+  opacity: .45;
+  cursor: default;
+}
 .experiment.studio .adjust select,
 .experiment.studio input[type='number'] {
   color: #373153;
