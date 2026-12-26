@@ -12,6 +12,8 @@ export type Trace = {
   shade?: number;
   startAt?: number;
   endAt?: number;
+  missing?: number[];
+  dots?: boolean;
 };
 type Chart = {
   title: string;
@@ -94,14 +96,19 @@ export function createChart(svg: SVGSVGElement) {
       if (s.shade) {
         html += `<polygon points="${[...points(s.shade), ...points(-s.shade).reverse()].join(' ')}" fill="${s.color}" fill-opacity=".13"/>`;
       }
-      html += `<polyline points="${points()
-        .slice(s.startAt ?? 0, s.endAt)
-        .join(
-          ' ',
-        )}" fill="none" stroke="${s.color}" stroke-width="${s.dash ? 1.8 : 2.6}" stroke-dasharray="${s.dash || ''}" stroke-linejoin="round"/>`;
+      const coordinates = points();
+      const segments: string[][] = [[]];
+      for (let i = s.startAt ?? 0; i < (s.endAt ?? x.length); i++) {
+        if (s.missing?.includes(i)) segments.push([]);
+        else segments[segments.length - 1].push(coordinates[i]);
+      }
+      for (const segment of segments) {
+        if (segment.length > 1)
+          html += `<polyline points="${segment.join(' ')}" fill="none" stroke="${s.color}" stroke-width="${s.dash ? 1.8 : 2.6}" stroke-dasharray="${s.dash || ''}" stroke-linejoin="round"/>`;
+      }
       x.forEach((v, i) => {
-        if (s.endAt !== undefined && i >= s.endAt) return;
-        if (!sparse && i !== selected && i !== chart.second) return;
+        if (i < (s.startAt ?? 0) || i >= (s.endAt ?? x.length) || s.missing?.includes(i)) return;
+        if (!sparse && !s.dots && i !== selected && i !== chart.second) return;
         const cx = X(v),
           cy = Y(s.values[i]);
         if (i === selected)

@@ -28,9 +28,9 @@ function ready(p) {
   sheet.plan = p.plan.answer;
   return sheet;
 }
-test('six unique teaching cases cover every modality and each article lands on a known case', () => {
-  assert.equal(profiles.length, 6);
-  assert.equal(new Set(profiles.map((p) => p.id)).size, 6);
+test('seven unique teaching cases cover every modality and each article lands on a known case', () => {
+  assert.equal(profiles.length, 7);
+  assert.equal(new Set(profiles.map((p) => p.id)).size, 7);
   assert.deepEqual(new Set(profiles.map((p) => p.start)), new Set(tests));
   for (const { caseId } of casebook.readings) assert.ok(profiles.some((p) => p.id === caseId));
   for (const p of profiles) {
@@ -161,9 +161,9 @@ test('repeat attempts do not inflate completion or overwrite first answers, and 
   s.plan = 1;
   s.interpret = 2;
   const log = [submit(p, s), ...profiles.map((p) => submit(p, ready(p)))];
-  assert.deepEqual(progress(log), { completed: 6, firstScore: 22 });
+  assert.deepEqual(progress(log), { completed: 7, firstScore: 26 });
   const rows = historyCSV(log).split('\r\n');
-  assert.equal(rows.length, 8);
+  assert.equal(rows.length, 9);
   assert.match(rows[1], /纯音测听 → 声导抗/);
   assert.match(rows[1], /"2","4"$/);
   assert.match(rows[2], /"4","4"$/);

@@ -1,0 +1,71 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import CaseWorksheet from '../../components/CaseWorksheet.astro';
+import { ciCases, profiles, tests, reports } from '../../data/ci-cases';
+import { url } from '../../lib/paths';
+import '../../styles/real-ear.css';
+import '../../styles/casebook.css';
+import '../../styles/ci-cases.css';
+const rooms=Object.fromEntries(tests.map(t=>[t,{title:reports[t]}]));
+---
+<BaseLayout title={ciCases.title+' · Labs'} description={ciCases.intro}>
+<div class="container rem cb ci-cases" id="casebook">
+  <nav class="between" aria-label="病例导航">
+    <a href={url('lab')+'#platforms'}>← 综合实验室</a>
+    <a href={url('lab/virtual-cases')}>听力学综合病例中心</a>
+    <a href="#session">本次学习记录 ↓</a>
+  </nav>
+  <CaseWorksheet title={ciCases.title} intro="查阅随访记录，选出两项依据，再说明判断和复核计划。六位植入者与全部检查结果均为教学虚构。" profiles={profiles} tests={tests} rooms={rooms}>
+    <section class="scope" aria-label="本例检查图形">
+      <div class="between plot-head">
+        <h2 id="plot-title"></h2>
+        <span id="context"></span>
+        <div class="segments" id="mode" hidden>
+          <button data-mode="0"></button><button data-mode="1"></button>
+        </div>
+      </div>
+      <div id="legend"></div>
+      <svg id="rem-plot" role="img" aria-labelledby="plot-title plot-description"></svg>
+      <p class="sr-only" id="plot-description"></p>
+      <div id="empty" hidden><strong id="empty-title"></strong><span id="empty-reason"></span><button id="return-test"></button></div>
+      <div id="fig-details"><span id="plot-note"></span></div>
+      <div id="readings"></div>
+    </section>
+    <section id="retest" class="between" hidden>
+      <p>E4 和 E9 有初测提示。复测将保留第一次读数。</p><button id="repeat" class="solid">复测全部电极</button>
+    </section>
+    <section class="results report">
+      <div class="between"><h3 id="table-title"></h3>
+        <a id="open-room" data-root={url('lab')} target="_blank" rel="noopener"></a>
+      </div>
+      <div id="table-wrap" tabindex="0" aria-label="检查记录表，可滚动查看"><table id="readings-table"></table></div>
+      <p id="table-note"></p>
+    </section>
+  </CaseWorksheet>
+  <section class="guide">
+    <h2>随访记录怎么读？</h2>
+    <details>
+      <summary>如何使用报告、复测与评分？</summary>
+      <p>每例先打开一份报告。可自行追加检查，读图或点选表内的电极、刺激级和言语条件。第 1 例需要在本页完成阻抗复测，才可使用该电极的神经反应记录。第 2 例已附复测记录。</p>
+      <p>选择两份最能直接回答题目的报告，每项 1 分。综合判断和复核计划各 1 分，每例满分 4 分。提交后可继续查阅或重做，首答成绩保持不变。单项检查另开副本，调整参数不会改写病例或判读成绩。</p>
+    </details>
+    <details>
+      <summary>哪些数值可以互相对照？</summary>
+      <p>每例有 12 个模拟电极。图中标明本例重点电极，客观测量和调机分别使用各自的教学相对单位。方案 A 为参考，B 为本次记录。只有第 6 例明确指定 A 为上次使用的方案。调机中停用的电极仍可有独立的客观检查记录。</p>
+      <p>ECAP 采用两次记录的重复性和振幅判据，至少三个有效刺激级才尝试外推。空间扩散函数（SOE）需要同级 ECAP 参考振幅，缺测时不跨过电极补点。eABR 采用独立模拟头皮记录。详见<a href={url('lab/virtual-ci-objective')+'#growth'} target="_blank" rel="noopener">客观检查室的判读说明 ↗</a>和<a href="https://pubmed.ncbi.nlm.nih.gov/28945656/">ECAP 与调机水平的系统综述 ↗</a>。</p>
+    </details>
+    <details>
+      <summary>如何比较安静和噪声下的识词成绩？</summary>
+      <p>本库设定为单侧人工耳蜗声场练习，言语固定在 65 dB SPL，对侧不参与。每个条件各有 50 个模拟词，保持言语声级不变并改变背景噪声。正信噪比表示言语高于噪声。计分室按本组答对数生成复述练习，没有使用真实受试者或标准化词表。</p>
+      <p>每组分数独立设定，未由调机参数、电生理读数或 SOE 宽度计算。95% 区间采用 Wilson 方法，单组区间不能替代配对检验。参阅<a href="https://pubs.asha.org/doi/10.1044/2024_AJA-24-00008">人工耳蜗言语测试组合共识 ↗</a>及<a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC2467511/">空间掩蔽与言语感知研究 ↗</a>。所有练习只用于教学，不提供诊断或实际调机建议。</p>
+    </details>
+  </section>
+  <nav class="related" aria-label="相关词条"><h2>关联词条</h2>
+    {ciCases.readings.map(r=><a href={url('concepts/'+r.slug)} target="_blank" rel="noopener">{r.title} ↗</a>)}
+  </nav>
+</div>
+</BaseLayout>
+<script>
+  import { initCICases } from '../../scripts/ci-cases';
+  initCICases();
+</script>

@@ -12,6 +12,11 @@ import { realEar } from '../data/real-ear';
 import { immittance } from '../data/immittance';
 import { oae } from '../data/oae';
 import { abr } from '../data/abr';
+import { speechRoom } from '../data/speech-room';
+import { vestibular } from '../data/vestibular';
+import { ciMap } from '../data/ci-map';
+import { objective } from '../data/ci-objective';
+import { ciCases } from '../data/ci-cases';
 import { casebook } from '../data/casebook';
 import { waveform } from '../lib/abr';
 import { url } from '../lib/paths';
@@ -54,6 +59,17 @@ const seq=(n:number)=>Array.from({length:n},(_,i)=>i);
         </svg>
         <div><h2>{casebook.title} <span>→</span></h2><p>{casebook.intro}</p></div>
       </a>
+      <a class="case-entry" href={url('lab/'+ciCases.id)}>
+        <svg viewBox="0 0 340 120" aria-hidden="true" preserveAspectRatio="xMidYMid slice">
+          <path d="M0 30H340M0 60H340M0 90H340M110 0V120M170 0V120M230 0V120" stroke="#ffffff1e" fill="none"/>
+          <path d="M85 33H125C136 33 134 55 145 55S158 17 170 17S183 33 198 33H252" fill="none" stroke="#79ead4" stroke-width="3"/>
+          {seq(12).map(j=><g transform={'translate('+(92+14*j)+' 0)'}>
+            <path d="M0 70V99" stroke="#8fbeff" stroke-width="3" stroke-linecap="round"/>
+            <circle cy={95-32*Math.exp(-(((j-5)/2.5)**2))} r="4.5" fill="#ffc87c"/>
+          </g>)}
+        </svg>
+        <div><h2>{ciCases.title} <span>→</span></h2><p>{ciCases.intro}</p></div>
+      </a>
       {platforms.map((s,i)=><a href={url('lab/'+s.id)}>
         <svg viewBox="0 0 340 120" aria-hidden="true" preserveAspectRatio="xMidYMid slice">
           <path d="M0 30H340M0 60H340M0 90H340M50 0V120M110 0V120M170 0V120M230 0V120M290 0V120" stroke="#ffffff18" fill="none"/>
@@ -86,6 +102,29 @@ const seq=(n:number)=>Array.from({length:n},(_,i)=>i);
           {s.id===abr.id && <>
             {[1,0].map(j=><polyline points={seq(171).map(k=>2*k+','+(70+9*j-112*waveform(k/17-j*.12)+j*1.8*Math.sin(k*.73)).toFixed(1)).join(' ')} fill="none" stroke={j?'#b6a2ff':'#79ead4'} stroke-width="2.4"/>)}
             {[1.7,3.8,5.5].map(t=><circle cx={34*t} cy={70-112*waveform(t)} r="4" fill="#ffc87c"/>)}
+          </>}
+          {s.id===speechRoom.id && <>
+            <path d="M26 60H314M144 18V104" fill="none" stroke="#ffc87c" stroke-dasharray="4 4"/>
+            <path d="M25 101C92 101 116 101 144 60S193 19 315 19" fill="none" stroke="#79ead4" stroke-width="3"/>
+            <path d="M25 101C89 101 105 93 144 60S207 43 315 41" fill="none" stroke="#8fbeff" stroke-dasharray="6 4" stroke-width="3"/>
+            <circle cx="144" cy="60" r="5" fill="#ffc87c"/>
+          </>}
+          {s.id===vestibular.id && <>
+            <path d="M92 31Q164 -12 236 31Q164 77 92 31Z" fill="#b6d4ff3a" stroke="#a8cafa" stroke-width="2"/>
+            <circle cx="180" cy="31" r="18" fill="#79ead4"/><circle cx="180" cy="31" r="10" fill="#14203a"/><circle cx="174" cy="25" r="4" fill="white"/>
+            <path d="M8 70L66 102 73 70 131 102 138 70 196 102 203 70 261 102 268 70 326 102" fill="none" stroke="#79ead4" stroke-linejoin="round" stroke-width="2.5"/>
+            {[66,131,196,261].map(x=><path d={'M'+x+' 102l7 -32'} stroke="#ffc87c" stroke-width="3"/>)}
+          </>}
+          {s.id===ciMap.id && <>
+            {[47,54,51,57,49,43,46,53,61,56,53,46].map((range,i)=><g transform={'translate('+(29+i*25)+' '+(36+6*Math.cos(i*.7))+')'}>
+              <rect x="-5" y="0" width="10" height={range} fill="#79ead44d" rx="5"/>
+              <path d={'M0 0V'+range} stroke="#79ead4" stroke-width="2"/>
+              <circle r="4.5" fill="#ffc87c"/><circle cy={range} r="4.5" fill="#79ead4"/>
+            </g>)}
+          </>}
+          {s.id===objective.id && <>
+            {[1,.76,.54,.29].map((v,i)=><polyline points={seq(171).map(j=>2*j+','+(40+10*i+56*v*Math.exp(-(((j-51)/10)**2))-29*v*Math.exp(-(((j-94)/18)**2))+1.2*Math.sin(j*.61+i)).toFixed(2)).join(' ')} stroke={i===0?'#79ead4':'#9cbaff'} stroke-width="2.2" opacity={1-.13*i} fill="none"/>)}
+            <circle cx="102" cy="96" r="4" fill="#ffc87c"/><circle cx="188" cy="11" r="4" fill="#ffc87c"/>
           </>}
           {s.id===hearingAid.id && [4,7,5,8,10,7,9,6,4].map((height,j)=>
             <g transform={'translate('+(64+j*24)+' 96)'}>
@@ -216,8 +255,8 @@ const seq=(n:number)=>Array.from({length:n},(_,i)=>i);
   .tiles>a,article{border:1px solid var(--line);border-radius:14px;overflow:hidden;background:white;transition:border-color .2s}
   .tiles>a:hover,article:hover,article:focus-within{border-color:#b6a6da}
   .tiles>a svg{width:100%;height:122px;background:#1f3544}
-  #platforms>a:nth-child(3) svg{background:#38283f}
-  #platforms>a:nth-child(4) svg{background:#2c284a}
+  #platforms>a:nth-child(4) svg{background:#38283f}
+  #platforms>a:nth-child(5) svg{background:#2c284a}
   .tiles>a div,.copy{padding:18px 20px}
   .tiles h2{font-size:21px;margin-bottom:7px}
   span{float:right;color:var(--accent);font-weight:400}
@@ -247,6 +286,17 @@ const seq=(n:number)=>Array.from({length:n},(_,i)=>i);
   .art{height:115px}
   .readings{margin:0 20px;border-top:1px solid var(--line);padding:11px 0;display:flex;gap:4px 13px;flex-wrap:wrap;font-size:12px;color:#665095}
   .readings a:hover,header a:hover{text-decoration:underline}
+  @media(min-width:1001px){
+    #platforms{grid-template-columns:repeat(12,minmax(0,1fr))}
+    #platforms .case-entry{grid-column:span 6}
+    #platforms .case-entry svg{height:100%;min-height:115px}
+    #platforms a:not(.case-entry){grid-column:span 4}
+    #platforms a:nth-child(n+12){grid-column:span 3}
+  }
+  @media(min-width:761px) and (max-width:1000px){
+    #platforms{grid-template-columns:repeat(2,minmax(0,1fr))}
+    #platforms a:last-child{grid-column:1/-1;display:grid;grid-template-columns:32% 1fr;align-items:center}
+  }
   @media(max-width:930px){
     .tiles{gap:10px}
     #catalog .tiles{grid-template-columns:repeat(2,minmax(0,1fr))}

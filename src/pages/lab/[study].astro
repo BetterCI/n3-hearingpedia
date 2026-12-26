@@ -50,6 +50,9 @@ const titles:Record<string,string>={'ci-coding':'CIS 与 ACE 逐轮对照','basi
       </section>
       <aside>
         <h2>继续探索</h2>
+        {['virtual-ci','spread','mismatch','programmable-vocoder','steering'].includes(study.id) && <a href={url('lab/virtual-ci-mapping')+(study.id==='mismatch'?'#bands':study.id==='programmable-vocoder'?'#listen':'#map')}>虚拟人工耳蜗调机室 →</a>}
+        {['virtual-ci','spread','electric-range','abr'].includes(study.id) && <a href={url('lab/virtual-ci-objective')+(study.id==='spread'?'#soe':study.id==='electric-range'?'#growth':study.id==='abr'?'#eabr':'#ecap')}>虚拟人工耳蜗客观检查室 →</a>}
+        {['cocktail','speech-bands'].includes(study.id) && <a href={url('lab/virtual-speech-audiometry')+'#noise'}>虚拟言语测听室 →</a>}
         {study.id==='abr' && <a href={url('lab/virtual-abr')+'#peaks'}>虚拟听觉脑干反应检查室 →</a>}
         {study.id==='dpoae' && <a href={url('lab/virtual-oae')+'#dp'}>虚拟耳声发射检查室 →</a>}
         {other.map(id=><a href={url('lab/'+id)}>{titles[id]??studies.find(s=>s.id===id)?.title} →</a>)}

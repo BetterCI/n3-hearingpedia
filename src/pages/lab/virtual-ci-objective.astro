@@ -1,0 +1,189 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import {objective,pages,scenarios,tasks} from '../../data/ci-objective';
+import {electrode,indices} from '../../lib/ci-map';
+import {levels,averages} from '../../lib/ci-objective';
+import {brainAverages,intervals} from '../../lib/ci-objective-advanced';
+import {url} from '../../lib/paths';
+import '../../styles/real-ear.css';
+import '../../styles/ci-objective.css';
+---
+<BaseLayout title={objective.title+' · Labs'} description={objective.intro}>
+<div id="objective" class="container rem objective">
+  <nav class="between" aria-label="实验室导航">
+    <a href={url('lab')+'#platforms'}>← 综合实验室</a>
+    <a id="ci-cases-link" href={url('lab/virtual-ci-cases')} target="_blank" rel="noopener">人工耳蜗综合病例库 ↗</a>
+    <a id="map-link" href={url('lab/virtual-ci-mapping')+'#map'} target="_blank" rel="noopener">虚拟人工耳蜗调机室 ↗</a>
+    <a href={url('lab/virtual-abr')+'#peaks'} target="_blank" rel="noopener">对照听觉脑干反应 ↗</a>
+  </nav>
+  <header>
+    <h1>{objective.title}</h1>
+    <p>复测电极阻抗，判读电诱发复合动作电位（ECAP），再对照神经恢复、空间扩散与电诱发听觉脑干反应（eABR）。全程使用合成数据，不接入设备。</p>
+  </header>
+  <noscript>请启用 JavaScript 进行练习。</noscript>
+  <div class="between tools">
+    <nav class="views" aria-label="检查项目">
+      {pages.map(([key,title],i)=><a href={'#'+key} id={key} data-page={key} aria-current={i===0?'page':undefined}>{title}</a>)}
+    </nav>
+    <div class="between sample"><label for="scenario">模拟记录</label>
+      <select id="scenario">{scenarios.map((name,i)=><option value={i}>{name}</option>)}</select>
+      <button id="reset">复位</button>
+    </div>
+  </div>
+  <div class="station">
+    <section class="scope" aria-label="客观检查记录">
+      <div class="between plot-head">
+        <h2 id="plot-title">阵列阻抗</h2>
+        <span id="round" data-show="impedance"></span>
+        <div class="segments" data-show="ecap" role="group" aria-label="标记方式" hidden>
+          <button data-manual="0">自动标记</button><button data-manual="1">自己标峰</button>
+        </div>
+        <span data-show="growth" hidden>振幅增长函数 · AGF</span>
+        <div class="segments" data-show="artifact" role="group" aria-label="相减步骤" hidden>
+          <button data-raw="1">原始四帧</button><button data-raw="0">相减结果</button>
+        </div>
+        <span data-show="recovery" hidden>双脉冲 · 恢复函数</span>
+        <span data-show="soe" hidden>空间掩蔽 · SOE</span>
+        <div class="segments" data-show="eabr" role="group" aria-label="脑干波形显示范围" hidden>
+          <button data-zoom="0">全程</button><button data-zoom="1">放大晚段</button>
+        </div>
+      </div>
+      <div id="legend"></div>
+      <svg id="rem-plot" role="img" aria-labelledby="plot-title plot-description"></svg>
+      <p id="plot-description" class="sr-only"></p>
+      <div id="unavailable" hidden><strong id="why"></strong><span id="unavailable-note"></span><button id="inspect">查看阻抗记录 →</button></div>
+      <div class="between" id="fig-details"><span id="plot-note"></span></div>
+      <div id="readings"></div>
+    </section>
+    <section class="settings" aria-label="检查设置">
+      <div class="between top"><strong id="site">电极</strong><span id="status" class="chip"></span></div>
+      <div class="keys band-row" role="group" aria-label="选择刺激电极">{indices.map(i=><button data-site={i}>{electrode(i)}</button>)}</div>
+      <div data-show="impedance">
+        <p>点选电极或图中的列查看阻抗。带 ! 的电极有模拟仪器提示。复测会保留初测值，便于对照。</p>
+        <div class="pair"><span>初测 · kΩ<b id="first"></b></span><span>复测 · kΩ<b id="second"></b></span><span>变化 · kΩ<b id="delta"></b></span></div>
+        <div class="between actions"><button id="flagged">下一提示</button><button id="repeat" class="solid">复测全部电极</button></div>
+      </div>
+      <div id="analysis" hidden>
+        <div class="between"><label for="strength">模拟刺激级</label><output id="stimulus" for="strength"></output></div>
+        <input type="range" id="strength" min="20" max="90" step="10" value="70"/>
+        <div class="between ends"><span>20</span><span>相对单位</span><span>90</span></div>
+        <div data-show="ecap growth artifact recovery soe" hidden>
+          <div class="between"><strong>ECAP 平均次数</strong></div>
+          <div class="band-row" role="group" aria-label="ECAP 平均次数">{averages.map(n=><button data-avg={n}>{n}</button>)}</div>
+        </div>
+        <div data-show="ecap" hidden>
+          <div class="between markers"><strong>峰时 · ms</strong><button id="peak-reset">重置标记</button></div>
+          {['N1','P2'].map((label,i)=><div class="between ruler">
+            <button data-peak={i}>{label}</button>
+            <input id={'manual'+i} type="range" min={i?41:10} max={i?90:40} step="1" aria-label={label+' 峰时'}/>
+            <output id={'latency'+i} for={'manual'+i}></output>
+          </div>)}
+          <button id="compare-peaks" hidden>核对标记</button>
+        </div>
+        <div data-show="growth" hidden>
+          <div class="between"><strong>纳入线性拟合的刺激级</strong><button id="all-points">全选可用点</button></div>
+          <div class="band-row levels" role="group" aria-label="选择拟合点">{levels.map(v=><button data-level={v}>{v}</button>)}</div>
+          <p>只有通过重复性和幅度判据的点可以参与拟合。至少选择 3 点，观察零振幅截距的变化。</p>
+        </div>
+        <div data-show="artifact" hidden>
+          <div class="between"><label for="leak">B 帧残留的探测反应</label><output id="leak-out" for="leak"></output></div>
+          <input id="leak" type="range" min="0" max="80" step="10" value="0"/>
+          <div class="between"><label for="mismatch">B 帧探测伪迹偏差</label><output id="mismatch-out" for="mismatch"></output></div>
+          <input id="mismatch" type="range" min="-20" max="20" step="5" value="0"/>
+          <div class="between"><strong>A − B + C − D</strong><button id="clean">恢复理想相减</button></div>
+        </div>
+        <div data-show="recovery" hidden>
+          <div class="between"><label for="mpi">掩蔽–探测间隔</label><output id="mpi-out" for="mpi"></output></div>
+          <input id="mpi" type="range" min="0" max={intervals.length-1} step="1" />
+          <div class="pulse-pair" aria-hidden="true">
+            <svg viewBox="0 0 320 32"><path d="M4 16H316" stroke="#bcb7d4"/><path d="M10 16V3h4v26h4V16" stroke="#7352bd"/><path id="probe-pulse" d="M10 16V3h4v26h4V16" stroke="#00877c"/></svg>
+            <div class="pulse-legend"><span>掩蔽脉冲</span><span>探测脉冲</span></div>
+          </div>
+          <div class="between"><label for="tau">恢复时间常数 τ</label><output id="tau-out" for="tau"></output></div>
+          <input id="tau" type="range" min="0.3" max="2.4" step="0.1"/>
+          <div class="between ends"><span>0.3 ms</span><span>2.4 ms</span></div>
+        </div>
+        <div data-show="soe" hidden>
+          <div class="between"><label for="masker">掩蔽电极</label><output id="masker-out" for="masker"></output></div>
+          <input id="masker" type="range" min="1" max={indices.length} step="1"/>
+          <div class="between ends"><span>E1</span><span>探测电极固定在 <b id="fixed-probe"></b></span><span>E12</span></div>
+          <div class="between"><label for="sigma">扩散参数 σ</label><output id="sigma-out" for="sigma"></output></div>
+          <input id="sigma" type="range" min="0.6" max="3" step="0.1"/>
+          <div class="between ends"><span>窄</span><span>宽</span></div>
+        </div>
+        <div data-show="eabr" hidden>
+          <div class="between"><strong>eABR 平均次数</strong></div>
+          <div class="band-row" role="group" aria-label="eABR 平均次数">{brainAverages.map(n=><button data-count={n}>{n}</button>)}</div>
+          <div class="between"><label for="delay">模拟 eV 后移</label><output id="delay-out" for="delay"></output></div>
+          <input id="delay" type="range" min="0" max="1.2" step="0.1"/>
+          <div class="between ends"><span>0 ms</span><span>1.2 ms</span></div>
+          <div class="between"><label for="brain-cursor">读数游标</label><output id="brain-at" for="brain-cursor"></output></div>
+          <input id="brain-cursor" type="range" min="0" max="8" step="0.02"/>
+        </div>
+      </div>
+      <div class="tip" id="tip" role="status"></div>
+      <div class="between actions"><button id="fix" hidden>复核相减条件</button><button id="next" class="solid">查看 ECAP →</button></div>
+    </section>
+  </div>
+  <div class="map-context between">
+    <div><strong id="map-caption"></strong><p>调机参数与客观记录独立。ECAP 检出级和拟合截距都不会写入 T 或 C。</p></div>
+    <a id="compare-map" href={url('lab/virtual-ci-mapping')+'#map'} target="_blank" rel="noopener">在调机室对照 ↗</a>
+  </div>
+  <section class="results">
+    <div class="between summary">
+      <div><h2 id="report-title">阵列记录</h2><p id="report-note"></p></div>
+      <button id="download">导出 CSV ↓</button>
+    </div>
+    <div class="scroll" tabindex="0" aria-label="可滚动的详细测量记录"><table id="report"></table></div>
+  </section>
+  <section class="guide">
+    <h2>基础判读练习</h2>
+    <div class="cards">
+      {tasks.slice(0,4).map(([name,text],i)=><article><h3>{name}</h3><p>{text}</p><button data-task={i}>载入练习 {i+1}</button></article>)}
+    </div>
+    <h2>时间、空间与脑干反应</h2>
+    <div class="cards advanced">
+      {tasks.slice(4).map(([name,text],i)=><article><h3>{name}</h3><p>{text}</p><button data-task={i+4}>载入练习 {i+5}</button></article>)}
+    </div>
+    <details>
+      <summary>阻抗提示和 ECAP 各自说明什么？</summary>
+      <p>阻抗遥测提供电极及回路状态的线索。高值可有多种原因，低值可提示短路等问题，单个数值不能确定原因或推断神经功能。这里的高低值提示由练习预设，没有套用通用临床界限。练习中先复核带提示的通道，再分析神经响应。参见<a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC11487033/">人工耳蜗术中检查国际共识 ↗</a>。</p>
+      <p>ECAP 反映电刺激引起的听神经群体活动。这里模拟耳蜗内近场记录。电诱发听觉脑干反应（eABR）使用不同的记录方式，不能按同一峰名或潜伏期判读。参见<a href={url('concepts/electrically-stimulated-auditory-nerve-models')}>《电刺激听神经计算模型》</a>。</p>
+    </details>
+    <details>
+      <summary>怎样从两次波形得到振幅和阈值？</summary>
+      <p>模型在 0.20–0.40 ms 找负峰 N1，在 0.46–0.80 ms 找后续正峰 P2。振幅取 P2 电位减去 N1 电位。两次记录都要有一负一正的峰，两次的 N1 峰时差不超过 0.05 ms、P2 峰时差不超过 0.08 ms，且每次振幅都达到 18 μV 与噪声估计 5 倍两者中的较大值。噪声取平均波形 0.95–1.20 ms 的均方根。两次记录在 0.20–0.80 ms 内的波形相关系数还需达到 0.60。以上窗口和判据仅为本练习设定。</p>
+      <p>最低检出级是已测刺激级中满足判据的最低一级。另取至少三个检出级的平均波形峰峰值做最小二乘直线拟合，以零振幅对应的横轴截距估计阈值。拟合斜率非正或截距不在零与最低纳入级之间时不报告。手动标记仅用于对照。参见<a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC3511653/">ECAP 阈值测量方法比较 ↗</a>。</p>
+    </details>
+    <details>
+      <summary>前向掩蔽相减为何有时会低估振幅？</summary>
+      <p>四帧按探测刺激时刻对齐。A 是探测，B 是掩蔽加探测，C 是单独掩蔽，D 是空白采集。A − (B − C) − D 利用掩蔽后探测反应受到抑制的条件估计神经成分。如果 B 中仍有探测反应，相减会减去其中一部分。伪迹不匹配还会留下残差。只有仿真能直接显示已知的神经成分。参见<a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC5481377/">He 等的 ECAP 综述 ↗</a>。</p>
+    </details>
+    <details>
+      <summary>恢复曲线中的时间常数和半恢复时间有何区别？</summary>
+      <p>固定同一电极，先给掩蔽脉冲，再给探测脉冲。练习用通过判据的单次探测条件下的 ECAP 平均波形峰峰值作为充分恢复时的参考振幅。双脉冲恢复比例按 1 − exp[−(间隔 − t₀) / τ] 计算，间隔不超过 t₀ 时取零。本例设 t₀ 为 0.35 ms，τ 可调。经过 t₀ + τ，反应约达参考值的 63%。达到一半的间隔是 t₀ + τ × ln 2。</p>
+      <p>曲线展示设定参数的作用，不能据此推算个人神经健康状况或行为间隙检测阈。参见<a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC10322179/">ECAP 不应期恢复函数研究 ↗</a>。</p>
+    </details>
+    <details>
+      <summary>怎样阅读空间扩散函数（SOE）？</summary>
+      <p>这里采用空间掩蔽法。固定探测和记录位置，改变掩蔽电极，观察两次刺激所招募神经群体的重叠。以同一电极的响应为 100%，本例用对称高斯曲线模拟相对重叠，σ 越大，曲线越宽。信号幅度由探测电极的 ECAP 参考值缩放。</p>
+      <p>相邻采样点之间用直线估计 50% 交点，两侧交点之差是半高全宽，单位为电极间距。从峰顶向两侧寻找交点时，遇到缺测电极或阵列边界就停止。实际曲线可不对称，这个宽度不能直接换算为组织距离或言语识别率。参见<a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC2932804/">空间掩蔽与记录位置研究 ↗</a>。</p>
+    </details>
+    <details>
+      <summary>eABR 如何排除早期伪迹、判断波峰？</summary>
+      <p>全程视图保留刺激伪迹。放大视图仅显示 1.20–8.00 ms，原始数据不变。模拟头皮电位的两次记录独立于 ECAP，分别在 1.60–3.10 ms 和 3.40–6.40 ms 搜索 eIII 和 eV 正峰。两次峰值均达到 0.12 μV，峰时相差不超过 0.20 ms，且窗口内相关系数达到 0.65 时，才标出平均波形的峰时。两峰都通过才计算峰间期。</p>
+      <p>以上判据和 eV 后移仅为教学设定。实际刺激伪迹可能延伸到神经反应时段，放大晚段不能保证排除干扰。参见<a href="https://pubmed.ncbi.nlm.nih.gov/25167217/">人工耳蜗 eIII 与 eV 研究 ↗</a>和<a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC7338891/">多脉冲刺激与伪迹研究 ↗</a>。</p>
+    </details>
+    <details>
+      <summary>调机室与检查室如何联动？</summary>
+      <p>从调机室进入会通过链接带入所选电极和教学方案 B 的副本。可对照各电极的 T、C 和启用状态。停用只影响调机室的声学输出，客观检查使用独立预设。直接打开检查室时可跳至调机室查看对应电极。所有记录为教学模拟，不能作为真实调机或诊断依据。</p>
+      <p>切换项目保留当前设置。切换情景或载入练习会重置检查条件。刷新后清空操作进度。可导出当前项目的 CSV，复查试次、波形和拟合点。</p>
+    </details>
+  </section>
+  <nav class="related" aria-label="关联词条"><h2>关联词条</h2>{objective.readings.map(r=><a href={url('concepts/'+r.slug)}>{r.title} ↗</a>)}</nav>
+</div>
+</BaseLayout>
+<script>
+  import {initObjective} from '../../scripts/ci-objective';
+  initObjective();
+</script>

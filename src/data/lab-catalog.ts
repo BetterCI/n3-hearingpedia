@@ -1,3 +1,8 @@
+import { speechRoom } from './speech-room';
+import { vestibular } from './vestibular';
+import { ciMap } from './ci-map';
+import { objective } from './ci-objective';
+import { ciCases } from './ci-cases';
 import { casebook } from './casebook';
 import { abr } from './abr';
 import { labs, series, type Lab } from './labs';
@@ -8,8 +13,8 @@ import { realEar } from './real-ear';
 import { immittance } from './immittance';
 import { oae } from './oae';
 
-export const platforms = [...studies.filter(s=>s.group==='platforms'),audiometry,immittance,oae,abr,hearingAid,realEar];
-export const intros = ['跟随声音，观察中耳、耳蜗与听神经的响应。','用同一句话对比通道选择和电流扩散的影响。','设计听辨任务，亲自作答并导出逐次记录。',audiometry.intro,immittance.intro,oae.intro,abr.intro,hearingAid.intro,realEar.intro];
+export const platforms = [...studies.filter(s=>s.group==='platforms'),audiometry,immittance,oae,abr,speechRoom,vestibular,ciMap,objective,hearingAid,realEar];
+export const intros = ['跟随声音，观察中耳、耳蜗与听神经的响应。','用同一句话对比通道选择和电流扩散的影响。','设计听辨任务，亲自作答并导出逐次记录。',audiometry.intro,immittance.intro,oae.intro,abr.intro,speechRoom.intro,vestibular.intro,ciMap.intro,objective.intro,hearingAid.intro,realEar.intro];
 export const sections = [...groups.filter(g=>g.id!=='platforms'),...series,{id:'tools',title:'用自己的声音做实验'}];
 export type Card = {
   id:string;title:string;group:string;kind:string;level:string;question:string;
@@ -26,6 +31,7 @@ export const entries:Card[] = [
 
 export const labCatalog: Card[] = [
   {...casebook,kind:'综合病例',question:casebook.intro,level:'',group:'platforms'},
+  {...ciCases,kind:'综合病例',question:ciCases.intro,level:'',group:'platforms'},
   ...entries,
   ...platforms.map((platform, i) => ({
     id: platform.id, title: platform.title, kind: '综合实验室', group: 'platforms',

@@ -1,0 +1,232 @@
+.mapping .tools {
+  margin: 17px 0 14px;
+}
+.mapping .views {
+  margin: 0;
+}
+.mapping .views a {
+  padding-inline: 13px;
+}
+.mapping .top {
+  margin-bottom: 12px;
+}
+.mapping .switch {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 13px;
+  color: #505574;
+  cursor: pointer;
+}
+.mapping .switch input {
+  width: 15px;
+  height: 15px;
+}
+.mapping .keys {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 6px;
+}
+.mapping .keys button.muted-site {
+  text-decoration: line-through;
+  text-decoration-color: #d26859;
+  border-color: #e8c7c9;
+}
+.mapping .keys button.muted-site[aria-pressed='true'] {
+  background: #974e4f;
+}
+.mapping .shift {
+  margin: 13px 0;
+  padding-top: 10px;
+  border-top: 1px solid var(--edge);
+  font-size: 13px;
+}
+.mapping #width {
+  font-weight: 600;
+  color: var(--accent);
+}
+.mapping #ci-plot,
+.mapping .sound-plot {
+  width: 100%;
+  height: 275px;
+  flex: 1 0 275px;
+  overflow: visible;
+  position: relative;
+}
+.mapping #ci-plot {
+  font-size: 12px;
+  cursor: crosshair;
+}
+.mapping #readings b {
+  font-size: 16px;
+}
+.mapping #fig-details {
+  color: #c9d6ed;
+}
+.mapping .formula {
+  font-family: monospace;
+  padding: 10px 6px;
+  text-align: center;
+  border-radius: 8px;
+  background: #f5f6fb;
+  overflow-wrap: anywhere;
+}
+.mapping #heatmap {
+  width: 100%;
+  height: 100%;
+  position: absolute;
+  inset: 0;
+}
+.mapping #pending {
+  position: absolute;
+  inset: 0;
+  background: #151e36;
+  display: grid;
+  place-items: center;
+  color: var(--mint);
+}
+.mapping .playhead {
+  position: absolute;
+  top: 0;
+  bottom: 16px;
+  width: 1px;
+  background: #ffda95;
+  box-shadow: 0 0 4px #111b33;
+}
+.mapping .match {
+  margin-top: 18px;
+}
+.mapping .transport button {
+  flex: 1;
+}
+.mapping .transport {
+  gap: 10px;
+}
+.mapping .scroll {
+  overflow: auto;
+  max-height: 360px;
+  margin: 15px 0 9px;
+}
+.mapping table {
+  border-collapse: separate;
+  border-spacing: 0;
+  width: 100%;
+  white-space: nowrap;
+  font-size: 13px;
+  text-align: left;
+}
+.mapping th,
+.mapping td {
+  padding: 6px 10px;
+  border-bottom: 1px solid var(--edge);
+}
+.mapping thead th {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  background: #f3f4fb;
+  font-weight: 550;
+  color: #575171;
+  padding-block: 9px;
+}
+.mapping tbody th {
+  background: #fff;
+  position: sticky;
+  left: 0;
+}
+.mapping thead th:first-child {
+  left: 0;
+  z-index: 3;
+}
+.mapping tbody button {
+  padding: 3px 8px;
+  width: 52px;
+}
+.mapping tbody tr.current > * {
+  background: #eeebf9;
+}
+.mapping tbody tr.current button {
+  background: #6750ab;
+  color: white;
+  border-color: transparent;
+}
+.mapping tr.changed td:nth-child(3),
+.mapping tr.changed td:nth-child(6) {
+  font-weight: 600;
+  color: #1c766a;
+}
+.mapping .results p {
+  font-size: 12px;
+  max-width: none;
+}
+.mapping .cards {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 11px;
+}
+.mapping .cards article {
+  padding: 15px;
+}
+.mapping .cards h3 {
+  font-size: 16px;
+}
+@media (max-width: 1050px) {
+  .mapping .cards {
+    grid-template-columns: 1fr 1fr;
+  }
+  .mapping #readings b {
+    font-size: 14px;
+  }
+}
+@media (max-width: 900px) {
+  .mapping .views a {
+    scroll-margin-top: 95px;
+  }
+  .mapping .tools {
+    gap: 12px;
+  }
+}
+@media (max-width: 600px) {
+  .mapping .views {
+    width: 100%;
+  }
+  .mapping .views a {
+    scroll-margin-top: 126px;
+  }
+  .mapping .tools .actions {
+    flex: 1;
+  }
+  .mapping .actions button {
+    padding: 6px 8px;
+    font-size: 12px;
+  }
+  .mapping .tools {
+    margin: 14px 0 11px;
+    gap: 8px;
+  }
+  .mapping #ci-plot,
+  .mapping .sound-plot {
+    flex-basis: 228px;
+    height: 228px;
+  }
+  .mapping #ci-plot {
+    font-size: 10px;
+  }
+  .mapping #readings b {
+    display: block;
+    margin-left: 0;
+  }
+  .mapping .cards {
+    grid-template-columns: 1fr;
+  }
+  .mapping .keys button {
+    padding: 8px 1px;
+  }
+  .mapping .shift button {
+    padding-inline: 6px;
+  }
+  .mapping th,
+  .mapping td {
+    font-size: 12px;
+    padding-inline: 6px;
+  }
+}

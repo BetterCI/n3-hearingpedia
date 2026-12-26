@@ -1,7 +1,7 @@
 export const casebook = {
   id: 'virtual-cases',
   title: '虚拟听力学综合病例中心',
-  intro: '从一份报告出发，选择检查、对照双耳结果，练习用证据解释六个听力学病例。',
+  intro: '从一份报告出发，选择检查、对照双耳结果，练习用证据解释七个听力学病例。',
   readings: [
     { slug: 'audiology', title: '听力学', caseId: '01' },
     { slug: 'pure-tone-audiometry', title: '纯音测听', caseId: '02' },
@@ -11,9 +11,11 @@ export const casebook = {
     { slug: 'masking', title: '掩蔽', caseId: '05' },
     { slug: 'auditory-brainstem-response', title: '听觉脑干反应', caseId: '06' },
     { slug: 'auditory-nerve', title: '听神经', caseId: '06' },
+    { slug: 'speech-audiometry', title: '言语测听', caseId: '07' },
+    { slug: 'speech-reception-threshold', title: '言语接收阈', caseId: '07' },
   ],
 } as const;
-export const tests = ['tone', 'tymp', 'oae', 'abr'] as const;
+export const tests = ['tone', 'tymp', 'oae', 'abr', 'speech'] as const;
 export type Test = (typeof tests)[number];
 export const rooms = {
   tone: {
@@ -44,6 +46,13 @@ export const rooms = {
     hash: 'threshold',
     note: '每条平均 256 次 · 触发后 0–12 ms',
   },
+  speech: {
+    title: '言语测听',
+    chart: '安静下识词曲线',
+    link: 'virtual-speech-audiometry',
+    hash: 'pi',
+    note: '模拟曲线 · 圆点为 70 dB HL 识词成绩',
+  },
 } as const;
 type Question = { options: [string, string, string]; answer: number; reason: string };
 export interface Profile {
@@ -57,6 +66,7 @@ export interface Profile {
   attenuation: [number[], number[]];
   onset: [number | null, number | null];
   unstable?: boolean;
+  repeatPrompt?: string;
   start: Test;
   focus: 0 | 1;
   keys: [Test, Test];
@@ -135,6 +145,7 @@ export const profiles: Profile[] = [
     attenuation: [clear, clear],
     onset: [30, 30],
     unstable: true,
+    repeatPrompt: '请在耳声发射页完成左耳复测',
     start: 'oae',
     focus: 1,
     keys: ['oae', 'tymp'],
@@ -255,6 +266,41 @@ export const profiles: Profile[] = [
       ],
       answer: 2,
       reason: '通过重复记录与对照排查技术因素，再结合行为检查和言语表现，保留尚未解释的环节。',
+    },
+  },
+  {
+    id: '07',
+    title: '餐厅聚会',
+    age: 37,
+    history: '“安静时面对面聊天很轻松，到了餐厅，身边的人说话我常常跟不上。” 随附一份言语测听报告。',
+    task: '结合双耳纯音听阈和言语测听结果，安静条件能否代表餐厅里的表现？',
+    tone: 0,
+    tymp: [0, 7],
+    attenuation: [clear, clear],
+    onset: [30, 30],
+    start: 'speech',
+    focus: 0,
+    keys: ['tone', 'speech'],
+    rationale:
+      '两耳气导阈值均在 5–15 dB HL。安静时两耳在 70 dB HL 都认对 24/25 词，噪声中模型需要 +4 dB SNR 才达到 50%。两种条件提供了不同信息。',
+    interpret: {
+      options: [
+        '安静识词率高就足以排除噪声下的困难',
+        '安静时表现较好，仍需单独评价噪声下识别',
+        '可直接从纯音听阈算出噪声阈值',
+      ],
+      answer: 1,
+      reason:
+        '安静识词与竞争声下识别的条件不同。+4 dB SNR 只是本例的模型参数，不能脱离匹配参考判断临床异常。',
+    },
+    plan: {
+      options: [
+        '保持材料与计分规则一致，复测不同信噪比下的表现',
+        '将 10 dB HL 减去 4 dB SNR 作为听力损失',
+        '只换用更长的安静词表推断餐厅表现',
+      ],
+      answer: 0,
+      reason: '控制材料、背景声和计分方式后比较不同信噪比，结合真实场景中的主诉。两种分贝标度不能直接相减。',
     },
   },
 ];

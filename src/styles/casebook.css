@@ -24,7 +24,7 @@
 }
 .cb .case-list {
   display: grid;
-  grid-template-columns: repeat(6, minmax(0, 1fr));
+  grid-template-columns: repeat(7, minmax(0, 1fr));
   gap: 6px;
 }
 .cb .case-list a {
@@ -102,7 +102,7 @@
 }
 .cb .order {
   display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
+  grid-template-columns: repeat(5, minmax(0, 1fr));
   gap: 7px;
   margin-bottom: 10px;
 }
@@ -240,6 +240,9 @@
   padding: 7px 10px;
   color: #393952;
 }
+.cb #evidence button:last-child:nth-child(odd) {
+  grid-column: 1 / -1;
+}
 .cb #evidence span {
   font-size: 13px;
   font-weight: 600;
@@ -341,7 +344,7 @@
 .cb #log {
   margin-top: 13px;
   display: grid;
-  grid-template-columns: repeat(6, minmax(0, 1fr));
+  grid-template-columns: repeat(7, minmax(0, 1fr));
   gap: 7px;
 }
 .cb #log a {
@@ -468,6 +471,11 @@
   .cb .segments button {
     font-size: 11px;
     padding-inline: 5px;
+  }
+}
+@media (max-width: 425px) {
+  .cb .order {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
   }
 }
 @media (max-width: 365px) {

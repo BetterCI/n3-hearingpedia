@@ -1,0 +1,157 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { speechRoom } from '../../data/speech-room';
+import { profiles } from '../../data/casebook';
+import { counts } from '../../lib/speech-room';
+import { conditions } from '../../data/ci-visits';
+import { asset, url } from '../../lib/paths';
+import '../../styles/real-ear.css';
+import '../../styles/speech-room.css';
+
+const views=[['pi','强度与识别率'],['srt','安静下测阈'],['words','识词计分'],['noise','噪声下言语']];
+const audioFolder='audio/cochlear-implant-sound-perception/';
+---
+<BaseLayout title={speechRoom.title+' · Labs'} description={speechRoom.intro}>
+<div class="container rem speech" id="speech">
+  <nav class="between" aria-label="实验室导航">
+    <a href={url('lab')+'#platforms'}>← 综合实验室</a>
+    <a id="ci-cases-link" href={url('lab/virtual-ci-cases')} target="_blank" rel="noopener">人工耳蜗综合病例库 ↗</a>
+    <a id="case-link" href={url('lab/virtual-cases')+'#case-07'} target="_blank" rel="noopener">综合病例 · 餐厅聚会 ↗</a>
+    <a href={url('lab/virtual-audiometry')} target="_blank" rel="noopener">虚拟纯音测听室 ↗</a>
+  </nav>
+  <header>
+    <h1>{speechRoom.title}</h1>
+    <p>两个人都能在同一声级听对一半的词，再响一点，两人就能听得一样清楚吗？移动游标比较曲线，再用虚拟应答练习测阈和计分。</p>
+  </header>
+  <noscript>请启用 JavaScript 进行模拟练习。</noscript>
+  <div class="between toolbar">
+    <nav class="views" aria-label="实验项目">
+      {views.map(([key,name],i)=><a id={key} href={'#'+key} data-page={key} aria-current={i===0?'page':undefined}>{name}</a>)}
+    </nav>
+    <div id="regular-source" class="between source">
+      <label for="profile">模拟对象</label>
+      <select id="profile">
+        <option value="demo">词条示例 · A / B</option>
+        {profiles.map(p=><option value={p.id}>{p.id} · {p.title}</option>)}
+      </select>
+    </div>
+    <button id="exit-ci" hidden>退出病例计分</button>
+  </div>
+  <div class="station">
+    <section class="scope" aria-label="模拟测量图">
+      <div class="between plot-head">
+        <h2 id="plot-title">言语识别曲线</h2>
+        <div class="segments" data-show="pi" role="group" aria-label="比较条件">
+          <button data-env="quiet">安静</button><button data-env="noise">噪声</button>
+        </div>
+        <span id="active-ear" data-show="srt noise words" hidden></span>
+      </div>
+      <div id="legend"></div>
+      <svg id="rem-plot" role="img" aria-labelledby="plot-title plot-description"></svg>
+      <p class="sr-only" id="plot-description"></p>
+      <div id="fig-details"><span id="plot-note"></span></div>
+      <div id="readings"></div>
+    </section>
+    <section class="settings" aria-label="练习控制">
+      <div class="between top" id="side-tools"><strong id="side-title">选择曲线</strong>
+        <div class="band-row" role="group" aria-label="选择曲线或耳侧"><button data-side="0">曲线 A</button><button data-side="1">曲线 B</button></div>
+        <button data-show="pi" id="reset-cursor">复位</button>
+      </div>
+      <div data-show="pi">
+        <div class="control">
+          <div class="between"><label id="level-title" for="level">言语声级</label><output for="level" id="level-value"></output></div>
+          <input type="range" id="level" min="0" max="100" value="45" />
+          <div class="between ends"><span id="min"></span><span id="max"></span></div>
+        </div>
+        <div id="comparisons"></div>
+        <div class="tip" id="pi-tip"></div>
+        <div class="between actions"><button id="threshold-point">移到 50% 点</button><button class="solid" id="measure">追踪阈值 →</button></div>
+      </div>
+      <div data-show="srt noise words" hidden>
+        <div id="ci-tools" hidden>
+          <p id="ci-word-setup"></p>
+          <div class="band-row" id="visit-options" role="group" aria-label="随访记录">
+            <button data-visit="previous">上次 · A</button><button data-visit="current">本次 · B</button>
+          </div>
+          <div class="band-row" role="group" aria-label="声场识词条件">
+            {conditions.map((name,i)=><button data-condition={i} aria-label={name}>{name.replace(' SNR','')}</button>)}
+          </div>
+        </div>
+        <div id="word-tools" data-show="words" hidden>
+          <div class="control">
+            <div class="between"><label for="word-level">模拟声级</label><output id="word-value" for="word-level"></output></div>
+            <input type="range" id="word-level" min="0" max="100" step="5" value="70" />
+          </div>
+          <div class="band-row" role="group" aria-label="词表长度">{counts.map(n=><button data-count={n}>{n} 词</button>)}</div>
+          <label class="fixed"><input type="checkbox" id="fixed"/> 固定为词条图 4 的 80% 示例</label>
+        </div>
+        <p data-show="srt noise" id="rule" hidden></p>
+        <div id="prompt" class="between"><strong id="item"></strong><span id="counter"></span></div>
+        <progress id="done" value="0" max="24" aria-label="当前练习进度"></progress>
+        <div class="pair" aria-live="polite"><span>目标词<b id="target"></b></span><span aria-hidden="true">→</span><span>模拟复述<b id="reply"></b></span></div>
+        <div class="between grade" data-show="words" hidden><button data-grade="0">记为错误</button><button data-grade="1">记为正确</button></div>
+        <div class="tip" id="feedback" role="status"></div>
+        <div class="between actions">
+          <button id="restart">重做</button><button id="undo">撤回</button>
+          <button id="finish">完成余下</button><button class="solid" data-show="srt noise" id="next">呈现下一词</button>
+        </div>
+      </div>
+    </section>
+  </div>
+  <section class="results listening" data-show="noise" hidden>
+    <div>
+      <h2>听听信噪比的变化</h2>
+      <p>先调低设备音量，再试听同一段英文朗读与白噪声。只演示相对强弱，设备未校准，试听不计分。</p>
+      <p id="arithmetic"></p>
+    </div>
+    <div>
+      <div class="between"><label for="snr">试听信噪比</label><output id="snr-value" for="snr"></output></div>
+      <input type="range" id="snr" min="-12" max="12" value="0" />
+      <div class="between actions"><span id="playback" role="status">约 6 秒</span>
+        <button class="solid" id="play" data-src={asset(audioFolder+'reference.wav')}>试听</button><button id="stop" disabled>停止</button>
+      </div>
+    </div>
+  </section>
+  <section class="results">
+    <div class="between summary">
+      <div><h2 id="report-title">两条曲线的关键读数</h2><p id="report-note"></p></div>
+      <button id="download">导出 CSV ↓</button>
+    </div>
+    <div class="paper" tabindex="0" aria-label="结果表，可滚动查看"><table id="report"></table></div>
+    <p class="foot">数据来自教学模型，未测量你的听力。切换项目或病例保留本页进度，刷新后清空。</p>
+  </section>
+  <section class="guide">
+    <h2>跟着词条做三个实验</h2>
+    <div class="cards">
+      <article><h3>同一个阈值，同一个上限？</h3><p>在安静条件下把游标从 30 推到 70 dB HL。对照 A、B 的读数，找出 50% 点没有告诉你的信息。</p><button data-task="pi">对照 A、B 曲线</button></article>
+      <article><h3>同样答对 80%，把握一样大吗？</h3><p>比较 20/25、40/50、80/100 三组成绩。保持识词率不变，观察 95% 区间怎样随词数变化。</p><button data-task="words">复现 80% 示例</button></article>
+      <article><h3>聚餐时为什么跟不上？</h3><p>第 7 例在安静时能认对 24/25 个词。试试在噪声中从 0 dB SNR 开始，逐词追踪到 50% 附近。</p><button data-task="noise">载入餐厅聚会</button></article>
+    </div>
+    <details>
+      <summary>言语接收阈和言语识别率怎样读？</summary>
+      <p>这里把言语接收阈（SRT，也称言语识别阈）设为认对 50% 材料时的声级，噪声下则用对应的信噪比。言语识别率（WRS）是指定声级下答对的词数占总词数的比例。单个声级的成绩不能代表整条曲线。可对照 <a href="https://www.asha.org/policy/GL1988-00008/">ASHA 言语听阈测定指南 ↗</a>。</p>
+      <p>安静示例取自《言语测听》<a href={asset('figures/speech-audiometry/03-functions.svg')}>图 3</a>，将相对零点平移至模拟的 30 dB HL，上限分别为 98% 和 70%。噪声条件另设曲线。各病例的言语参数独立设定，不能从纯音听阈直接换算。模型的 50% 点若不存在，保留未达到状态。</p>
+    </details>
+    <details>
+      <summary>24 次追踪怎样得到估计值？</summary>
+      <p>模拟应答正确就降低下次声级或信噪比，错误则升高。舍去前 4 次适应，取第 5 至 24 次实际呈现值的平均，不计最后一次应答后的下一档。保留段触及步进限制、应答全同或曲线达不到 50% 时不报估计值。</p>
+      <p>噪声下曲线 A 复现《言语接收阈》<a href={asset('figures/speech-reception-threshold/03-adaptive-search-and-snr.svg')}>图 3</a>的应答序列。该图与上面的曲线示例独立。其余序列按固定的一组抽样数模拟，重做能复现同一组应答。本练习简化了材料和步进程序。</p>
+    </details>
+    <details>
+      <summary>词表、计分和区间从哪里来？</summary>
+      <p>练习使用自编词表，按整词一致计分。先把模拟识别概率乘以词数再四舍五入，按固定顺序分配答对和答错的词。图中 95% Wilson 区间按独立、等概率的二项试验计算，演示词表长度的影响。参见《言语测听》<a href={asset('figures/speech-audiometry/04-uncertainty.svg')}>图 4</a>。这里没有使用标准化临床词表，结果仅供学习。</p>
+    </details>
+    <details>
+      <summary>试听材料与音量说明</summary>
+      <p>朗读取自 Garth Comira 朗读的《The Ashiel Mystery》，LibriSpeech 5703-47212-0000，<a href={asset(audioFolder+'LICENSE.txt')}>CC BY 4.0 署名与处理说明</a>。浏览器按整段均方根幅度配入合成白噪声，混合后统一缩放峰值。滑块只控制两者的比例，不设定耳边声压级，不读取麦克风。</p>
+    </details>
+  </section>
+  <nav class="related" aria-label="关联词条"><h2>关联词条</h2>
+    {speechRoom.readings.map(r=><a href={url('concepts/'+r.slug)}>{r.title} ↗</a>)}
+  </nav>
+</div>
+</BaseLayout>
+<script>
+  import { initSpeechRoom } from '../../scripts/speech-room';
+  initSpeechRoom();
+</script>

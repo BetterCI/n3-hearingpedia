@@ -51,7 +51,7 @@
 - 节点完整的学习路径、研究专题和 Three.js 动态三维知识地图。支持旋转、缩放、暂停、概念定位、层面与关系筛选、全屏与退出全屏，以及从词条进入所选节点。
 - KaTeX 公式、Pagefind 中文／英文搜索、移动端导航。
 - 文献 DOI、引用用途与核验范围。词条分别标注审阅状态；预印本单独标注未同行评审。
-- [互动实验](https://betterci.github.io/n3-hearingpedia/lab/)包含 79 个单项实验、9 个综合实验室和一个虚拟听力学综合病例中心。自动文献跟踪尚未启用。
+- [互动实验](https://betterci.github.io/n3-hearingpedia/lab/)包含 79 个单项实验、13 个综合实验室、虚拟听力学综合病例中心和人工耳蜗综合病例库。自动文献跟踪尚未启用。
 
 Tonotopy 的中文统一使用 **频位映射关系**。
 
@@ -176,3 +176,17 @@ last_updated 是词条修改日期；literature_checked_at 是记录过检索范
 ## 如何贡献
 
 通过 Fork / Pull Request 提交，附修改目的、对应证据和待核实项。项目维护者协调作者与审阅者。代码和原创内容的开放许可证尚待项目维护者确定；第三方论文与其他资料保留原有权利。
+
+## 综合实验室与病例练习
+
+[虚拟言语测听室](src/pages/lab/virtual-speech-audiometry.astro) 的 `#pi`、`#srt`、`#words`、`#noise` 依次提供识别曲线、安静阈值追踪、识词计分与噪声下练习。可用 `?case=07&ear=1#pi` 载入第七例左耳。朗读试听使用站内署名录音与合成噪声，不参与模拟计分。用 `node --test scripts/speech-room.test.mjs` 检查[言语模型](src/lib/speech-room.ts)、词条示例、计分区间与混音。
+
+[虚拟前庭功能检查室](src/pages/lab/virtual-vestibular.astro) 的 `#nystagmus`、`#vhit`、`#caloric`、`#vemp` 提供眼位回放和慢相测速、水平头脉冲面积增益、双温四项反应与颈肌及眼肌电位对照。四道判读题和 CSV 都使用[合成数据](src/lib/vestibular.ts)，无摄像头、声音或真实刺激。用 `node --test scripts/vestibular.test.mjs` 复核单位、方向、积分和无效值处理。
+
+[虚拟人工耳蜗调机室](src/pages/lab/virtual-ci-mapping.astro) 的 `#map`、`#bands`、`#curve`、`#listen` 可编辑 12 个模拟电极的 T/C 水平，切换频带重分配方式，比较压缩曲线和两套声码器结果。复用站内已署名的英文朗读和固定噪声载波。教学相对值与 CSV 均不可用于设备编程。用 `node --test scripts/ci-map.test.mjs` 检查[模型](src/lib/ci-map.ts)、分频、静音与 A/B 重建。
+
+[虚拟人工耳蜗客观检查室](src/pages/lab/virtual-ci-objective.astro) 的 `#impedance`、`#ecap`、`#growth`、`#artifact` 提供模拟阻抗复测、双次 ECAP 波形与 N1/P2 标记、振幅增长与阈值外推、前向掩蔽相减。`#recovery`、`#soe` 和 `#eabr` 分别演示双脉冲神经恢复、空间掩蔽半高全宽和独立的脑干重复记录。[扩展模型](src/lib/ci-objective-advanced.ts)使用教学参数，缺少可靠 ECAP 参考时不计算归一化曲线，电极缺测时不跨越缺口插值。与调机室通过链接传递模拟方案 B 和所选电极，不回写阈值。用 `node --test scripts/ci-objective.test.mjs` 检查[模型](src/lib/ci-objective.ts)、拟合边界、伪迹、CSV 和参数校验。
+
+[人工耳蜗综合病例库](src/pages/lab/virtual-ci-cases.astro) 用 `#case-01` 至 `#case-06` 指向六例虚构随访。每例按[同一组参数](src/data/ci-visits.ts)展示阻抗、ECAP、SOE、eABR、调机方案与单侧声场识词。单项练习链接带入相应参数的副本，识词答对数独立预设。第 1 例需要复测阻抗，第 6 例可对照上次与本次成绩。与原病例中心共用[判读与学习记录](src/lib/case-session.ts)。用 `node --test scripts/ci-cases.test.mjs scripts/casebook.test.mjs` 检查考题、记录一致性、跨室链接和计分。
+
+[虚拟听力学综合病例中心](src/pages/lab/virtual-cases.astro) 用 `#case-01` 至 `#case-07` 指向七组虚构成人资料。[题目与报告参数](src/data/casebook.ts) 由 [病例逻辑](src/lib/casebook.ts) 关联已有的气骨导、鼓室图、DPOAE、短声 ABR 和言语测听模型。每题选两份报告和两项判断，首次作答计入总成绩。练习进度和复测仅保留在页面内，可下载历次判读 CSV。用 `node --test scripts/casebook.test.mjs` 检查跨项目数据、质量控制、计分和导出。

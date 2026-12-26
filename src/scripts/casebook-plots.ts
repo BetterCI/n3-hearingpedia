@@ -4,6 +4,7 @@ import { frequencies } from '../lib/audiometry';
 import { pressures, admittance } from '../lib/immittance';
 import { dpFrequencies, detected } from '../lib/oae';
 import { times, ears, levels } from '../lib/abr';
+import { models, percent, summary } from '../lib/speech-room';
 
 const colors = ['#ff989b', '#8fcaff'],
   mint = '#79ead4',
@@ -62,30 +63,48 @@ export function renderReport(p: Profile, s: Sheet, airOnly: boolean) {
   get('paths').hidden = !isTone;
   get('levels').hidden = t !== 'abr';
   let html = '';
-  const xTicks = isTone
-    ? frequencies
-    : isTymp
-      ? [-400, -300, -200, -100, 0, 100, 200]
-      : isDP
-        ? dpFrequencies
-        : [0, 2, 4, 6, 8, 10, 12];
+  const xTicks =
+    t === 'speech'
+      ? [0, 20, 40, 60, 80, 100]
+      : isTone
+        ? frequencies
+        : isTymp
+          ? [-400, -300, -200, -100, 0, 100, 200]
+          : isDP
+            ? dpFrequencies
+            : [0, 2, 4, 6, 8, 10, 12];
   const scale = isTone || isDP ? Math.log2 : (x: number) => x;
   const x0 = scale(xTicks[0]),
     x1 = scale(xTicks.at(-1)!);
   // Keep the first bone-conduction bracket clear of the y-axis labels.
   const firstX = isTone ? L + 15 : L;
   const X = (v: number) => firstX + ((R - firstX) * (scale(v) - x0)) / (x1 - x0);
-  const yTicks = isTone
-    ? [-10, 0, 10, 20, 30, 40, 50, 60, 70, 80, 90, 100, 110]
-    : isTymp
-      ? [0, 0.5, 1, 1.5, 2, 2.5]
-      : isDP
-        ? [-40, -30, -20, -10, 0, 10]
-        : [-0.6, -0.4, -0.2, 0, 0.2, 0.4, 0.6];
+  const yTicks =
+    t === 'speech'
+      ? [0, 20, 40, 60, 80, 100]
+      : isTone
+        ? [-10, 0, 10, 20, 30, 40, 50, 60, 70, 80, 90, 100, 110]
+        : isTymp
+          ? [0, 0.5, 1, 1.5, 2, 2.5]
+          : isDP
+            ? [-40, -30, -20, -10, 0, 10]
+            : [-0.6, -0.4, -0.2, 0, 0.2, 0.4, 0.6];
   const fraction = (v: number) => (v - yTicks[0]) / (yTicks.at(-1)! - yTicks[0]);
   const Y = (v: number) => (isTone ? T + (B - T) * fraction(v) : B - (B - T) * fraction(v));
-  const unit = { tone: '听力级 · dB HL', tymp: '导纳 · mmho', oae: '声压级 · dB SPL', abr: '电位 · μV' }[t];
-  const axis = { tone: '频率 · Hz', tymp: '静压 · daPa', oae: '频率 f₂ · Hz', abr: '时间 · ms' }[t];
+  const unit = {
+    tone: '听力级 · dB HL',
+    tymp: '导纳 · mmho',
+    oae: '声压级 · dB SPL',
+    abr: '电位 · μV',
+    speech: '正确率 · %',
+  }[t];
+  const axis = {
+    tone: '频率 · Hz',
+    tymp: '静压 · daPa',
+    oae: '频率 f₂ · Hz',
+    abr: '时间 · ms',
+    speech: '言语声级 · dB HL',
+  }[t];
   html += label(0, 9, unit, 'start') + label(w - 1, 9, axis, 'end');
   for (const v of xTicks)
     html += line(`M${X(v)} ${T}V${B}`) + label(X(v), B + 16, isTone || isDP ? hz(v) : String(v));
@@ -192,6 +211,36 @@ export function renderReport(p: Profile, s: Sheet, airOnly: boolean) {
       ['f₂ (Hz)', ...dpFrequencies.map(hz)],
       rows,
       '响应级与噪声底用 dB SPL，信噪比 SNR 用 dB。仅对质量合格的记录按响应级 ≥ −10 dB SPL 且 SNR ≥ 6 dB 判读。',
+    );
+  } else if (t === 'speech') {
+    const model = models[p.id][side],
+      r = summary(model);
+    const xs = Array.from({ length: 101 }, (_, v) => v);
+    legend([ears[side] + ' · 安静识词', mint], ['┄ 50% 目标', gold]);
+    html +=
+      line(`M${L} ${Y(50)}H${R}`, gold, 1.3, '5 4') +
+      trace(
+        xs,
+        xs.map((x) => percent(model, 'quiet', x)),
+        mint,
+      );
+    if (r.quiet !== null) html += circle(X(r.quiet), Y(50), gold);
+    html += circle(X(70), Y(r.words.rate), mint, 4.8);
+    text('plot-value', ears[side] + ' · ' + r.words.hits + '/25');
+    const results = models[p.id].map((m, i) => {
+      const info = summary(m);
+      return [
+        ears[i],
+        info.quiet === null ? '未达到' : String(info.quiet),
+        info.words.hits + '/25',
+        info.snr === null ? '未达到' : (info.snr > 0 ? '+' : '') + info.snr,
+      ];
+    });
+    table(
+      '安静与噪声下的表现',
+      ['耳侧', '安静 SRT', '70 dB HL', '噪声 SRT'],
+      results,
+      'SRT 为模型 50% 点，安静用 dB HL，噪声用 dB SNR。识词成绩按 25 词模拟。未达到表示曲线上限不足 50%。',
     );
   } else {
     const record = brainstem(p, side);

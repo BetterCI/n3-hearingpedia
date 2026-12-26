@@ -1,5 +1,5 @@
 import { fs, clamp } from '../lib/studio/core';
-import { monitorGains, type Analysis } from '../lib/hearing-aid';
+import { monitorGains, type PlaybackPair } from '../lib/hearing-aid';
 
 // Two synchronous stems let the listener switch without losing a syllable.
 export function createPlayer(paint: (seconds: number, playing: boolean) => void) {
@@ -10,12 +10,13 @@ export function createPlayer(paint: (seconds: number, playing: boolean) => void)
     repeat = false,
     match = true,
     elapsed = 0;
-  let clip: Float32Array | undefined, analysis: Analysis | undefined;
+  let clip: Float32Array | undefined, analysis: PlaybackPair | undefined;
   let session: { stems: AudioBufferSourceNode[]; faders: GainNode[]; start: number } | undefined;
   const duration = () => (clip?.length ?? 0) / fs;
   function time() {
     if (!session || !context) return elapsed;
-    const pos = Math.max(0, context.currentTime - session.start);
+    // During the scheduled lead-in, keep the cursor at the requested seek point.
+    const pos = Math.max(elapsed, context.currentTime - session.start);
     return repeat ? pos % duration() : Math.min(duration(), pos);
   }
   function mix() {
@@ -91,7 +92,7 @@ export function createPlayer(paint: (seconds: number, playing: boolean) => void)
     seek,
     time,
     playing: () => !!session,
-    set(source: Float32Array, a: Analysis) {
+    set(source: Float32Array, a: PlaybackPair) {
       pause(source !== clip);
       clip = source;
       analysis = a;

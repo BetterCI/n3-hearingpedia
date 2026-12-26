@@ -1,0 +1,191 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { vestibular,views,titles,examples } from '../../data/vestibular';
+import { conditions } from '../../lib/vestibular';
+import { url } from '../../lib/paths';
+import '../../styles/real-ear.css';
+import '../../styles/vestibular.css';
+---
+<BaseLayout title={vestibular.title+' · Labs'} description={vestibular.intro}>
+<div class="container rem vestib" id="vestib">
+  <nav class="between" aria-label="实验室导航">
+    <a href={url('lab')+'#platforms'}>← 综合实验室</a>
+    <a href="#challenge">判读练习 ↓</a>
+    <a href={url('lab/virtual-immittance')+'#tymp'}>虚拟声导抗检查室 ↗</a>
+  </nav>
+  <header>
+    <h1>{vestibular.title}</h1>
+    <p>观察眼球如何漂移和回跳，再比较头眼运动、冷热反应与肌源性电位。全程使用合成记录，无需转头、播放声音或操作设备。</p>
+  </header>
+  <noscript>请启用 JavaScript 进行模拟练习。</noscript>
+  <nav class="views" aria-label="检查项目">
+    {views.map((key,i)=><a id={key} href={'#'+key} data-page={key} aria-current={i===0?'page':undefined}>{titles[key]}</a>)}
+  </nav>
+  <div class="station">
+    <section class="scope" aria-label="模拟记录">
+      <div class="between plot-head">
+        <h2 id="plot-title">水平眼震</h2>
+        <div class="segments" data-for="nystagmus" role="group" aria-label="回放控制">
+          <button id="play" aria-pressed="false">▷ 半速回放</button><button id="rewind">回到起点</button>
+        </div>
+        <div class="segments" data-for="vhit" hidden role="group" aria-label="眼速显示">
+          <button data-invert="1">反转眼速</button><button data-invert="0">原始方向</button>
+        </div>
+        <span data-for="caloric" hidden>峰值慢相速度 · °/s</span>
+        <span data-for="vemp" hidden id="polarity"></span>
+      </div>
+      <div data-for="nystagmus" class="ocular">
+        <span>← 左</span>
+        <svg viewBox="0 0 368 100" aria-label="模拟受检者视野中的眼位" role="img">
+          <defs>
+            <radialGradient id="sclera"><stop stop-color="#ffffff"/><stop offset=".74" stop-color="#d4e4fa"/><stop offset="1" stop-color="#8faacb"/></radialGradient>
+            <radialGradient id="iris"><stop stop-color="#142942"/><stop offset=".52" stop-color="#208887"/><stop offset=".78" stop-color="#58cfbf"/><stop offset="1" stop-color="#1b5363"/></radialGradient>
+            <path id="lid" d="M5 51Q80 -17 161 51 Q87 112 5 51Z"/>
+            <clipPath id="fissure"><use href="#lid"/></clipPath>
+          </defs>
+          {[0,202].map(dx=><g transform={'translate('+dx+' 0)'}>
+            <path d="M9 35Q82 -15 158 34" fill="none" stroke="#788fad" stroke-width="2.5" stroke-linecap="round"/>
+            <use href="#lid" fill="url(#sclera)" stroke="#6d8aad"/>
+            <g clip-path="url(#fissure)">
+              <g class="pupil">
+                <circle cx="83" cy="50" r="32" fill="url(#iris)" stroke="#153d4f" stroke-width="2"/>
+                {Array.from({length:44},(_,j)=><path transform={'rotate('+(j*360/44)+' 83 50)'} d={'M83 '+(21+j%4)+'v'+(7+j%7)} stroke="#d7f7ff" opacity=".4"/>)}
+                <circle cx="83" cy="50" r="14" fill="#08172c"/>
+                <circle cx="74" cy="40" r="5.5" fill="white"/>
+                <circle cx="89" cy="57" r="2.5" fill="#fff9"/>
+              </g>
+            </g>
+            <path d="M5 51Q80 -17 161 51" fill="none" stroke="#8ca2be" stroke-width="2"/>
+            <path d="M83 84V92" stroke="#ffc87c" stroke-width="2"/>
+          </g>)}
+        </svg>
+        <span>右 →</span>
+      </div>
+      <div id="legend"></div>
+      <svg id="rem-plot" role="img" aria-labelledby="plot-title plot-description"></svg>
+      <div class="bars" data-for="caloric" hidden>
+        {conditions.map((name,i)=><div class="bar-line">
+          <div class="between"><strong>{name}</strong><span id={'beat'+i}></span></div>
+          <div class="track"><i id={'bar'+i}></i></div>
+        </div>)}
+        <div class="between ticks">{[0,10,20,30,40].map(n=><span>{n}</span>)}</div>
+      </div>
+      <p id="plot-description" class="sr-only"></p>
+      <div class="between" id="fig-details"><span id="plot-note"></span></div>
+      <div id="readings"></div>
+    </section>
+    <section class="settings" aria-label="模拟参数">
+      <div class="between top"><label for="sample">示例</label>
+        <select id="sample">{examples.nystagmus.map(([name],i)=><option value={i}>{name}</option>)}</select>
+        <button id="restore">复位</button>
+      </div>
+      <div data-for="nystagmus">
+        <div class="band-row" role="group" aria-label="快相方向">
+          <button data-fast="-1">快相向左</button><button data-fast="1">快相向右</button>
+        </div>
+        <div class="control">
+          <div class="between"><label for="speed">慢相速度大小</label><output id="speed-out" for="speed"></output></div>
+          <input type="range" id="speed" min="4" max="24" step="1" value="16"/>
+        </div>
+        <strong>每个周期</strong>
+        <div class="band-row" role="group" aria-label="眼震周期">{[400,500,800].map(n=><button data-period={n}>{n} ms</button>)}</div>
+        <div class="measure">
+          <strong>两点测速</strong>
+          {['P','Q'].map((letter,i)=><div class="between">
+            <label for={'point'+i}>{letter}</label><input type="range" id={'point'+i} min="0" max="2000" step="5" value={i?350:50}/><output id={'time'+i} for={'point'+i}></output>
+          </div>)}
+        </div>
+      </div>
+      <div data-for="vhit" hidden>
+        <div class="band-row" role="group" aria-label="头转方向">
+          <button data-turn="-1">头向左转</button><button data-turn="1">头向右转</button>
+        </div>
+        <div class="control">
+          <div class="between"><label for="gain">慢相增益设定</label><output id="gain-out" for="gain"></output></div>
+          <input type="range" id="gain" min="40" max="100" step="5" value="60"/>
+        </div>
+        <strong>纠正性扫视</strong>
+        <div class="band-row" role="group" aria-label="扫视时机">
+          <button data-correction="early">冲动中</button><button data-correction="late">冲动后</button><button data-correction="off">无扫视</button>
+        </div>
+        <p>比较底色区内的面积。实线为头速和总眼速，虚线单独显示眼动慢相。切换方向显示不会改变计算。</p>
+      </div>
+      <div data-for="caloric" hidden>
+        <p>调节四项反应的峰值大小（°/s），观察按耳侧和按眼震方向分组的差别。</p>
+        {conditions.map((name,i)=><div class="control">
+          <div class="between"><label for={'peak'+i}>{name}</label><output id={'peak-value'+i} for={'peak'+i}></output></div>
+          <input type="range" id={'peak'+i} min="0" max="40" value="20"/>
+        </div>)}
+      </div>
+      <div data-for="vemp" hidden>
+        <div class="band-row" role="group" aria-label="记录类型">
+          <button data-kind="c">颈肌 cVEMP</button><button data-kind="o">眼肌 oVEMP</button>
+        </div>
+        <div class="control">
+          <div class="between"><label for="ratio">左耳相对响应设定</label><output id="ratio-out" for="ratio"></output></div>
+          <input type="range" id="ratio" min="0" max="100" step="5" value="100"/>
+        </div>
+        <div id="neck">
+          <div class="control">
+            <div class="between"><label for="muscle">左侧背景肌电</label><output id="muscle-out" for="muscle"></output></div>
+            <input type="range" id="muscle" min="0" max="150" step="10" value="50"/>
+          </div>
+          <label class="correct"><input id="correct" type="checkbox"/> 按各侧背景肌电校正振幅</label>
+          <p>右侧背景肌电固定为 100 μV。</p>
+        </div>
+        <p id="ocular-info" hidden>单耳气导声刺激的模拟记录。右耳刺激看左眼下，左耳刺激看右眼下。保持眼位条件一致。</p>
+      </div>
+      <div class="control" id="scrub">
+        <div class="between"><label for="cursor">时间游标</label><output id="clock" for="cursor"></output></div>
+        <input type="range" id="cursor" min="0" max="400" value="0"/>
+      </div>
+      <div class="tip" id="tip" role="status"></div>
+    </section>
+  </div>
+  <section class="results">
+    <div class="between summary">
+      <div><h2 id="result-title">测量记录</h2><p id="result-note"></p></div>
+      <button id="download">导出 CSV ↓</button>
+    </div>
+    <div class="scroll" tabindex="0" aria-label="可横向滚动的测量记录"><table id="record"></table></div>
+  </section>
+  <section id="challenge" class="results">
+    <div class="between"><h2>判读练习 <span id="grade"></span></h2>
+      <div class="between"><button id="load-task">载入题图</button><button id="retry">重答本题</button></div>
+    </div>
+    <p id="prompt"></p>
+    <div id="answers"></div>
+    <div class="between review"><span role="status" id="explain"></span><button id="next">下一题 →</button></div>
+  </section>
+  <section class="guide">
+    <h2>读图方法与资料来源</h2>
+    <details>
+      <summary>眼震方向和慢相速度有何区别？</summary>
+      <p>本例模拟水平跳动性眼震。左右以受检者为准，示意图也按同一方向显示。眼位向右为正，向左为负。按快相方向命名眼震，按慢相的位置变化量除以用时计算慢相速度。这里的慢相恒速，快相占 50 ms，动画放大眼位变化便于观察。参见<a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC9249296/"> Bárány 学会眼震分类共识 ↗</a>。</p>
+    </details>
+    <details>
+      <summary>视频头脉冲试验如何读出前庭眼反射增益？</summary>
+      <p>水平头脉冲示例中，头向右转为正，代偿性眼动方向相反。反转眼速便于叠图比较。将 30–190 ms 内去掉扫视后的眼速积分取反，再除以同一时段的头速积分，得到前庭眼反射（VOR）面积增益。模拟已知各成分，真实数据的扫视分离和伪迹处理更复杂。</p>
+      <p>头动尚未结束时出现的纠正性扫视称为隐性扫视，结束后出现的称为显性扫视。试着只改变扫视时间，比较未去扫视的结果。参见<a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC10126377/"> vHIT 测量与判读综述 ↗</a>。</p>
+    </details>
+    <details>
+      <summary>冷热试验为什么有两个百分比？</summary>
+      <p>模型假定没有自发眼震，温刺激诱发同侧快相，冷刺激诱发对侧快相。按耳侧分组比较两耳反应总量，按快相方向分组比较左右跳反应总量。两者都用四项峰值慢相速度的大小计算。左右耳差为（右耳总和 − 左耳总和）÷ 四项总和，方向优势为（右跳总和 − 左跳总和）÷ 四项总和。均以百分数表示。</p>
+      <p>参见英国听力学会<a href="https://www.thebsa.org.uk/wp-content/uploads/2023/10/Recommended-procedure-for-the-Caloric-test.pdf#page=8">冷热试验文件中的 Jongkees 公式 ↗</a>。总量很小时，百分比很容易受微小变化影响。冷热试验和头脉冲覆盖不同的刺激频率范围，结果需分别理解。参见<a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC8453116/">前庭检查综述 ↗</a>。</p>
+    </details>
+    <details>
+      <summary>前庭诱发肌源性电位（VEMP）为何要看记录部位？</summary>
+      <p>对单耳气导声刺激，cVEMP 在同侧胸锁乳突肌记录，oVEMP 在对侧眼下记录。这里正电位向上，模型峰时分别设为 p13、n23 和 n10、p15，单位为毫秒。峰名中的数字是示例时间。气导声传递还受外耳和中耳状况影响。</p>
+      <p>对 cVEMP，将峰峰值除以刺激前平均整流肌电，得到无量纲比值。不对称率为两侧幅度差的绝对值除以两侧幅度之和。本例只模拟线性收缩效应，不模拟噪声或其他个体差异。参见<a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC6430081/"> Rosengren 等关于 VEMP 方法与误差的综述 ↗</a>。</p>
+    </details>
+    <p>所有数值都是练习用的预设参数，不提供临床正常范围或诊断。无需对自己做检查。各项目分别保留本页参数和作答，刷新后清空。CSV 保存当前项目的合成数据。</p>
+  </section>
+  <nav class="related" aria-label="关联词条"><h2>关联词条</h2>
+    {vestibular.readings.map(r=><a href={url('concepts/'+r.slug)}>{r.title} ↗</a>)}
+  </nav>
+</div>
+</BaseLayout>
+<script>
+  import { initVestibular } from '../../scripts/vestibular';
+  initVestibular();
+</script>

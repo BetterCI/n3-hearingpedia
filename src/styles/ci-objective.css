@@ -1,0 +1,276 @@
+.objective .tools {
+  margin: 17px 0 14px;
+}
+.objective .views {
+  margin: 0;
+  flex-wrap: wrap;
+}
+.objective .views a {
+  padding-inline: 12px;
+}
+.objective .pulse-pair {
+  margin-bottom: 10px;
+  background: #f6f6fc;
+  border-radius: 8px;
+  padding: 6px 10px;
+  font-size: 12px;
+  color: #6747a8;
+}
+.objective .pulse-pair svg {
+  display: block;
+  width: 100%;
+  fill: none;
+  stroke-width: 2;
+  margin-bottom: 3px;
+}
+.objective .pulse-pair span + span {
+  color: #006f62;
+}
+.objective .pulse-legend {
+  display: flex;
+  gap: 20px;
+  justify-content: center;
+}
+.objective .pulse-legend span::before {
+  content: '';
+  display: inline-block;
+  width: 13px;
+  border-top: 2px solid;
+  margin: 0 5px 3px 0;
+}
+.objective #analysis output {
+  font-variant-numeric: tabular-nums;
+}
+.objective .sample {
+  font-weight: 550;
+  font-size: 14px;
+}
+.objective .sample select {
+  min-width: 132px;
+}
+.objective .keys,
+.objective .levels {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 5px;
+}
+.objective .levels {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+.objective .keys {
+  margin: 13px 0 16px;
+}
+.objective .keys .flag {
+  color: #934518;
+  border-color: #f0c09c;
+  background: #fff3e8;
+}
+.objective .keys .flag[aria-pressed='true'] {
+  color: white;
+  background: #a65527;
+  border-color: #a65527;
+}
+.objective .scope {
+  min-height: 420px;
+}
+.objective #rem-plot {
+  flex-basis: 225px;
+}
+.objective #readings b {
+  font-size: 16px;
+}
+.objective .pair {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  font-size: 12px;
+  background: #f6f6fc;
+  padding: 12px;
+  border-radius: 10px;
+  margin: 14px 0;
+  color: var(--muted);
+  gap: 8px;
+}
+.objective .pair b {
+  display: block;
+  font-size: 19px;
+  color: var(--ink);
+  font-weight: 600;
+}
+.objective .tip {
+  min-height: 64px;
+}
+.objective #analysis {
+  font-size: 13px;
+}
+.objective #analysis input[type='range'] {
+  margin-bottom: 9px;
+}
+.objective .ends {
+  margin: -8px 0 10px;
+}
+.objective .ruler {
+  margin: 6px 0;
+  flex-wrap: nowrap;
+}
+.objective .ruler button {
+  width: 51px;
+}
+.objective .ruler button[aria-pressed='true'] {
+  background: #e9e3fc;
+  border-color: #b8a3e1;
+}
+.objective .ruler input[type='range'] {
+  flex: 1;
+  min-width: 0;
+  margin: 0 !important;
+}
+.objective .ruler output {
+  width: 46px;
+  text-align: right;
+}
+.objective #unavailable {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  gap: 15px;
+  flex: 1;
+  text-align: center;
+}
+.objective #unavailable strong {
+  font-size: 24px;
+  color: #ffd091;
+}
+.objective #unavailable button {
+  background: #263757;
+  color: white;
+  border-color: #426084;
+}
+.objective .map-context {
+  background: #ebeef8;
+  padding: 14px 18px;
+  margin-top: 15px;
+  border-radius: 12px;
+  font-size: 14px;
+}
+.objective .map-context p {
+  font-size: 13px;
+  margin-top: 3px;
+}
+.objective #report-note {
+  max-width: none;
+}
+.objective .scroll {
+  overflow: auto;
+  max-height: 330px;
+  margin-top: 14px;
+}
+.objective table {
+  width: 100%;
+  font-size: 14px;
+  border-collapse: separate;
+  border-spacing: 0;
+  text-align: left;
+  white-space: nowrap;
+}
+.objective td,
+.objective th {
+  padding: 7px 12px;
+  border-bottom: 1px solid var(--edge);
+}
+.objective th {
+  position: sticky;
+  top: 0;
+  font-size: 13px;
+  font-weight: 550;
+  color: #545378;
+  background: #f4f5fb;
+}
+.objective td button {
+  padding: 3px 8px;
+  width: 52px;
+}
+.objective tr.selected {
+  background: #eeecfb;
+}
+.objective tr.selected button {
+  background: #6750ab;
+  color: white;
+}
+.objective .cards {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 12px;
+}
+.objective .cards article {
+  padding: 16px;
+}
+.objective .cards.advanced {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+.objective .cards h3 {
+  font-size: 16px;
+}
+@media (max-width: 1100px) {
+  .objective #readings b {
+    font-size: 14px;
+  }
+  .objective .cards {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+@media (max-width: 900px) {
+  .objective .views a {
+    scroll-margin-top: 105px;
+  }
+  .objective .views {
+    width: 100%;
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+  .objective .views a {
+    padding-inline: 2px;
+    background: #ececf6;
+  }
+  .objective .sample {
+    flex: 1;
+  }
+}
+@media (max-width: 600px) {
+  .objective .views a {
+    scroll-margin-top: 120px;
+  }
+  .objective h1 {
+    font-size: clamp(22px, 6.7vw, 28px);
+  }
+  .objective .scope {
+    min-height: 360px;
+  }
+  .objective #rem-plot {
+    flex-basis: 200px;
+  }
+  .objective #readings b {
+    display: block;
+    margin-left: 0;
+  }
+  .objective .keys button {
+    padding: 8px 1px;
+  }
+  .objective td,
+  .objective th {
+    font-size: 12px;
+    padding: 6px;
+  }
+  .objective .cards,
+  .objective .cards.advanced {
+    grid-template-columns: 1fr;
+  }
+  .objective .views {
+    grid-template-columns: 1fr 1fr;
+  }
+  .objective .views a:last-child {
+    grid-column: span 2;
+  }
+  .objective .map-context {
+    padding: 12px;
+  }
+}

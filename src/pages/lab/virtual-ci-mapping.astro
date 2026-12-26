@@ -1,0 +1,168 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { ciMap,lessons,tabs } from '../../data/ci-map';
+import {indices,electrode} from '../../lib/ci-map';
+import {url,asset} from '../../lib/paths';
+import '../../styles/real-ear.css';
+import '../../styles/ci-map.css';
+const folder='audio/cochlear-implant-sound-perception/';
+---
+<BaseLayout title={ciMap.title+' · Labs'} description={ciMap.intro}>
+<div class="container rem mapping" id="mapping" data-audio={asset(folder+'reference.wav')}>
+  <nav class="between" aria-label="实验导航">
+    <a href={url('lab')+'#platforms'}>← 综合实验室</a>
+    <a id="ci-cases-link" href={url('lab/virtual-ci-cases')} target="_blank" rel="noopener">人工耳蜗综合病例库 ↗</a>
+    <a id="open-objective" href={url('lab/virtual-ci-objective')} target="_blank" rel="noopener">带方案 B 做客观检查 ↗</a>
+    <a href={url('lab/virtual-ci')}>虚拟人工耳蜗 · 编码与扩散 ↗</a>
+    <a href={url('lab/ci-coding')}>CIS 与 ACE 编码 ↗</a>
+  </nav>
+  <header>
+    <h1>{ciMap.title}</h1>
+    <p>编辑方案 B，与参考方案 A 对照。<span id="origin">初始示例下调了 B 的高频端 E9–E12 舒适上界。</span>所有水平都是教学相对值，不连接设备。</p>
+  </header>
+  <noscript>请启用 JavaScript 进行练习。</noscript>
+  <div class="between tools">
+    <nav class="views" aria-label="调机项目">
+      {tabs.map(([key,title],i)=><a id={key} data-page={key} href={'#'+key} aria-current={i===0?'page':undefined}>{title}</a>)}
+    </nav>
+    <div class="between actions">
+      <button id="undo" disabled>撤销</button>
+      <button id="save-a" title="将当前 B 复制为参考 A">用 B 更新 A</button>
+      <button id="restore-b" title="将 B 恢复为 A">B 恢复为 A</button>
+    </div>
+  </div>
+  <div class="station">
+    <section class="scope" aria-label="两套方案的映射图">
+      <div class="between plot-head">
+        <h2 id="chart-title">电极与动态范围</h2>
+        <div class="segments" data-for="map bands" role="group" aria-label="对照显示">
+          <button data-compare="1">A + B</button><button data-compare="0">只看 B</button>
+        </div>
+        <span data-for="curve" id="curve-site" hidden></span>
+        <span data-for="listen" hidden>10 ms / 列</span>
+      </div>
+      <div id="legend"></div>
+      <svg id="ci-plot" role="img" aria-labelledby="chart-title chart-alt"></svg>
+      <div class="sound-plot" id="sound-plot" data-for="listen" hidden>
+        <canvas id="heatmap" role="img" aria-label="上图为 A，下图为 B。每图从上到下按 E12 到 E1 排列，共用相同色标。"></canvas>
+        <div id="pending" role="status">正在准备语音…</div>
+      </div>
+      <p class="sr-only" id="chart-alt"></p>
+      <div class="between" id="fig-details"><span id="chart-note"></span></div>
+      <div id="readings"></div>
+    </section>
+    <section class="settings" aria-label="编辑方案或试听">
+      <div data-for="map bands curve">
+        <div class="between top"><strong>方案 B · <span id="current"></span></strong>
+          <label class="switch"><input type="checkbox" id="enabled" checked/> 启用此电极</label>
+        </div>
+        <div class="keys band-row" role="group" aria-label="选择电极">
+          {indices.map(i=><button data-site={i}>{electrode(i)}</button>)}
+        </div>
+        <div data-for="map">
+          <div class="between"><strong>动态范围</strong><output id="width"></output></div>
+          <div class="control">
+            <div class="between"><label for="threshold">T · 阈值水平</label><output id="t-out" for="threshold"></output></div>
+            <input id="threshold" type="range" min="0" max="99"/>
+          </div>
+          <div class="control">
+            <div class="between"><label for="comfort">C · 舒适上界</label><output id="c-out" for="comfort"></output></div>
+            <input id="comfort" type="range" min="1" max="100"/>
+          </div>
+          <label class="switch"><input type="checkbox" id="lock"/> 锁定 C − T，同步移动两个水平</label>
+          <div class="between shift"><span>所有启用电极</span>
+            <div class="between"><button data-shift="-5">整体 −5</button><button data-shift="5">整体 +5</button></div>
+          </div>
+        </div>
+        <div data-for="bands" hidden>
+          <strong>关闭电极后</strong>
+          <div class="band-row" role="group" aria-label="关闭电极后的频带策略">
+            <button data-reassign="0">保留缺口</button><button data-reassign="1">重新分配</button>
+          </div>
+          <div class="control">
+            <div class="between"><label for="low">输入下限</label><output id="lo-out" for="low"></output></div>
+            <input id="low" type="range" min="150" max="500" step="10"/>
+          </div>
+          <div class="control">
+            <div class="between"><label for="high">输入上限</label><output id="hi-out" for="high"></output></div>
+            <input id="high" type="range" min="3000" max="7000" step="100"/>
+          </div>
+          <div class="between"><button id="gap">关闭 E5–E8</button><button id="activate">全部启用</button></div>
+        </div>
+        <div data-for="curve" hidden>
+          <div class="control">
+            <div class="between"><label for="level">相对输入</label><output id="level-out" for="level"></output></div>
+            <input id="level" type="range" min="-60" max="0" value="-30"/>
+            <div class="between ends"><span>−60 dB</span><span>0 dB</span></div>
+          </div>
+          <div class="control">
+            <div class="between"><label for="mu">全阵列压缩系数 μ</label><output id="mu-out" for="mu"></output></div>
+            <input id="mu" type="range" min="1" max="50"/>
+          </div>
+          <p class="formula">I = T + (C − T) × ln(1 + μu) / ln(1 + μ)</p>
+          <p>u 把 −50 至 0 dB 的输入线性缩放到 0 至 1。测试游标只用于读图，不改变参考语音。</p>
+        </div>
+        <div class="tip" id="edit-note" role="status"></div>
+        <div class="between"><button id="reset-site">此电极恢复为 A</button><a href="#listen">对比试听 →</a></div>
+      </div>
+      <div data-for="listen" hidden>
+        <div class="between top"><h2>同一段英文朗读</h2><button id="retry">重新生成</button></div>
+        <p>请先调低音量。播放时可随时切换 A、B，比较同一时刻的声音。试听仅为噪声声码器的声学类比。</p>
+        <div class="band-row" role="group" aria-label="监听方案">
+          <button data-track="0">A · 参考</button><button data-track="1">B · 当前</button>
+        </div>
+        <div class="control">
+          <div class="between"><label for="seek">播放位置</label><output id="time" for="seek">0.00 s</output></div>
+          <input id="seek" type="range" min="0" max="6" step=".01" value="0" disabled/>
+        </div>
+        <div class="between transport"><button id="play" class="solid" disabled>播放</button><button id="stop" disabled>停止</button><label class="switch"><input type="checkbox" id="loop"/> 循环</label></div>
+        <label class="switch match"><input type="checkbox" id="match"/> 匹配两段声音的均方根幅度</label>
+        <div id="listen-note" class="tip" role="status"></div>
+        <div class="between"><a href="#map">← 返回调节</a><a href="#bands">调整频率分配 →</a></div>
+      </div>
+    </section>
+  </div>
+  <section class="results">
+    <div class="between summary">
+      <div><h2>逐电极对照</h2><p id="comparison"></p></div>
+      <div class="between actions"><button id="baseline">恢复初始方案</button><button id="download">导出 A/B CSV ↓</button></div>
+    </div>
+    <div class="scroll" tabindex="0" aria-label="电极记录，左右滑动查看更多">
+      <table>
+        <thead><tr><th>电极</th><th>A · T / C</th><th>B · T / C</th><th>B · C − T</th><th>A 输入频带</th><th>B 输入频带</th><th id="test-label">相对输出 A → B</th></tr></thead>
+        <tbody id="rows">{indices.map(i=><tr><th scope="row"><button data-row={i}>{electrode(i)}</button></th>{Array.from({length:6},()=><td>—</td>)}</tr>)}</tbody>
+      </table>
+    </div>
+    <p>选择表中的电极可回到编辑区。关闭仅暂停该通道的输出，保留 T、C 设置。刷新后清空本页调整。</p>
+  </section>
+  <section class="guide">
+    <h2>跟着词条练习</h2>
+    <div class="cards">
+      {lessons.map(([title,body],i)=><article><h3>{title}</h3><p>{body}</p><button data-exercise={i}>载入练习 {i+1}</button></article>)}
+    </div>
+    <p>载入练习会把 A 设为初始方案、B 设为练习条件。可用「撤销」找回之前的方案。</p>
+    <details>
+      <summary>电极编号、T 和 C 怎样读？</summary>
+      <p>沿用站内编码练习的顺序，E1 对应低频端，E12 对应高频端。T 表示阈值水平，C 表示舒适上界，二者之差为这一电极的模拟动态范围。这里采用 0–100 教学标度，最小间隔为 1。不同设备的编号、参数名称和标度会有差别。参见<a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC2782849/">人工耳蜗系统设计综述 ↗</a>。</p>
+      <p>映射式取自<a href={url('concepts/cochlear-implant-coding-strategies')}>《人工耳蜗信号处理策略》</a>。低于 −50 dB 时本模型输出为零，输入以包络幅度 0.25 为相对参考，不代表 dB SPL。实验不计算刺激脉冲或电荷，不能用于确定个人电流和舒适水平。</p>
+    </details>
+    <details>
+      <summary>关闭电极后，哪些频率会移动？</summary>
+      <p>「保留缺口」将输入区间按对数等分为 12 段，关闭电极后留空对应的名义频带。「重新分配」只对启用的电极等分整个输入区间。真实滤波器有过渡带，缺口内的信号也可能进入邻带。图中的频带是名义范围。合成载波始终按原始 200–6000 Hz 分配，便于对照输入频带与固定位置之间的错配。</p>
+      <p>这两种方式用于演示参数的作用。关闭某些电极能否改善听觉表现不能由本练习推断。可参阅<a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC6248869/">电极停用与频率分配的计算研究 ↗</a>。</p>
+    </details>
+    <details>
+      <summary>试听如何生成？与真实听感有什么区别？</summary>
+      <p>采用 16 kHz 单声道、带通滤波、全波整流和 160 Hz 低通。用映射输出 I 控制固定随机种子的带限噪声，每通道的声学幅度系数为 10<sup>(I−100)/35</sup>，门限上方 3 dB 内平滑淡入。A、B 共用峰值保护，勾选幅度匹配后再比较音色。图中显示每 10 ms 内的映射峰值，独立于监听音量。</p>
+      <p>声码器没有模拟真实的电极与神经接口、听觉适应或个人主观听感。参见<a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC10994674/">声码器研究方法综述 ↗</a>。参考音频来自 Garth Comira 朗读的《The Ashiel Mystery》，LibriSpeech 5703-47212-0000，截取并处理后在浏览器内合成。<a href={asset(folder+'LICENSE.txt')}>CC BY 4.0 署名与处理说明</a>。</p>
+    </details>
+  </section>
+  <nav class="related" aria-label="关联词条"><h2>关联词条</h2>
+    {ciMap.readings.map(r=><a href={url('concepts/'+r.slug)}>{r.title} ↗</a>)}
+  </nav>
+</div>
+</BaseLayout>
+<script>
+ import {initMapping} from '../../scripts/ci-map';
+ initMapping();
+</script>

@@ -202,7 +202,8 @@ export function processAudio(x: Float32Array, p: Program): Analysis {
     outputPeak: peak(output),
   };
 }
-export function monitorGains(a: Analysis, match: boolean) {
+export type PlaybackPair = Pick<Analysis,'inputRms'|'outputRms'|'inputPeak'|'outputPeak'|'output'>;
+export function monitorGains(a: PlaybackPair, match: boolean) {
   const correction = match && a.outputRms > 1e-8 ? a.inputRms / a.outputRms : 1;
   // Shared headroom retains the A/B level difference when matching is off.
   const scale = Math.min(1, 0.2 / Math.max(a.inputPeak, a.outputPeak * correction, 1e-8));

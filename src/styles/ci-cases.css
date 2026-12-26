@@ -1,0 +1,119 @@
+.ci-cases .case-list,
+.ci-cases .order,
+.ci-cases #log {
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+}
+.ci-cases .brief {
+  grid-template-columns: 206px 1fr;
+}
+.ci-cases .brief span {
+  font-size: 12px;
+}
+.ci-cases .scope {
+  min-height: 390px;
+}
+.ci-cases #rem-plot {
+  flex-basis: 224px;
+}
+.ci-cases #readings b {
+  font-size: 15px;
+}
+.ci-cases #fig-details {
+  min-height: 27px;
+}
+.ci-cases #empty {
+  display: grid;
+  flex: 1;
+  justify-items: center;
+  align-content: center;
+  gap: 16px;
+  text-align: center;
+}
+.ci-cases #empty strong {
+  color: #ffc87c;
+  font-size: 21px;
+}
+.ci-cases #empty button {
+  background: #283654;
+  color: white;
+  border-color: #506287;
+}
+.ci-cases #table-wrap {
+  max-height: 325px;
+}
+.ci-cases #table-wrap thead th {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+}
+.ci-cases #table-wrap button {
+  font-variant-numeric: tabular-nums;
+  padding: 3px 7px;
+  min-width: 52px;
+  font-size: 12px;
+}
+.ci-cases #table-wrap tr.selected {
+  background: #eeecfb;
+}
+.ci-cases #table-wrap tr.selected button {
+  background: #6750ab;
+  border-color: #6750ab;
+  color: white;
+}
+.ci-cases #retest p {
+  flex: 1 1 200px;
+}
+.ci-cases .brief p {
+  line-height: 1.65;
+}
+.ci-cases .report a {
+  font-size: 13px;
+}
+@media (max-width: 1020px) {
+  .ci-cases .case-list,
+  .ci-cases #log {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  .ci-cases .order button {
+    font-size: 13px;
+  }
+  .ci-cases .order small {
+    font-size: 11px;
+  }
+  .ci-cases #readings b {
+    font-size: 13px;
+  }
+}
+@media (max-width: 620px) {
+  .ci-cases .order {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  .ci-cases #log {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .ci-cases .brief div:first-child {
+    flex-wrap: wrap;
+    gap: 4px;
+  }
+  .ci-cases #rem-plot {
+    flex-basis: 187px;
+  }
+  .ci-cases #readings b {
+    display: block;
+    margin-left: 0;
+  }
+  .ci-cases .scope {
+    min-height: 365px;
+  }
+  .ci-cases #fig-details {
+    height: auto;
+  }
+  .ci-cases .order button {
+    padding: 6px 2px;
+  }
+}
+@media (max-width: 420px) {
+  .ci-cases .case-list {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}

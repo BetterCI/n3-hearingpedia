@@ -55,7 +55,7 @@ const folder = asset('audio/cochlear-implant-sound-perception/');
     <p>三音算例第 48 轮中，前四名依次是 E2、E7、E5、E4。模型按位置排列后，顺序变成 E2、E4、E5、E7。若选满 8 个通道，两种教学策略的候选事件就完全相同，零幅度占位也计入总数。</p>
   </details>
   <p class="hint">分频和包络取自<a href={asset('code/ci-coding/teaching_encoder.py')}>词条 Python 模型</a>。在 200–6,000 Hz 间对数等距分成 8 带，整流后用 200 Hz 低通，每秒取 800 轮。亮度按词条的无量纲压缩公式计算。该模型仅演示选择和调度，未模拟商用处理器、个体电流或真实听感。</p>
-  <p class="hint">参考语音来自 Garth Comira 朗读的《The Ashiel Mystery》，经截取、重采样、带限和幅度归一化。<a href={folder+'LICENSE.txt'}>来源与许可（CC BY 4.0）</a> · <a href={url('lab/vocoder')}>比较声码器试听</a></p>
+  <p class="hint">参考语音来自 Garth Comira 朗读的《The Ashiel Mystery》，经截取、重采样、带限和幅度归一化。<a href={folder+'LICENSE.txt'}>来源与许可（CC BY 4.0）</a> · <a href={url('lab/vocoder')}>比较声码器试听</a> · <a href={url('lab/virtual-ci-mapping')+'#curve'}>进入虚拟人工耳蜗调机室</a></p>
 </ExperimentLayout>
 <style>
   canvas{height:325px!important;cursor:crosshair;touch-action:pan-y}

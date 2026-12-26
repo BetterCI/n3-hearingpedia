@@ -5,6 +5,7 @@ import ConceptCard from '../components/ConceptCard.astro';
 import DailySound from '../components/DailySound.astro';
 import FilmTile from '../components/FilmTile.astro';
 import {lessonFor, lessons} from '../lib/film-lessons';
+import {ciCases} from '../data/ci-cases';
 import {casebook} from '../data/casebook';
 import {labCatalog, platforms} from '../data/lab-catalog';
 import RandomConceptFigure from '../components/RandomConceptFigure.astro';
@@ -81,6 +82,7 @@ const featured = homepageFeaturedSlugs.map(slug => {
     <section class="section discover">
       <div class="section-heading"><div><div class="eyebrow">Virtual labs</div><h2>综合实验室</h2></div><a class="text-link" href={url('lab')}>全部互动实验 ↗</a></div>
       <a class="case-link" href={url('lab/'+casebook.id)}><strong>{casebook.title} ↗</strong> <span>{casebook.intro}</span></a>
+      <a class="case-link" href={url('lab/'+ciCases.id)}><strong>{ciCases.title} ↗</strong> <span>{ciCases.intro}</span></a>
       <div class="rooms">{platforms.map((lab,i)=><a href={url('lab/'+lab.id)}><span>{String(i+1).padStart(2,'0')}</span>{lab.title} <b>→</b></a>)}</div>
     </section>
     <section class="section" aria-labelledby="intro-paths-title">
@@ -129,7 +131,7 @@ const featured = homepageFeaturedSlugs.map(slug => {
   .doors strong{font-size:17px}.doors small{display:block;font-size:12px;color:var(--muted)}
   .doors span,.rooms b{margin-left:auto;color:#8477a8;font-weight:400}.doors a:hover,.rooms a:hover{color:var(--accent)}
   .pick-grid,.rooms{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:26px}
-  .case-link{display:flex;align-items:center;flex-wrap:wrap;gap:6px 22px;padding:16px 20px;background:#efedf8;border-radius:10px;color:#5d4987}.case-link span{font-size:13px;color:#5b5b74}.case-link:hover strong{text-decoration:underline}
+  .case-link{display:flex;align-items:center;flex-wrap:wrap;gap:6px 22px;padding:16px 20px;background:#efedf8;border-radius:10px;color:#5d4987}.case-link+.case-link{margin-top:8px}.case-link span{font-size:13px;color:#5b5b74}.case-link:hover strong{text-decoration:underline}
   .rooms{gap:0 28px}.rooms a{display:flex;gap:14px;align-items:center;font-weight:550;padding:18px 0;border-bottom:1px solid var(--line)}
   .rooms span{font-size:12px;font-variant-numeric:tabular-nums;color:#806abe}.discover .section-heading{flex-wrap:wrap;gap:12px}
   @media(max-width:990px){.doors a{gap:10px}.doors span{display:none}.lead p{font-size:14px}.rooms{grid-template-columns:1fr 1fr}}
