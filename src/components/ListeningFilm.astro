@@ -32,7 +32,7 @@ const watch = (f: typeof film) => url('concepts/' + f.concept) + '#' + filmAncho
     <p>相关资料　{film.sources.map((source, i) => (
       <>{i > 0 && '、'}<a href={source.href}>{source.label}</a></>
     ))}</p>
-    {film.episode >= 23 && <p>人物照片用于资料介绍。片中旁白由本栏目制作，所介绍的专家未参与本片采访或配音。</p>}
+    {film.hasPortrait && <p>人物照片用于资料介绍。片中旁白由本栏目制作，所介绍的专家未参与本片采访或配音。</p>}
     <p>实拍素材　{film.footage.map((source, i) => (
       <>{i > 0 && '、'}<a href={source.href}>{source.label}</a></>
     ))}。按 <a href="https://www.pexels.com/license/">Pexels 许可</a>选段、裁切和配音，未使用原声。</p>

@@ -9,7 +9,7 @@ aliases: ["speech audiometry", "语音测听"]
 level: ["undergraduate", "graduate"]
 status: "draft"
 depth: "in-depth"
-last_updated: "2026-10-09"
+last_updated: "2026-12-26"
 literature_checked_at: "2026-10-09"
 authors: ["AI 辅助编写"]
 reviewer: null

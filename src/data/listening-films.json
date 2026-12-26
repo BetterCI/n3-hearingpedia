@@ -263,7 +263,8 @@
         "label": "Supercreat Huang · 茶杯与茶壶",
         "href": "https://www.pexels.com/video/close-up-video-of-tea-cup-and-tea-pot-10326735/"
       }
-    ]
+    ],
+    "hasPortrait": true
   },
   {
     "episode": 24,
@@ -297,7 +298,8 @@
         "label": "Yaroslav Shuraev · 翻书",
         "href": "https://www.pexels.com/video/close-up-of-a-person-flipping-pages-on-a-book-9490310/"
       }
-    ]
+    ],
+    "hasPortrait": true
   },
   {
     "episode": 25,
@@ -346,6 +348,214 @@
       {
         "label": "Tima Miroshnichenko · 书写特写",
         "href": "https://www.pexels.com/video/a-person-writing-on-a-notebook-4872859/"
+      }
+    ],
+    "hasPortrait": true
+  },
+  {
+    "episode": 26,
+    "concept": "air-and-bone-conduction",
+    "slug": "air-and-bone-conduction",
+    "filename": "the-stranger-in-my-phone",
+    "title": "录音里的陌生人",
+    "intro": "林浩录了七遍生日祝福，还是觉得手机里的声音不像自己。你也试着录一句，听听回放里少了什么。",
+    "trackLabel": "祝福与笑声（中英）",
+    "notes": "三遍生日祝福使用同一条录音，回放保留原来的音高。片中用两条路径示意说话时声音怎样传到耳蜗。林浩的笑声由 Sound 生成并剪辑。",
+    "sources": [
+      {
+        "label": "自己的声音听起来为何不同",
+        "href": "https://pmc.ncbi.nlm.nih.gov/articles/PMC9929504/"
+      },
+      {
+        "label": "声音与自我识别",
+        "href": "https://pmc.ncbi.nlm.nih.gov/articles/PMC7804419/"
+      }
+    ],
+    "footage": [
+      {
+        "label": "夜色与灯影 · Engin Akyurt",
+        "href": "https://www.pexels.com/video/6260693/"
+      },
+      {
+        "label": "耳廓特写",
+        "href": "https://www.pexels.com/video/7298022/"
+      },
+      {
+        "label": "茶杯与茶壶 · Supercreat Huang",
+        "href": "https://www.pexels.com/video/10326735/"
+      }
+    ]
+  },
+  {
+    "episode": 27,
+    "concept": "spectrogram",
+    "slug": "spectrogram",
+    "filename": "a-birdsong-on-paper",
+    "title": "看得见的鸟鸣",
+    "intro": "晓晴只拍到一根空树枝，却把鸟叫声画了下来。先闭眼听三声，再对照语谱图找找哪一声在往上滑。",
+    "trackLabel": "三声鸟鸣与重放（中英）",
+    "notes": "观鸟笔记上的华南理工大学五山校区西湖是故事地点。片头鸟鸣取自 Dengis Chantal 的录音，按 CC BY 3.0 许可截取约 1.64 秒，调整音量、声像和淡入淡出后混音，未在校园现场采录。听辨用的三声是合成示例，语谱图由这段示例计算得到。",
+    "sources": [
+      {
+        "label": "康奈尔鸟类学实验室 · 读鸟鸣图",
+        "href": "https://academy.allaboutbirds.org/birdsong/"
+      },
+      {
+        "label": "华工校园地理 · 五山校区西湖",
+        "href": "https://news.scut.edu.cn/2014/1111/c59a33417/page.htm"
+      },
+      {
+        "label": "站内实时语谱图",
+        "href": "https://betterci.github.io/n3-hearingpedia/lab/spectrogram/"
+      },
+      {
+        "label": "Dengis Chantal · Parus major 15mars2011.ogg",
+        "href": "https://commons.wikimedia.org/wiki/File:Parus_major_15mars2011.ogg"
+      },
+      {
+        "label": "CC BY 3.0 许可",
+        "href": "https://creativecommons.org/licenses/by/3.0/"
+      }
+    ],
+    "footage": [
+      {
+        "label": "枝叶 · Zuzanna Musial",
+        "href": "https://www.pexels.com/video/1344346/"
+      },
+      {
+        "label": "笔记 · Tima Miroshnichenko",
+        "href": "https://www.pexels.com/video/4872859/"
+      },
+      {
+        "label": "迎风的树叶 · Griffin Wooldridge",
+        "href": "https://www.pexels.com/video/5049502/"
+      }
+    ]
+  },
+  {
+    "episode": 28,
+    "concept": "speech-audiometry",
+    "slug": "speech-audiometry",
+    "filename": "i-heard-you-what-did-you-say",
+    "title": "听见了，却听不清",
+    "intro": "外婆听到了说话声，偏偏漏掉了发车时间。第 62 秒起，同一句话会在两种环境里各放一次。",
+    "trackLabel": "车次对话与提示音（中英，含听辨答案）",
+    "notes": "两次播放保留了相同的人声音量。重复收听也可能让句子更容易辨认，这段演示不能用来判断听力。听辨时可开启播放器字幕查看完整对话。餐厅环境声取自 Marble Toast 的 CC0 录音，餐具声取自 thore 的公有领域录音，均经选段和混音。",
+    "sources": [
+      {
+        "label": "ASHA · 成人听力评估",
+        "href": "https://www.asha.org/practice-portal/clinical-topics/hearing-loss/"
+      },
+      {
+        "label": "ASHA · 安静与噪声下的言语测试",
+        "href": "https://www.asha.org/practice-portal/professional-issues/hearing-aids-for-adults/"
+      },
+      {
+        "label": "Marble Toast · Cafe ambiance.ogg",
+        "href": "https://commons.wikimedia.org/wiki/File:Cafe_ambiance.ogg"
+      },
+      {
+        "label": "CC0 1.0",
+        "href": "https://creativecommons.org/publicdomain/zero/1.0/"
+      },
+      {
+        "label": "thore · Cutlery on table.ogg（公有领域）",
+        "href": "https://commons.wikimedia.org/wiki/File:Cutlery_on_table.ogg"
+      }
+    ],
+    "footage": [
+      {
+        "label": "餐桌交谈",
+        "href": "https://www.pexels.com/video/6948941/"
+      },
+      {
+        "label": "茶杯与茶壶 · Supercreat Huang",
+        "href": "https://www.pexels.com/video/10326735/"
+      },
+      {
+        "label": "站台 · Ray .",
+        "href": "https://www.pexels.com/video/15217967/"
+      }
+    ]
+  },
+  {
+    "episode": 29,
+    "concept": "cochlear-implant-programming-and-mapping",
+    "slug": "cochlear-implant-programming-and-mapping",
+    "filename": "after-switch-on",
+    "title": "开机之后",
+    "intro": "一串钥匙落在桌上。第一次开机后，阿宁开始记下她能听见、能分辨和能认出的声音。",
+    "trackLabel": "钥匙与木盒的声音（中英）",
+    "notes": "魏朝刚教授等人 2004 年的研究邀请了植入人工耳蜗的儿童参与。片中关于电极的疑问出自虚构角色阿宁。复诊日历中的深圳市龙岗区耳鼻咽喉医院是故事场景。调机画面为示意，实际体验因人而异。钥匙和木盒的拟音由 Sound 生成并剪辑。",
+    "sources": [
+      {
+        "label": "魏朝刚等 · 电极辨别研究（2004）",
+        "href": "https://pubmed.ncbi.nlm.nih.gov/15195586/"
+      },
+      {
+        "label": "牛津大学医院 · 开机与听觉康复",
+        "href": "https://www.ouh.nhs.uk/audiology/services/auditory-implant-programme/ci/rehabilitation/"
+      },
+      {
+        "label": "深圳市政府 · 龙岗医院术后调机服务",
+        "href": "https://www.sz.gov.cn/ztfw/ylws/wyk_183937/content/post_12673492.html"
+      },
+      {
+        "label": "第九届北京国际听力学大会 · 魏朝刚教授资料照",
+        "href": "https://cdn-img.bagevent.com/resource/20250426/1745633633917.png"
+      }
+    ],
+    "footage": [
+      {
+        "label": "笔记 · Tima Miroshnichenko",
+        "href": "https://www.pexels.com/video/4872859/"
+      },
+      {
+        "label": "翻页 · Yaroslav Shuraev",
+        "href": "https://www.pexels.com/video/9490310/"
+      }
+    ],
+    "hasPortrait": true
+  },
+  {
+    "episode": 30,
+    "concept": "auditory-attention-decoding",
+    "slug": "auditory-attention-decoding",
+    "filename": "which-voice-are-you-following",
+    "title": "大脑在听谁？",
+    "intro": "一位朋友在说相机，另一位说起了末班船。同一段对话听三遍，换个提示，你能跟上另一个人吗？",
+    "trackLabel": "双人对话与分轨试听（中英，含听辨答案）",
+    "notes": "三次播放使用同一段混音。语音包络从两路人声分别提取，脑电曲线和模型判断是教学示意。可开启播放器字幕查看完整对话。咖啡馆环境声取自 Marble Toast 的 CC0 录音，经过选段和混音。",
+    "sources": [
+      {
+        "label": "O’Sullivan 等 · 双人语音与脑电解码",
+        "href": "https://pubmed.ncbi.nlm.nih.gov/24429136/"
+      },
+      {
+        "label": "Horton 等 · 脑电与语音包络",
+        "href": "https://pmc.ncbi.nlm.nih.gov/articles/PMC4143116/"
+      },
+      {
+        "label": "Marble Toast · Cafe ambiance.ogg",
+        "href": "https://commons.wikimedia.org/wiki/File:Cafe_ambiance.ogg"
+      },
+      {
+        "label": "CC0 1.0",
+        "href": "https://creativecommons.org/publicdomain/zero/1.0/"
+      }
+    ],
+    "footage": [
+      {
+        "label": "咖啡杯 · Tim Douglas",
+        "href": "https://www.pexels.com/video/6201669/"
+      },
+      {
+        "label": "报纸与咖啡",
+        "href": "https://www.pexels.com/video/7255749/"
+      },
+      {
+        "label": "餐厅 · Israel Torres",
+        "href": "https://www.pexels.com/video/20559735/"
       }
     ]
   }

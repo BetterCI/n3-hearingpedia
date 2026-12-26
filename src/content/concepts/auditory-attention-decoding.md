@@ -9,7 +9,7 @@ aliases: ["听觉注意解码", "听觉注意检测", "auditory attention decodi
 level: ["undergraduate", "graduate"]
 status: "draft"
 depth: "in-depth"
-last_updated: "2026-11-17"
+last_updated: "2026-12-26"
 literature_checked_at: "2026-11-17"
 authors: ["AI 辅助编写"]
 reviewer: null

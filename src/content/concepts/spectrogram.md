@@ -9,7 +9,7 @@ aliases: ["声谱图", "时频谱图", "频谱时频图"]
 level: ["undergraduate", "graduate"]
 status: draft
 depth: in-depth
-last_updated: "2026-10-28"
+last_updated: "2026-12-26"
 literature_checked_at: "2026-10-09"
 authors: ["AI 辅助编写"]
 reviewer: null

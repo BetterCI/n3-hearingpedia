@@ -9,7 +9,7 @@ aliases: ["空气传导", "骨传导", "气骨导", "Air conduction", "Bone cond
 level: ["undergraduate", "graduate"]
 status: draft
 depth: in-depth
-last_updated: "2026-11-23"
+last_updated: "2026-12-26"
 literature_checked_at: "2026-11-23"
 authors: ["AI 辅助编写"]
 reviewer: null
