@@ -1,0 +1,49 @@
+---
+import {models} from '../lib/studio/index';
+import {asset} from '../lib/paths';
+const {id}=Astro.props as {id:string};
+const spec=models[id];
+const folder=asset('audio/cochlear-implant-sound-perception/');
+const custom=['paint','strf','mandarin-contour','vowels','poles','beam','hrtf'].includes(id);
+const stochastic=['abr','ffr','locking','synapse-count','eeg-tracking','denoise','quality','staircase','multiplicity','reliability','power','continuity','bmld','restoration','precedence','echolocation','vot'].includes(id);
+---
+<div id="model" data-study={id} data-speech={spec.speech?folder+'reference.wav':undefined}>
+  <div class="bench">
+    <div class="display" id="plots" aria-label="随参数更新的实验图"></div>
+    <div class="adjust">
+      <div class="control-title"><h2>实验条件</h2><button class="reset">复位</button></div>
+      {spec.knobs.map((k,i)=>k.length===3 ?
+        <label>{k[0]}<select data-param={i}>{k[1].map((text,j)=><option selected={j===k[2]} value={j}>{text}</option>)}</select></label>
+        : <div><label for={'k'+i}>{k[0]}<output for={'k'+i}></output></label>
+          <input type="range" data-param={i} id={'k'+i} min={k[1]} max={k[2]} step={k[3]} value={k[4]}/></div>
+      )}
+      {id==='confusion' && <table class="counts"><caption>行 · 真实声调　列 · 判断声调</caption>
+        <thead><tr><th></th>{[1,2,3,4].map(i=><th>{i} 声</th>)}</tr></thead>
+        <tbody>{[1,2,3,4].map(i=><tr><th>{i} 声</th>{[1,2,3,4].map(j=><td><input type="number" min="0" max="999" aria-label={i+' 声被判断为 '+j+' 声'} /></td>)}</tr>)}</tbody></table>}
+      {id==='mandarin-contour' && <>
+        <div class="choices">{['阴平','阳平','上声','去声'].map((title,i)=><button data-tone={i}>{title}</button>)}</div>
+        <div class="pitch-anchors">{[1,2,3,4,5].map(i=><label>{i} <input type="number" min="65" max="350" aria-label={'第 '+i+' 点 Hz'} /></label>)}</div>
+      </>}
+      {id==='vowels' && <div class="choices">{['a','i','u'].map((v,i)=><button data-vowel={i}>/{v}/</button>)}</div>}
+      {custom && <p class="hint">可直接在第一幅图内{['paint','strf'].includes(id)?'涂画':'拖动'}。{id==='paint'?'橙色标出选区。':''}</p>}
+      {['paint','strf'].includes(id) && <div class="choices"><button id="undo">撤销上一笔</button><button id="erase">清空画布</button></div>}
+      {stochastic && <button id="rerun">换一组随机样本</button>}
+      <div id="tracks" hidden><div class="choices"></div><p class="hint">先调低音量再试听。{['hrtf','cocktail','octave','phantom','bmld','precedence'].includes(id)?'请使用立体声耳机。':''}</p></div>
+      {spec.speech && <details class="file-picker">
+        <summary>使用自己的录音</summary>
+        <p>每段取前三秒，较短的补静音。仅在浏览器本地解码，不上传音频。</p>
+        {Array.from({length:spec.speech},(_,i)=><label>输入 {i?'B':'A'}<input type="file" accept="audio/*" data-local={i}/></label>)}
+        <button id="restore">恢复示例语音</button>
+      </details>}
+      <p role="status" id="notice"></p>
+    </div>
+  </div>
+  <section class="insight"><h2>观察结果</h2><p id="model-note" aria-live="polite"></p>
+    <div class="downloads"><button id="save-data">导出图表 CSV</button><button id="save-settings">导出参数 JSON</button></div>
+    {spec.speech && <p class="hint">默认输入选自 Garth Comira 朗读的《The Ashiel Mystery》，截取自本站带限语音{spec.speech===2?'的前、后三秒':'的前三秒'}。<a href={folder+'LICENSE.txt'}>素材与 CC BY 4.0 许可 ↗</a></p>}
+  </section>
+</div>
+<script>
+  import {initModel} from '../scripts/studio-model';
+  initModel();
+</script>

@@ -1,0 +1,63 @@
+---
+import ExperimentLayout from '../../layouts/ExperimentLayout.astro';
+import { asset } from '../../lib/paths';
+const folder = asset('audio/cochlear-implant-sound-perception/');
+---
+<ExperimentLayout slug="vocoder">
+  <Fragment slot="display">
+    <div class="plot-title">B 的分析频带 <span>对数频率轴 · Hz</span></div>
+    <canvas role="img" aria-label="4、8、16 通道在 200 至 7000 Hz 之间的对数等距划分，竖线标出观察频率"></canvas>
+    <div class="stats" aria-live="polite">
+      <span>所在通道<b id="channel"></b></span>
+      <span>频带边界<b id="band"></b></span>
+      <span>带宽<b id="span"></b></span>
+    </div>
+  </Fragment>
+  <Fragment slot="adjust">
+    <div class="control-title"><h2>同一句话，交替听</h2><button class="reset">复位</button></div>
+    <fieldset>
+      <legend>试听版本</legend>
+      <div class="choices">
+        <button id="reference" aria-pressed="false">A · 带限参考</button>
+        <button id="processed" aria-pressed="true">B · 声码器</button>
+      </div>
+    </fieldset>
+    <fieldset>
+      <legend>B 的通道数</legend>
+      <div class="choices">
+        {[4,8,16].map(n => <button data-count={n}>{n} 通道</button>)}
+      </div>
+    </fieldset>
+    <div>
+      <button class="play" data-folder={folder}>播放语音 · 6 秒</button>
+      <progress aria-label="语音播放进度" value="0" max="6"></progress>
+      <p role="status">请先调低音量。播放中切换版本可保持进度。</p>
+    </div>
+    <div>
+      <label for="frequency">观察频率 <output for="frequency" id="frequency-val"></output></label>
+      <input id="frequency" type="range" min="200" max="7000" value="1000" step="10" />
+      <p class="hint">移动滑块或拖动图中标线查看频带，声音保持不变。</p>
+    </div>
+  </Fragment>
+  <p>先听 B 的 4 通道版本，记下能听到的词和停顿。切到 16 通道，比较哪些细节变清楚了。最后听 A，再回到 4 通道，看看熟悉原句后感受是否改变。</p>
+  <details>
+    <summary>试听记录 · 每个版本听出了哪些词？</summary>
+    <p>先比较三个通道数，再听带限参考。记录只保留在当前页面。</p>
+    <div class="word-notes">{[4,8,16].map(n=><label>{n} 通道 <input type="text" placeholder="记下听到的词" autocomplete="off"/></label>)}</div>
+  </details>
+  <details>
+    <summary>通道数翻倍，每个频带的宽度都减半吗？</summary>
+    <p>图上每个频带等宽，因为横轴用的是对数刻度。一个频带拆成两个后，高频那一段占的赫兹数更多。移动观察频率，比较同一行第一个和最后一个频带的宽度。</p>
+  </details>
+  <p class="hint">A 和 B 都带限到 200–7,000 Hz。制作 B 时，先用工程滤波器组把语音分频，再对每个频带全波整流、用 160 Hz 低通提取包络。让各带噪声跟着对应的包络起伏，最后把它们相加。图中标出设计边界，实际滤波器的响应会有重叠。</p>
+  <p class="hint">四段音频已匹配整体均方根幅度，噪声样本和频带划分随版本变化。熟悉度也会影响试听，不能据此推断人工耳蜗使用者的真实听感或识别成绩。</p>
+  <p class="hint">录音取自 Garth Comira 朗读的《The Ashiel Mystery》，LibriSpeech 5703-47212-0000。本站截取、带限、重采样并制作了声码器版本。<a href={folder+'LICENSE.txt'}>来源与许可（CC BY 4.0）</a></p>
+</ExperimentLayout>
+<style>
+  .word-notes{display:grid;gap:10px}.word-notes label{display:flex;gap:12px;align-items:center}.word-notes input{flex:1;min-width:0;padding:6px 10px;border:1px solid #cec9df;border-radius:6px}
+  canvas{touch-action:pan-y;cursor:ew-resize}
+  progress{display:block;width:100%;height:5px;accent-color:#7962b8;margin:9px 0 0}
+</style>
+<script>
+  import '../../scripts/vocoder-lab';
+</script>

@@ -1,0 +1,169 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { hearingAid } from '../../data/hearing-aid';
+import { channels, presets, program } from '../../lib/hearing-aid';
+import { url, asset } from '../../lib/paths';
+import '../../styles/hearing-aid.css';
+
+const audioPath = 'audio/cochlear-implant-sound-perception/';
+const initial = program();
+const views = [['spectrum','语谱对比'],['gain','动态增益'],['curve','输入输出'],['lowering','频率映射']];
+const groups = [
+  {id:'compress',title:'宽动态范围压缩',sliders:[
+    ['knee','拐点',-60,-12,1], ['ratio','压缩比',1,4,.25],
+    ['attack','启动时间',5,100,5], ['release','恢复时间',20,800,10],
+  ]},
+  {id:'lower',title:'频率降低',sliders:[
+    ['cutoff','起始频率',1500,5000,250], ['factor','频率压缩比',1,4,.25],
+  ]}
+] as const;
+---
+<BaseLayout title={hearingAid.title+' · Labs'} description={hearingAid.intro}>
+  <div id="aid" class="container aid" data-example={asset(audioPath+'reference.wav')}>
+    <nav class="line" aria-label="实验室导航">
+      <a href={url('lab')+'#platforms'}>← 综合实验室</a>
+      <a href={url('lab/virtual-real-ear')} target="_blank" rel="noopener">真耳测量室 ↗</a>
+      <a href="#guide">操作说明与原理 ↓</a>
+    </nav>
+    <header class="line">
+      <div><h1>{hearingAid.title}</h1><p>{hearingAid.intro}</p></div>
+      <div class="source">
+        <div class="row">
+          <label for="source">声源</label>
+          <select id="source">
+            <option value="speech">示例语音</option><option value="level">强弱交替音</option>
+            <option value="sweep">高频扫频</option><option value="local" hidden>本地音频</option>
+          </select>
+          <button id="browse">导入音频</button><input id="file" type="file" accept="audio/*" hidden />
+        </div>
+        <small id="source-info">仅在本机处理，最多 20 MB，取前 8 秒</small>
+      </div>
+    </header>
+    <noscript>请启用 JavaScript 以调节参数和试听。</noscript>
+    <p id="notice" role="alert" hidden></p>
+    <div class="bench" id="bench">
+      <section class="display" aria-label="声音对比">
+        <div class="tabs" role="group" aria-label="分析视图">
+          {views.map(([id,title])=><button data-view={id} aria-pressed={id==='spectrum'?'true':'false'}>{title}</button>)}
+        </div>
+        <div class="plot">
+          <canvas role="img" aria-label="同一色标下的原声与处理后语谱图"></canvas>
+          <i id="needle" hidden></i><span id="progress" role="status">正在载入示例…</span>
+        </div>
+        <div class="line plot-key">
+          <span id="hint">点击图中位置跳转试听</span>
+          <span id="scale">−85 <i></i> −15 dBFS</span>
+          <span id="frame" hidden></span>
+        </div>
+        <div class="transport">
+          <div class="row">
+            <button id="play" disabled>
+              <svg aria-hidden="true" viewBox="0 0 16 16" width="15" height="15" fill="currentColor"><path d="M3 1L15 8 3 15Z"/></svg>
+              <span>播放</span>
+            </button>
+            <input id="seek" type="range" min="0" max="1" step=".001" value="0" aria-label="播放位置，秒" disabled/>
+            <span id="clock">0.00 / 0.00 s</span>
+          </div>
+          <div class="line listen">
+            <div class="sides" role="group" aria-label="试听版本">
+              <button data-side="0" aria-pressed="false">A　原声</button>
+              <button data-side="1" aria-pressed="true">B　处理后</button>
+            </div>
+            <div class="row"><label><input type="checkbox" id="match" checked/>匹配 RMS</label>
+              <label><input type="checkbox" id="loop"/>循环</label></div>
+          </div>
+          <p>请从低音量开始。播放中切换 A / B 可对比同一句话，图中电平为试听调整前的值。</p>
+        </div>
+      </section>
+      <section class="console" aria-label="处理参数">
+        <div class="row picker">
+          <label for="preset">预设</label>
+          <select id="preset">
+            {presets.map((name,i)=><option value={i}>{name}</option>)}
+            <option value="custom" disabled>自定义</option>
+          </select>
+          <button id="reset">复位</button>
+        </div>
+        <div class="line"><h2>分频带增益 <small>dB</small></h2><span id="band"></span></div>
+        <div class="eq">
+          {channels.map((c,i)=><div class="fader">
+            <output for={'boost-'+i}></output>
+            <input id={'boost-'+i} type="range" aria-label={c+' Hz 频带增益，dB'} min="-12" max="24" step="1" value={initial.bands[i].boost}/>
+            <button data-band={i} aria-pressed={i===4?'true':'false'} aria-label={'选择 '+c+' Hz 频带'}>{c}</button>
+          </div>)}
+        </div>
+        {groups.map(group=><div class="block">
+          <div class="line">
+            <label class="toggle"><input type="checkbox" id={group.id} role="switch" checked={initial[group.id]}/>{group.title}</label>
+            {group.id==='compress'?<button id="copy" title="把当前拐点和压缩比应用到其他五个频带">同步到各带</button>:<span id="mapped"></span>}
+          </div>
+          <div id={group.id+'-panel'} hidden={!initial[group.id]}>
+            {group.id==='compress'&&<p id="scope"></p>}
+            <div class="knobs">{group.sliders.map(([id,title,min,max,step])=><label>
+              <span class="line">{title}<output for={id}></output></span>
+              <input type="range" id={id} aria-label={title} min={min} max={max} step={step}/>
+            </label>)}</div>
+          </div>
+        </div>)}
+        <p id="change" role="status">选择频带可单独调整拐点和压缩比。</p>
+      </section>
+    </div>
+    <section class="record" aria-label="本次处理结果">
+      <div class="levels">
+        <span>原声 RMS <b id="in-rms">—</b></span><span>处理后 RMS <b id="out-rms">—</b></span>
+      </div>
+      <div class="row">
+        <button id="wav" disabled>处理音频 WAV</button><button id="csv" disabled>逐帧数据 CSV</button><button id="json" disabled>参数 JSON</button>
+      </div>
+    </section>
+    <section id="guide">
+      <h2>试一试</h2>
+      <div class="tasks">
+        <article><h3>哪些音变亮了？</h3>
+          <p>播放语音，切换 A 和 B。再把 4k、6k 两个推子拉回 0 dB，留意高频摩擦声和语谱图上半部的变化。</p>
+          <button data-task="0">语音与高频增益</button>
+        </article>
+        <article><h3>强声过后，弱声何时恢复？</h3>
+          <p>1 kHz 纯音在第 2 秒从强变弱。点击 2.08 秒附近，再切换快、慢恢复。哪一条增益曲线先回到 +8 dB 附近？</p>
+          <div class="row"><button data-task="2">快恢复 40 ms</button><button data-task="3">慢恢复 500 ms</button></div>
+        </article>
+        <article><h3>升高的音调去了哪里？</h3>
+          <p>对照两条扫频轨迹。超过 3 kHz 后，B 的斜率变为 A 的一半。切换到频率映射，试着移动起始频率。</p>
+          <button data-task="4">扫频与频率降低</button>
+        </article>
+      </div>
+      <section id="from-audiometry">
+        <h3>从听力图到高频增益</h3>
+        <p>在<a href={url('lab/virtual-audiometry')} target="_blank" rel="noopener">虚拟纯音测听室 ↗</a>中选练习病例 03，比较同一耳 1,000 Hz 与 4,000 Hz 的听阈。回到这里载入语音，先把 4k 推子从 +11 dB 调到 0 dB，再切回预设。4 kHz 附近的语谱颜色和听感各有什么变化？</p>
+        <p>听力图用 dB HL 记录听阈，推子用 dB 表示信号增益。这里的预设独立于测听结果。想了解两者如何关联，可阅读<a href={url('concepts/hearing-aid-prescription')}>助听器处方公式</a>。</p>
+        <button data-task="0">载入语音并查看 4k 频带 ↑</button>
+      </section>
+      <details>
+        <summary>调好增益后，怎么验证耳内响应？</summary>
+        <p>在<a href={url('lab/virtual-real-ear')+'#speech'} target="_blank" rel="noopener">虚拟真耳测量室 ↗</a>中选择练习 2，观察普通声符合目标时，轻声和强声各自偏离多少。新标签页会使用独立的声压级教学数据，本页的音频和参数仍会保留。</p>
+      </details>
+      <details>
+        <summary>如何读图和调节参数？</summary>
+        <p>推子下方是频带的代表频率，单位为 Hz，k 表示千。拖动推子或点击下方数字可选中频带。复位会恢复最近选用的预设，保留声源。选择平直直通可关闭全部处理。</p>
+        <p>语谱图用同一色标显示每个频点的数字电平，颜色越亮，能量越强。动态增益图上方比较所选频带的输入和施加增益后的电平，下方记录平滑后的增益，两者都取自频率降低之前。输入输出图和频率映射图中的虚线表示原样通过。</p>
+        <p>拐点以下使用推子给出的增益。拐点以上，稳态输出的增量等于输入增量除以压缩比。例如压缩比为 2∶1 时，输入每增加 10 dB，稳态输出增加 5 dB。启动和恢复分别控制增益下降和回升的时间常数，所有频带共用。<a href={url('lab/compression')}>单频带压缩实验 →</a></p>
+        <p>频率降低只对起始频率以上的部分生效。输出频率等于起始频率加上超出部分除以频率压缩比。多条频谱线可能落入同一频点，重建时可能出现音色变化和失真。</p>
+      </details>
+      <details>
+        <summary>信号处理、导出与适用范围</summary>
+        <p>仅供教学。模型处理 16 kHz 单声道音频，用 32 ms 正弦窗每 8 ms 分析一帧。以 375、750、1,500、3,000 和 5,000 Hz 为界分成六带，按各带均方根电平计算目标增益，在分贝域作一阶平滑。频率降低使用相位声码器近似实现，最后重叠相加合成音频。</p>
+        <p>dBFS 以数字满幅为参考，无法据此确定耳边声压或个人验配参数。匹配 RMS 会调整 B 的整体均方根电平，使其与 A 一致，听感响度仍可能不同。两路共用衰减，把数字采样峰值控制在满幅的 20% 以内。请自行控制设备音量。</p>
+        <p>WAV 保存当前试听设置下的 B 路音频，CSV 记录时间、六带输入电平和实际增益，JSON 记录处理和试听参数。本地音频只在浏览器中处理，刷新后清除。</p>
+        <p>示例语音选自 Garth Comira 朗读的 <i>The Ashiel Mystery</i>，使用站内经截取、重采样和带通滤波的版本。按 <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a> 授权。分享处理后的示例时请保留<a href={asset(audioPath+'LICENSE.txt')}>来源和署名</a>并注明修改。</p>
+        <p>延伸阅读可参考 <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC4168964/">压缩对言语声学特征的影响</a>和<a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC4111525/">频率降低技术综述</a>。</p>
+      </details>
+    </section>
+    <nav class="related" aria-label="关联词条">
+      <h2>关联词条</h2>{hearingAid.readings.map(r=><a href={url('concepts/'+r.slug)}>{r.title} ↗</a>)}
+    </nav>
+  </div>
+</BaseLayout>
+<script>
+  import { initAid } from '../../scripts/hearing-aid';
+  initAid();
+</script>

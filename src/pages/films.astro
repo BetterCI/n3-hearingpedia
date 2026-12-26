@@ -1,0 +1,36 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import FilmTile from '../components/FilmTile.astro';
+import { lessons } from '../lib/film-lessons';
+import { url } from '../lib/paths';
+const names = new Map((await getCollection('concepts')).map(c=>[c.data.slug,c.data.title]));
+---
+<BaseLayout title="听觉科普短片" description="从一个声音现象开始，看中英字幕短片，动手做实验，再回到词条理解听觉原理。">
+  <div class="container">
+    <header class="page-intro">
+      <div class="eyebrow">Listening films</div><h1>听觉科普短片</h1>
+      <p>{lessons.length} 部短片，英语旁白，中英字幕。选择片名进入播放器，或从实验直接开始。</p>
+    </header>
+    <nav aria-label="短片浏览"><button aria-pressed="true" data-filter="all">全部 {lessons.length}</button>
+      <button aria-pressed="false" data-filter="practice">有配套实验 {lessons.filter(f=>f.lab).length}</button>
+      <a href={url('film-stats')}>播放看板 ↗</a>
+    </nav>
+    <div class="shelf">{[...lessons].reverse().map(item=><div data-practice={item.lab?'yes':'no'}><FilmTile item={item} topic={names.get(item.concept)!}/></div>)}</div>
+  </div>
+</BaseLayout>
+<script>
+  const filters=document.querySelectorAll<HTMLButtonElement>('[data-filter]');
+  filters.forEach(button=>button.addEventListener('click',()=>{
+    filters.forEach(b=>b.setAttribute('aria-pressed',String(button===b)));
+    document.querySelectorAll<HTMLElement>('[data-practice="no"]').forEach(el=>el.hidden=button.dataset.filter==='practice');
+  }));
+</script>
+<style>
+  .shelf{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:34px 24px;margin:28px 0 56px}
+  nav{display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding-block:16px;border-bottom:1px solid var(--line);font-size:13px}
+  button{border:1px solid var(--line);background:white;color:var(--ink);border-radius:8px;padding:8px 14px}
+  button[aria-pressed=true]{background:#38334e;color:#fff}nav a{color:var(--accent);margin-left:auto}
+  @media(max-width:900px){.shelf{grid-template-columns:repeat(2,minmax(0,1fr))}}
+  @media(max-width:540px){.shelf{grid-template-columns:1fr}}
+</style>

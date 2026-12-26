@@ -1,6 +1,8 @@
 ---
 import { asset, url } from '../lib/paths';
 
+import { lessonFor } from '../lib/film-lessons';
+
 interface Props {
   id?: string;
   slug: string;
@@ -13,6 +15,7 @@ interface Props {
 }
 
 const { id = 'film', slug, filename, title, duration, intro, track, trackLabel } = Astro.props;
+const lesson = lessonFor(slug);
 const media = asset('video/' + slug);
 const film = media + '/' + filename + '.mp4';
 ---
@@ -28,7 +31,15 @@ const film = media + '/' + filename + '.mp4';
     <track kind="captions" src={media + '/' + track} srclang="zh" label={trackLabel} />
     <a href={film}>打开 MP4 视频</a>
   </video>
+  <div class="activity" data-film-activity={slug}>
+    <div><strong>{lesson.lab ? '看完动手试试' : '看完想一想'}</strong><p>{lesson.task}</p></div>
+    <div class="activity-actions">
+      {lesson.lab && <a class="try" href={lesson.labUrl}>{lesson.lab.title} →</a>}
+      <a href="#explanation">读原理 ↓</a>
+    </div>
+  </div>
   <div class="film-links">
+    <a href={url('films')}>全部短片</a>
     <a href={film} target="_blank" rel="noopener">单独播放 ↗</a>
     <a href={media + '/' + filename + '.zh-en.srt'} download data-film-subtitles>下载双语字幕（SRT）</a>
     <a href={url('film-stats') + '#stats-' + slug}>视频播放看板</a>
@@ -52,4 +63,9 @@ const film = media + '/' + filename + '.mp4';
   details { padding: 10px 0; border-block: 1px solid var(--line); overflow-wrap: anywhere; }
   summary { cursor: pointer; }
   a, details :global(a) { color: var(--accent); text-decoration: underline; text-underline-offset: 3px; }
+  .activity{display:flex;align-items:center;gap:14px;flex-wrap:wrap;background:#f1eefa;border-radius:12px;padding:16px 18px;margin:14px 0;font-size:14px}
+  .activity>div:first-child{flex:1 1 300px}.activity p{color:#494364;margin:4px 0 0}
+  .activity-actions{display:flex;align-items:center;flex-wrap:wrap;gap:12px;font-size:13px}
+  .activity .try{padding:10px 16px;color:white;background:#564096;border-radius:8px;text-decoration:none}
+  .activity .try:hover{background:#382a6e}
 </style>

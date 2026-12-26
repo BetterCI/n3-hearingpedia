@@ -1,0 +1,9 @@
+---
+interface Props { id:string; label:string; unit:string; min:number; max:number; step?:number; value:number; }
+const { id,label,unit,min,max,step=1,value } = Astro.props;
+---
+<div>
+  <label for={id}>{label}<output for={id} id={id+'-val'}>{value}{unit}</output></label>
+  <input type="range" {id} {min} {max} {step} {value} data-unit={unit}/>
+  <slot />
+</div>

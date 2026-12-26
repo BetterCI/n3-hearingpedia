@@ -1,6 +1,12 @@
 ---
 import { getCollection } from 'astro:content';
 import BaseLayout from '../layouts/BaseLayout.astro';
+import { lessonFor } from '../lib/film-lessons';
+const connections: Record<string,string> = {
+  'intro-sound-hearing':'pitch-perception',
+  'intro-cochlear-implant':'vocoder',
+  'intro-hearing-assessment':'otoacoustic-emissions'
+};
 import IntroPathCards from '../components/IntroPathCards.astro';
 import { introductoryPaths, fullLearningPaths, courseAnchors } from '../data/paths';
 import { url, asset } from '../lib/paths';
@@ -48,6 +54,13 @@ const stepUrl = (slug: string, path: string) => url(`concepts/${slug}`) + '?path
         <div class="eyebrow">{path.english}</div><h2>{path.title}</h2><p>{path.description}</p>
         <dl class="path-objectives"><div><dt>学习目标</dt><dd>{path.goal}</dd></div><div><dt>阅读准备</dt><dd>{path.prerequisite}</dd></div></dl>
         <ol class="path-steps">{path.steps.map((step,i)=><li><a href={stepUrl(step.slug,path.id)}><span class="step-index">{String(i+1).padStart(2,'0')}</span><span><strong>{bySlug[step.slug].data.title}</strong><small>{step.goal}</small><small class="reading-focus">先读导言，再读「{step.sections.join('」「')}」。</small></span><span class="step-arrow" aria-hidden="true">↗</span></a></li>)}</ol>
+        {connections[path.id] && (()=>{
+          const film=lessonFor(connections[path.id]);
+          return <div class="optional-reading"><strong>动手练习</strong>
+            <a href={film.watch}>看短片《{film.title}》</a>
+            <a href={film.labUrl}>{film.lab?.title} →</a>
+          </div>;
+        })()}
         <div class="optional-reading"><strong>按需选读</strong>{path.optional.map(slug=><a href={url('concepts/'+slug)}>{bySlug[slug].data.title} ↗</a>)}</div>
         <a class="text-link" href={'#'+path.furtherPath}>进入完整路线：{fullLearningPaths.find(item=>item.id===path.furtherPath)?.title} →</a>
       </article>)}

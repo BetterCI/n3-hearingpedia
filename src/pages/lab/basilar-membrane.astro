@@ -1,4 +1,5 @@
 ---
+import LabReturn from '../../components/LabReturn.astro';
 import { url, asset } from '../../lib/paths';
 import '../../styles/basilar-membrane.css';
 ---
@@ -8,6 +9,7 @@ import '../../styles/basilar-membrane.css';
 </head>
 <body><main id="bm-lab" data-worklet={asset('audio/basilar-worklet.js')}>
   <nav><a href={url('lab')}>n³ Hearingpedia / LAB</a><a href={url('concepts/basilar-membrane')}>阅读基底膜深度词条 ↗</a></nav>
+    <LabReturn />
   <header><p class="eyebrow">SOUND IN MOTION / 实验 02</p><h1>声音，在这里展开。</h1><p>Basilar membrane · 基底膜三维振动实验</p><p class="intro">声音驱动的并联滤波器组可视化：低频响应偏蜗顶，高频偏蜗底。观察参考频位下的通道输出；本实验不求解流体耦合。</p></header>
   <section class="instrument" aria-label="基底膜三维仿真">
     <div class="toolbar"><span id="bm-state" role="status" aria-live="polite">准备就绪 · 选择一种声音开始</span><div><button id="bm-reset">复位视角</button><button id="bm-fullscreen">全屏</button></div></div>

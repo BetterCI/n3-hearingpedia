@@ -1,0 +1,551 @@
+.rem {
+  --muted: #63667c;
+  --edge: #e0e3ed;
+  --mint: #79ead4;
+  padding-block: 22px 50px;
+  font-variant-numeric: tabular-nums;
+}
+.rem [hidden] {
+  display: none !important;
+}
+.rem a {
+  color: var(--accent);
+  font-size: 13px;
+}
+.rem a:hover {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.rem p {
+  color: var(--muted);
+  font-size: 14px;
+}
+.rem h1 {
+  font-size: clamp(28px, 3.2vw, 38px);
+  margin: 12px 0 5px;
+}
+.rem header p {
+  font-size: 15px;
+}
+.rem h2,
+.rem h3 {
+  font-size: 17px;
+  letter-spacing: -0.01em;
+}
+.rem .between {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.rem .views {
+  display: flex;
+  gap: 6px;
+  margin: 17px 0 14px;
+  align-items: center;
+}
+.rem .views a {
+  display: block;
+  scroll-margin-top: 210px;
+  font-size: 14px;
+  color: #585b72;
+  border-radius: 8px;
+  padding: 7px 16px;
+  text-align: center;
+  font-weight: 550;
+  white-space: nowrap;
+}
+.rem .views a:hover,
+.rem button:enabled:hover {
+  background: #f0edf9;
+  border-color: #b5a7d8;
+  text-decoration: none;
+}
+.rem .views a[aria-current],
+.rem button.solid,
+.rem .band-row [aria-pressed='true'] {
+  color: white;
+  background: #6750ab;
+  border-color: transparent;
+}
+.rem .station {
+  display: grid;
+  grid-template-columns: minmax(0, 1.7fr) minmax(380px, 1fr);
+  gap: 16px;
+}
+.rem .scope,
+.rem .settings,
+.rem .results,
+.rem article {
+  min-width: 0;
+  background: white;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  padding: 18px 20px;
+}
+.rem button,
+.rem select {
+  color: var(--accent);
+  border: 1px solid var(--edge);
+  background: white;
+  padding: 7px 11px;
+  font-size: 13px;
+  font-weight: 550;
+  border-radius: 8px;
+  line-height: 1.6;
+  cursor: pointer;
+  min-width: 0;
+}
+.rem select {
+  flex: 1;
+  color: var(--ink);
+  background: #f7f7fc;
+}
+.rem button:disabled {
+  opacity: 0.52;
+  cursor: default;
+}
+.rem .solid:enabled:hover,
+.rem .band-row [aria-pressed='true']:enabled:hover {
+  background: #4b3986;
+}
+.rem input {
+  cursor: pointer;
+  accent-color: var(--accent);
+  margin: 0;
+}
+.rem input[type='range'] {
+  display: block;
+  width: 100%;
+  height: 24px;
+  margin: 3px 0;
+}
+.rem .scope {
+  display: flex;
+  flex-direction: column;
+  border-color: #151e36;
+  background: #151e36;
+  color: #d4ddef;
+  font-size: 13px;
+}
+.rem .scope h2 {
+  color: white;
+}
+.rem .plot-head {
+  min-height: 36px;
+}
+.rem .segments {
+  display: flex;
+  gap: 3px;
+  padding: 3px;
+  background: #28334f;
+  border-radius: 9px;
+}
+.rem .segments button {
+  padding: 4px 13px;
+  border: 0;
+  background: transparent;
+  color: #d4ddef;
+  font-weight: 550;
+  border-radius: 6px;
+}
+.rem .segments button:hover:enabled {
+  background: #414d68;
+}
+.rem .segments button[aria-pressed='true'] {
+  color: #123637;
+  background: var(--mint);
+}
+.rem .segments button[aria-pressed='true']:hover:enabled {
+  background: #93f7e2;
+}
+.rem #legend,
+.rem .switches {
+  display: flex;
+  gap: 6px 18px;
+  align-items: center;
+  flex-wrap: wrap;
+}
+.rem #legend {
+  margin: 13px 0 10px;
+  font-size: 12px;
+}
+.rem #legend i {
+  display: inline-block;
+  vertical-align: middle;
+  width: 18px;
+  border-top-width: 2px;
+  margin-right: 6px;
+}
+.rem #rem-plot {
+  flex: 1 0 242px;
+  height: 242px;
+  width: 100%;
+  font-size: 12px;
+  overflow: visible;
+}
+.rem #fig-details {
+  font-size: 12px;
+  min-height: 32px;
+}
+.rem .switches label {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+  cursor: pointer;
+}
+.rem .switches input {
+  width: 15px;
+  height: 15px;
+  accent-color: var(--mint);
+}
+.rem #readings {
+  border-top: 1px solid #ffffff26;
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 10px;
+  font-size: 12px;
+  padding-top: 13px;
+  margin-top: 9px;
+}
+.rem #readings b,
+.rem .metrics b {
+  display: block;
+  font-size: 17px;
+  font-weight: 600;
+  line-height: 1.4;
+  margin-top: 3px;
+}
+.rem .settings {
+  font-size: 14px;
+}
+.rem .settings p,
+.rem .ends,
+.rem .key,
+.rem .summary p {
+  font-size: 12px;
+  color: var(--muted);
+}
+.rem .settings .top {
+  padding-bottom: 13px;
+  border-bottom: 1px solid var(--line);
+  font-weight: 600;
+  flex-wrap: nowrap;
+}
+.rem .settings p {
+  margin: 11px 0;
+  font-size: 13px;
+  line-height: 1.65;
+}
+.rem .chip {
+  font-size: 12px;
+  padding: 3px 10px;
+  border-radius: 7px;
+  font-weight: 550;
+}
+.rem .band-row {
+  display: flex;
+  gap: 5px;
+  margin: 9px 0 16px;
+}
+.rem .band-row button {
+  padding: 6px 2px;
+  flex: 1;
+  min-width: 0;
+}
+.rem .control {
+  margin: 13px 0;
+}
+.rem .control label {
+  font-size: 14px;
+  font-weight: 550;
+}
+.rem output {
+  font-size: 14px;
+  font-weight: 600;
+  color: #62479e;
+}
+.rem .tip,
+.rem .math {
+  font-size: 13px;
+  line-height: 1.65;
+  background: #f2f0f9;
+  color: #564485;
+  border-radius: 9px;
+  padding: 10px 13px;
+  margin: 14px 0;
+}
+.rem .tip {
+  min-height: 63px;
+}
+.rem .math {
+  white-space: pre-line;
+  font-size: 15px;
+  line-height: 2;
+}
+.rem .actions {
+  gap: 6px;
+}
+.rem .actions .solid {
+  margin-left: auto;
+}
+.rem .results {
+  margin: 15px 0;
+}
+.rem .summary p {
+  margin-top: 4px;
+}
+.rem .metrics {
+  display: flex;
+  gap: 30px;
+  color: var(--muted);
+  font-size: 12px;
+}
+.rem .metrics b {
+  color: var(--ink);
+}
+.rem .matrix {
+  margin: 9px -4px 6px;
+  width: calc(100% + 8px);
+  border-collapse: separate;
+  border-spacing: 4px;
+  table-layout: fixed;
+}
+.rem .matrix th {
+  font-size: 13px;
+  font-weight: 550;
+  color: var(--muted);
+}
+.rem .matrix th:first-child {
+  width: 75px;
+  text-align: left;
+}
+.rem .matrix td {
+  padding: 0;
+}
+.rem .matrix button {
+  padding: 5px 0;
+  width: 100%;
+  border-radius: 6px;
+  border: 0;
+  font-size: 14px;
+}
+.rem .under {
+  background: #e5edff;
+  color: #345794;
+}
+.rem .ok {
+  background: #dcf5ed;
+  color: #1a6658;
+}
+.rem .over {
+  background: #ffe8d6;
+  color: #9a5032;
+}
+.rem .matrix button:hover:enabled {
+  box-shadow: inset 0 0 0 1px #8a74c8;
+}
+.rem .matrix button[aria-pressed='true'] {
+  box-shadow: inset 0 0 0 2px var(--accent);
+  font-weight: 700;
+}
+.rem .key i {
+  display: inline-block;
+  vertical-align: middle;
+  border-radius: 3px;
+  width: 13px;
+  height: 13px;
+  margin-right: 4px;
+}
+.rem .guide {
+  margin: 33px 0 24px;
+}
+.rem .guide h2 {
+  font-size: 21px;
+}
+.rem .cards {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 14px;
+  margin: 15px 0 22px;
+}
+.rem .cards article {
+  display: flex;
+  flex-direction: column;
+}
+.rem .cards p {
+  flex: 1;
+}
+.rem .guide p {
+  line-height: 1.85;
+  margin: 10px 0 14px;
+}
+.rem details {
+  border-bottom: 1px solid var(--line);
+}
+.rem summary {
+  cursor: pointer;
+  padding: 13px 0;
+  font-weight: 550;
+}
+.rem .related {
+  display: flex;
+  align-items: center;
+  gap: 8px 20px;
+  flex-wrap: wrap;
+}
+@media (max-width: 1080px) {
+  .rem .station {
+    grid-template-columns: minmax(0, 1fr) 358px;
+    gap: 12px;
+  }
+  .rem .settings,
+  .rem .scope {
+    padding: 15px;
+  }
+  .rem #readings b {
+    font-size: 14px;
+  }
+  .rem .segments button {
+    padding: 5px 8px;
+  }
+  .rem .metrics {
+    gap: 14px;
+  }
+}
+@media (max-width: 900px) {
+  .rem .station,
+  .rem .cards {
+    grid-template-columns: 1fr;
+  }
+  .rem #rem-plot {
+    flex-basis: 260px;
+  }
+  .rem .metrics {
+    order: 3;
+    width: 100%;
+    justify-content: space-between;
+  }
+  .rem .tip {
+    min-height: 0;
+  }
+}
+@media (max-width: 600px) {
+  .rem {
+    padding: 14px 14px 32px;
+  }
+  .rem header p {
+    font-size: 13px;
+  }
+  .rem .views {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    margin-block: 13px 10px;
+    gap: 5px;
+  }
+  .rem .views a {
+    background: #ececf6;
+    font-size: 13px;
+    padding: 6px 3px;
+  }
+  .rem .scope,
+  .rem .results,
+  .rem .settings,
+  .rem article {
+    padding: 13px;
+  }
+  .rem .scope h2 {
+    font-size: 15px;
+  }
+  .rem #legend {
+    font-size: 11px;
+    gap: 4px 9px;
+    margin: 10px 0 8px;
+  }
+  .rem #legend i {
+    width: 12px;
+    margin-right: 3px;
+  }
+  .rem #rem-plot {
+    flex-basis: 216px;
+    height: 216px;
+    font-size: 10px;
+  }
+  .rem .segments button {
+    font-size: 12px;
+    padding-inline: 6px;
+  }
+  .rem #fig-details {
+    font-size: 11px;
+    min-height: 26px;
+  }
+  .rem #readings {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+    padding-top: 10px;
+    font-size: 11px;
+  }
+  .rem #readings b {
+    font-size: 14px;
+    display: inline-block;
+    margin-left: 6px;
+  }
+  .rem .settings .top button,
+  .rem .settings select,
+  .rem .actions button {
+    padding: 7px 8px;
+  }
+  .rem .results .summary h2 {
+    font-size: 16px;
+  }
+  .rem .results .summary p {
+    max-width: 205px;
+  }
+  .rem .metrics b {
+    font-size: 15px;
+  }
+  .rem .matrix th span {
+    display: none;
+  }
+  .rem .matrix th:first-child {
+    width: 30px;
+  }
+  .rem .matrix th,
+  .rem .matrix button {
+    font-size: 12px;
+  }
+  .rem .matrix button {
+    padding: 8px 0;
+  }
+  .rem .key {
+    font-size: 11px;
+    gap: 4px;
+  }
+}
+@media (max-width: 400px) {
+  .rem #readings b {
+    display: block;
+    margin: 1px 0 0;
+  }
+  .rem .segments {
+    gap: 1px;
+  }
+  .rem .segments button {
+    font-size: 11px;
+  }
+  .rem .actions button,
+  .rem .settings select,
+  .rem .ends {
+    font-size: 12px;
+  }
+  .rem .metrics {
+    gap: 6px;
+  }
+  .rem .settings .band-row {
+    gap: 3px;
+  }
+  .rem .band-row button {
+    font-size: 12px;
+  }
+}

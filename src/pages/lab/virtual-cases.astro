@@ -1,0 +1,114 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { casebook, profiles, rooms, tests } from '../../data/casebook';
+import { url } from '../../lib/paths';
+import '../../styles/real-ear.css';
+import '../../styles/casebook.css';
+---
+<BaseLayout title={casebook.title+' · Labs'} description={casebook.intro}>
+<div class="container rem cb" id="casebook">
+  <nav class="between" aria-label="病例中心导航">
+    <a href={url('lab')+'#platforms'}>← 综合实验室</a>
+    <a href="#session">本次学习记录 ↓</a>
+  </nav>
+  <header class="between">
+    <div>
+      <h1>{casebook.title}</h1>
+      <p>从随附报告开始，选择要追加的检查，再用两项依据说明你的判断。病例和数据均为虚构，仅供教学。</p>
+    </div>
+    <div class="completion"><span id="progress-label">完成 0 / 6 例</span><progress id="completion" value="0" max={profiles.length} aria-label="病例完成进度"></progress></div>
+  </header>
+  <noscript>请启用 JavaScript 查阅模拟报告并作答。</noscript>
+  <nav class="case-list" aria-label="选择病例">
+    {profiles.map(p=><a href={'#case-'+p.id} id={'case-'+p.id} data-case={p.id}><span>{p.id}</span>{p.title}<i aria-hidden="true"></i></a>)}
+  </nav>
+  <section class="brief" aria-label="本例资料">
+    <div><h2 id="case-title"></h2><span id="age"></span></div>
+    <div><p id="history"></p><p id="task"></p></div>
+  </section>
+  <div class="station">
+    <div class="workbench">
+      <div class="between record-title"><h2>检查报告</h2><span id="view-count"></span></div>
+      <div class="order" role="group" aria-label="查看或追加检查">
+        {tests.map(t=><button data-test={t}>{rooms[t].title}<small></small></button>)}
+      </div>
+      <section class="scope" aria-label="报告图形">
+        <div class="between plot-head">
+          <h2 id="plot-title"></h2>
+          <div class="segments" id="sides" role="group" aria-label="显示耳侧" hidden>
+            <button data-ear="0">右耳</button><button data-ear="1">左耳</button>
+          </div>
+          <div class="segments" id="paths" role="group" aria-label="显示范围">
+            <button data-path="both">气导与骨导</button><button data-path="air">仅气导</button>
+          </div>
+        </div>
+        <div id="legend"></div>
+        <svg id="case-plot" role="img" aria-labelledby="plot-title plot-description"></svg>
+        <p class="sr-only" id="plot-description"></p>
+        <div class="between axis-note"><span id="plot-note"></span><span id="plot-value"></span></div>
+        <div class="band-row" id="levels" role="group" aria-label="查看短声声级" hidden></div>
+      </section>
+      <section id="retest" class="between" hidden>
+        <p id="retest-note"></p><button id="repeat" class="solid">固定探头并复测</button>
+      </section>
+      <section class="results report">
+        <div class="between"><h3 id="table-title"></h3>
+          {tests.map(t=><a data-room={t} href={url('lab/'+rooms[t].link)+'#'+rooms[t].hash} target="_blank" rel="noopener" hidden>单项练习 ↗</a>)}
+        </div>
+        <div id="table-wrap"><table id="readings-table"></table></div>
+        <p id="table-note"></p>
+      </section>
+    </div>
+    <section class="settings" aria-label="综合判读">
+      <div class="between top"><h2>综合判读</h2><span class="chip" id="status"></span></div>
+      <div id="worksheet">
+        <fieldset><legend>1　选出最直接的两项依据</legend>
+          <div id="evidence">
+            {tests.map(t=><button data-evidence={t} disabled><span>{rooms[t].title}</span><small></small></button>)}
+          </div>
+        </fieldset>
+        <fieldset><legend>2　哪项判断最符合记录？</legend><div id="interpret" class="options"></div></fieldset>
+        <fieldset><legend>3　下一步怎样核对？</legend><div id="plan" class="options"></div></fieldset>
+        <p id="pending" role="status"></p>
+        <button id="submit-case" class="solid" disabled>提交判读</button>
+      </div>
+      <div id="review" hidden>
+        <div id="score-card" tabindex="-1"></div>
+        <div id="reasons"></div>
+        <div class="between"><button id="retry">再练本例</button><button id="next-case" class="solid">下一病例 →</button></div>
+      </div>
+    </section>
+  </div>
+  <section class="results" id="session">
+    <div class="between"><h2>本次学习记录</h2><span id="total-score"></span><button id="download" disabled>导出判读 CSV ↓</button></div>
+    <div id="log"></div>
+    <p>切换病例会保留当前选择。记录仅保存在本页，刷新或关闭后清空。导出包含每次提交时的查阅顺序、所选依据、判断、计划和分项成绩。</p>
+  </section>
+  <section class="guide">
+    <h2>练习说明</h2>
+    <details>
+      <summary>怎样选择检查和计分？</summary>
+      <p>每例随附一份模拟报告。点击「追加检查」即可查看其他项目，先后顺序由你决定。没有要求做完所有检查，也不按检查数量打分。点击已选依据可取消选择。第 3 例要先完成左耳发射复测。</p>
+      <p>每例 4 分，最直接回答本例问题的两项依据各 1 分，综合判断和下一步计划各 1 分。复盘会说明参考依据，也欢迎对照其他已查项目。首次提交计入首答成绩，再练会保留历次记录。此处评估的是教学任务，不代表临床工作量或诊断能力。</p>
+    </details>
+    <details>
+      <summary>怎样读图、比较两耳与识别无应答？</summary>
+      <p>听力图向下表示所需给声级升高。右耳气导用红色圆圈，左耳用蓝色叉号。方括号表示本练习采用的分耳骨导参考值。NR 加数字表示到达相应模拟上限仍无应答，不能作为实测阈值或参与气骨导差计算。没有安排的频点留空。</p>
+      <p>声导抗报告给出成人 226 Hz 示意鼓室图。平坦图不赋予峰压、补偿峰高或半高宽。耳声发射沿用本站模拟判据，先看探头与噪声质量，再看各频点。ABR 比较两次合成记录，以相邻 10 dB 的未检出和可重复响应限定区间，未找到上界时保留未检出状态。</p>
+      <p>四份报告使用同一例的预设参数。声压级、行为听阈和电生理刺激级分别用 dB SPL、dB HL 和 dB nHL 表示，避免直接换算。每张报告中的单项练习会新开独立教学示例，不会带走本例结果。</p>
+    </details>
+    <details>
+      <summary>数据来源与解释边界</summary>
+      <p>练习采用六组虚构成人资料。气骨导参考值、鼓室图、畸变产物频点和短声诱发电位来自本站四间检查室的教学模型，按病例分别设定。结果仅用于学习如何交叉核对，不能作为个人诊断或真实检查处方。</p>
+      <p>可参阅 <a href="https://www.asha.org/practice-portal/clinical-topics/hearing-loss/">ASHA 成人听力评估资料</a>和 <a href="https://www.nidcd.nih.gov/health/auditory-neuropathy">NIDCD 听神经病介绍</a>，了解不同检查能够回答的问题。</p>
+    </details>
+  </section>
+  <nav class="related" aria-label="相关词条"><h2>关联词条</h2>
+    {casebook.readings.map(r=><a href={url('concepts/'+r.slug)} target="_blank" rel="noopener">{r.title} ↗</a>)}
+  </nav>
+</div>
+</BaseLayout>
+<script>
+  import { initCasebook } from '../../scripts/casebook';
+  initCasebook();
+</script>

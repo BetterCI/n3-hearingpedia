@@ -2,13 +2,14 @@
 import '../styles/global.css';
 import 'katex/dist/katex.min.css';
 import { url, asset } from '../lib/paths';
+import LabReturn from '../components/LabReturn.astro';
 import VisitorStats from '../components/VisitorStats.astro';
 import WechatFollow from '../components/WechatFollow.astro';
 import WechatDialog from '../components/WechatDialog.astro';
 import packageInfo from '../../package.json';
 interface Props { title?: string; description?: string; }
 const { title = '连接听觉科学的知识', description = '连接听觉机制、感知与工程的专业百科：概念、学习路径与可追溯文献。' } = Astro.props;
-const nav = [{path:'explore',label:'Explore',zh:'概念'}, {path:'map',label:'Map',zh:'地图'}, {path:'learn',label:'Learn',zh:'学习'}, {path:'lab',label:'Lab',zh:'实验'}, {path:'topics',label:'Topics',zh:'专题'}, {path:'people',label:'People',zh:'人物'}, {path:'about',label:'About',zh:'关于'}];
+const nav = [{path:'explore',label:'Explore',zh:'概念'}, {path:'films',label:'Films',zh:'短片'}, {path:'models',label:'Models',zh:'模型'}, {path:'map',label:'Map',zh:'地图'}, {path:'learn',label:'Learn',zh:'学习'}, {path:'lab',label:'Lab',zh:'实验'}, {path:'topics',label:'Topics',zh:'专题'}, {path:'people',label:'People',zh:'人物'}, {path:'about',label:'About',zh:'关于'}];
 const current = Astro.url.pathname;
 ---
 <!doctype html>
@@ -31,12 +32,12 @@ const current = Astro.url.pathname;
         <a class="brand" href={url()} aria-label="n³ Hearingpedia 首页"><span class="brand-mark">n³</span><span>Hearingpedia</span></a>
         <button class="menu-toggle" aria-controls="primary-nav" aria-expanded="false" aria-label="打开导航">☰</button>
         <nav id="primary-nav" aria-label="主导航">
-          {nav.map(item => <a href={url(item.path)} class:list={{active:current.startsWith(url(item.path))}} aria-current={current.startsWith(url(item.path)) ? 'page' : undefined}>{item.label}<span>{item.zh}</span></a>)}
+          {nav.map(item => <a href={url(item.path)} class:list={{active:current.startsWith(url(item.path))}} aria-current={current.startsWith(url(item.path)) ? 'page' : undefined}>{item.zh}<span>{item.label}</span></a>)}
         </nav>
-        <a class="header-search" href={url('search')} aria-label="搜索词条"><span aria-hidden="true">⌕</span> <span>Search</span></a>
+        <a class="header-search" href={url('search')} aria-label="全站搜索"><span aria-hidden="true">⌕</span> <span>搜索</span></a>
       </div>
     </header>
-    <main id="main"><slot /></main>
+    <main id="main">{current.startsWith(url('lab')) && <LabReturn />}<slot /></main>
     <footer class="site-footer">
       <div class="footer-inner">
         <div><a class="brand" href={url()}><span class="brand-mark">n³</span><span>Hearingpedia</span></a><p>An AI-native Knowledge System for Hearing Science</p></div>
@@ -57,7 +58,7 @@ const current = Astro.url.pathname;
         nav?.classList.toggle('is-open', open);
       });
       document.addEventListener('keydown', (event) => {
-        if (event.key === 'Escape') { toggle?.setAttribute('aria-expanded', 'false'); nav?.classList.remove('is-open'); }
+        if (event.key === 'Escape') { toggle?.setAttribute('aria-expanded', 'false'); toggle?.setAttribute('aria-label','打开导航'); nav?.classList.remove('is-open'); }
       });
     </script>
   </body>
@@ -65,4 +66,8 @@ const current = Astro.url.pathname;
 <style>
   .footer-inner{flex-wrap:wrap;gap:24px 32px}
   .footer-links{flex-wrap:wrap;row-gap:12px}
+  .header-inner nav a,.header-search{white-space:nowrap}
+  .header-inner nav a{font-size:14px;font-weight:550}
+  @media(min-width:761px) and (max-width:1030px){.header-inner{gap:16px;padding-inline:18px}.header-inner nav{gap:clamp(9px,1.6vw,16px)}.header-search{padding-left:12px}.header-inner nav a{font-size:13px}}
+  @media(max-width:760px){.header-inner nav.is-open{max-height:calc(100dvh - 68px);overflow:auto}}
 </style>

@@ -1,0 +1,53 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from './BaseLayout.astro';
+import { labs, series, type Lab } from '../data/labs';
+import { url } from '../lib/paths';
+import '../styles/experiment.css';
+
+interface Props { slug: Lab['slug']; }
+const { slug } = Astro.props;
+const lab = labs.find(item => item.slug === slug)!;
+const group = series.find(item => item.id === lab.group)!;
+const siblings = labs.filter(item => item.group === lab.group);
+const index = siblings.indexOf(lab);
+const next = siblings[index+1];
+const titles = new Map((await getCollection('concepts')).map(({data}) => [data.slug,data.title]));
+---
+<BaseLayout title={`${lab.title} · Labs`} description={lab.question}>
+  <div class="container experiment">
+    <header>
+      <nav aria-label="实验导航">
+        <a href={url('lab')}>← 全部实验</a>
+        <a href={url('lab')+'#'+group.id}>{group.title} &nbsp; · &nbsp; {index+1} / {siblings.length}</a>
+      </nav>
+      <h1>{lab.title} <small lang="en">{lab.english}</small></h1>
+      <p>{lab.question}</p>
+    </header>
+    <noscript>互动演示需要启用 JavaScript。你也可以通过下方的链接阅读对应词条。</noscript>
+    <section class="bench" aria-label={lab.title+'互动演示'}>
+      <div class="display"><slot name="display" /></div>
+      <div class="adjust"><slot name="adjust" /></div>
+    </section>
+    <slot name="inspection" />
+    <div class="notes">
+      <section>
+        <h2>动手验证</h2>
+        <slot />
+      </section>
+      <aside>
+        <h2>回到词条</h2>
+        {lab.readings.map(({slug,section,topic}) => (
+          <a href={url(`concepts/${slug}`)+'#'+section}>
+            <strong>{titles.get(slug)}</strong>
+            <span>{topic} ↗</span>
+          </a>
+        ))}
+      </aside>
+    </div>
+    <nav aria-label="继续实验">
+      <a href={url('lab')}>← 全部实验</a>
+      {next && <a href={url(`lab/${next.slug}`)}>下一步 · {next.title} →</a>}
+    </nav>
+  </div>
+</BaseLayout>

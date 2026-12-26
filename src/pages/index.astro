@@ -2,7 +2,11 @@
 import { getCollection } from 'astro:content';
 import BaseLayout from '../layouts/BaseLayout.astro';
 import ConceptCard from '../components/ConceptCard.astro';
-import NetworkArt from '../components/NetworkArt.astro';
+import DailySound from '../components/DailySound.astro';
+import FilmTile from '../components/FilmTile.astro';
+import {lessonFor, lessons} from '../lib/film-lessons';
+import {casebook} from '../data/casebook';
+import {labCatalog, platforms} from '../data/lab-catalog';
 import RandomConceptFigure from '../components/RandomConceptFigure.astro';
 import DepthBadge from '../components/DepthBadge.astro';
 import FeedbackPanel from '../components/FeedbackPanel.astro';
@@ -13,7 +17,17 @@ import IntroPathCards from '../components/IntroPathCards.astro';
 import { knowledgeAreas, isInDepthConcept } from '../data/knowledge';
 import { homepageFeaturedSlugs, homepageRecentCount } from '../data/homepage';
 import { getConceptPublicationUpdates, compareConceptPublication } from '../lib/concept-publication';
-const concepts = (await getCollection('concepts')).filter(c=>c.data.kind!=='course').sort((a,b) => a.data.order - b.data.order);
+const all = await getCollection('concepts');
+const courses=all.filter(c=>c.data.kind==='course');
+const concepts = all.filter(c=>c.data.kind!=='course').sort((a,b) => a.data.order - b.data.order);
+const names=new Map(all.map(c=>[c.data.slug,c.data.title]));
+const picks=['pitch-perception','vocoder','otoacoustic-emissions'].map(lessonFor);
+const doors=[
+  {path:'explore', title:'查百科', stat:concepts.length+' 个词条',icon:'M3 4Q8 3 12 6Q16 3 21 4V19Q16 18 12 21Q8 18 3 19ZM12 6V21'},
+  {path:'films', title:'看短片', stat:lessons.length+' 部科普短片',icon:'M3 5H21V19H3ZM10 9L15 12L10 15Z'},
+  {path:'lab', title:'做实验', stat:labCatalog.length+' 个实验与练习',icon:'M2 12H5L8 4L12 20L16 8L19 12H22'},
+  {path:'learn', title:'系统学习', stat:introductoryPaths.length+' 条入门路线 · '+courses.length+' 门课程',icon:'M2 9L12 4L22 9L12 14ZM6 11V17Q12 21 18 17V11M22 9V16'},
+];
 const publicationUpdates = getConceptPublicationUpdates();
 const publicationRanks = new Map([...publicationUpdates].map(([slug,update])=>[slug,update.rank]));
 const recent = [...concepts].sort((a,b) => compareConceptPublication(a,b,publicationRanks)).slice(0,homepageRecentCount);
@@ -26,38 +40,41 @@ const featured = homepageFeaturedSlugs.map(slug => {
 ---
 <BaseLayout title="听觉科学百科：机制、感知与工程" description="n³ Hearingpedia 听觉科学百科，连接声学、耳蜗机制、心理声学、语音感知、听力学、助听器与人工耳蜗，提供可追溯文献、学习路径和互动实验。">
   <div class="container">
-    <aside class="partner-site" aria-label="合作网站与微信公众号">
-      <span class="partner-label">合作网站</span>
-      <a href="https://betterci.github.io/hearing-paper-monitor/" target="_blank" rel="noopener noreferrer">听觉研究论文追踪 <span aria-hidden="true">↗</span></a>
-      <span class="partner-description">关注听觉科学的新近研究</span>
-      <a class="wechat-entry" href={asset('images/n3-auditory-lab-wechat.jpg')} data-wechat-open aria-haspopup="dialog" aria-controls="wechat-dialog">微信公众号</a>
-    </aside>
-    <RecruitmentNotice />
-    <section class="hero">
-      <div>
-        <div class="eyebrow">A living knowledge network</div>
-        <h1><span class="hero-n">n³</span>Hearingpedia</h1>
-        <p class="hero-subtitle">An AI-native Knowledge System for Hearing Science</p>
-        <p class="hero-description">从声音到听觉。<br />连接机制、感知与工程，<br />让每一个概念都有迹可循。</p>
+
+    <section class="welcome">
+      <div class="lead">
+        <div class="eyebrow">n³ Hearingpedia</div>
+        <h1>听觉科学百科</h1>
+        <p>从声音到听觉，连接机制、感知与工程。<br/>读一个概念，听一段声音，亲手验证你的想法。</p>
         <form class="hero-search" action={url('search')} method="get" role="search">
-          <span class="search-symbol" aria-hidden="true">⌕</span>
-          <label class="sr-only" for="hero-query">搜索听觉科学词条</label>
-          <input id="hero-query" type="search" name="q" placeholder="搜索概念、英文术语或研究方法…" required />
-          <button type="submit">搜索 ↗</button>
+          <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="#716689" stroke-width="2" aria-hidden="true"><circle cx="10" cy="10" r="7"/><path d="M15 15L22 22"/></svg>
+          <label class="sr-only" for="hero-query">全站搜索</label>
+          <input id="hero-query" type="search" name="q" placeholder="搜词条、短片、实验、模型或课程" required />
+          <button type="submit">搜索</button>
         </form>
-        <div class="hero-actions"><a class="button primary" href={url('explore')}>浏览概念 <span>↗</span></a><a class="button" href={url('map')}>三维知识地图</a><a class="button" href={url('learn')}>选择学习路线</a><a class="button" href={url('lab')}>互动实验</a></div>
-        <p class="hero-note">面向学习与研究 · 连接概念、方法与科学证据</p>
+        <nav class="sample" aria-label="搜索示例"><span>试试</span>{['OAE','声码器','缺失基频'].map(q=><a href={url('search')+'?q='+encodeURIComponent(q)}>{q}</a>)}</nav>
       </div>
-      <NetworkArt />
+      <DailySound />
     </section>
-    <div class="project-strip">
-      <div class="strip-intro"><strong>一个概念，一页清晰的解释。</strong>沿着关联，找到理解下一个问题的入口。</div>
-      <div class="strip-stats"><span><strong>{concepts.length}</strong>百科词条</span><span><strong>{knowledgeAreas.length}</strong>知识层面</span><span><strong>{introductoryPaths.length}</strong>入门路线</span></div>
-    </div>
+    <nav class="doors" aria-label="开始探索">
+      {doors.map(d=><a href={url(d.path)}>
+        <svg aria-hidden="true" width="25" height="25" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" fill="none"><path d={d.icon}/></svg>
+        <div><strong>{d.title}</strong><small>{d.stat}</small></div><span aria-hidden="true">↗</span>
+      </a>)}
+    </nav>
     {recent.length>0 && <section class="recent-updates" id="latest-updates" aria-labelledby="recent-updates-title">
       <div class="recent-updates-heading"><h2 id="recent-updates-title">最新更新</h2><p>词条新增与修订</p></div>
       <ul class="recent-updates-list">{recent.map(concept=>{const date=publicationUpdates.get(concept.data.slug)?.date || concept.data.last_updated;return <li><a class="recent-update-link" href={url(`concepts/${concept.data.slug}`)}><span>{concept.data.title}</span><span aria-hidden="true">↗</span></a><time datetime={date}>{date.replaceAll('-','.')}</time></li>;})}</ul>
     </section>}
+    <section class="section discover">
+      <div class="section-heading"><div><div class="eyebrow">Watch &amp; listen</div><h2>从短片走进实验</h2></div><a class="text-link" href={url('films')}>全部 {lessons.length} 部短片 ↗</a></div>
+      <div class="pick-grid">{picks.map(item=><FilmTile item={item} topic={names.get(item.concept)!} />)}</div>
+    </section>
+    <section class="section discover">
+      <div class="section-heading"><div><div class="eyebrow">Virtual labs</div><h2>综合实验室</h2></div><a class="text-link" href={url('lab')}>全部互动实验 ↗</a></div>
+      <a class="case-link" href={url('lab/'+casebook.id)}><strong>{casebook.title} ↗</strong> <span>{casebook.intro}</span></a>
+      <div class="rooms">{platforms.map((lab,i)=><a href={url('lab/'+lab.id)}><span>{String(i+1).padStart(2,'0')}</span>{lab.title} <b>→</b></a>)}</div>
+    </section>
     <section class="section" aria-labelledby="intro-paths-title">
       <div class="section-heading"><div><div class="eyebrow">Start with a question</div><h2 id="intro-paths-title">先回答一个问题</h2><p>每条路线 4 步，先读导言和指定章节，再按需深入。</p></div><a class="text-link" href={url('learn')}>全部学习路线 ↗</a></div>
       <IntroPathCards />
@@ -73,10 +90,37 @@ const featured = homepageFeaturedSlugs.map(slug => {
     </section>
     <RandomConceptFigure concepts={inDepth} />
     <section class="section"><div class="note-panel"><div><h3>有来源，也有状态。</h3><p><DepthBadge depth="standard" /> 系统介绍核心定义、机制和应用；<DepthBadge /> 提供更完整的研究证据、模型与专题讨论。专业审阅进度在各词条中单独标注；每次更新保留引用和变更记录。</p></div><a class="text-link" href={url('contribute')}>了解贡献流程 ↗</a></div></section>
+    <aside class="partner-site" aria-label="合作网站与微信公众号">
+      <span class="partner-label">合作网站</span>
+      <a href="https://betterci.github.io/hearing-paper-monitor/" target="_blank" rel="noopener noreferrer">听觉研究论文追踪 <span aria-hidden="true">↗</span></a>
+      <span class="partner-description">关注听觉科学的新近研究</span>
+      <a class="wechat-entry" href={asset('images/n3-auditory-lab-wechat.jpg')} data-wechat-open aria-haspopup="dialog" aria-controls="wechat-dialog">微信公众号</a>
+    </aside>
+    <RecruitmentNotice />
     <FeedbackPanel />
   </div>
 </BaseLayout>
 <style>
+  .lead .hero-search button{background:#443963;color:white;min-height:40px;padding-inline:18px}.lead .hero-search button:hover{background:#5a4881}
+  .welcome{display:grid;grid-template-columns:1fr 1fr;align-items:center;gap:clamp(30px,5vw,74px);padding:50px 0 38px}
+  .lead{min-width:0}.lead h1{font-size:clamp(40px,4.5vw,62px);letter-spacing:-.055em;margin:18px 0 20px}
+  .lead p{color:#585972;font-size:16px;line-height:1.95}.lead .eyebrow{font-size:13px}
+  .lead .hero-search{max-width:none;margin-top:28px}.hero-search:focus-within{outline:2px solid #ac9bdf;outline-offset:3px}
+  .sample{display:flex;align-items:center;gap:16px;flex-wrap:wrap;color:var(--muted);font-size:13px;margin-top:13px}
+  .sample a{color:var(--accent)}.sample a:hover{text-decoration:underline}
+  .doors{display:grid;grid-template-columns:repeat(4,1fr);background:white;border:1px solid var(--line);border-radius:14px;padding:18px 0}
+  .doors a{display:flex;align-items:center;padding:6px clamp(12px,1.9vw,28px);gap:15px}.doors a+a{border-left:1px solid var(--line)}
+  .doors svg{color:#7056bc;flex-shrink:0}.doors strong{font-size:17px}.doors small{display:block;font-size:12px;color:var(--muted)}
+  .doors span,.rooms b{margin-left:auto;color:#8477a8;font-weight:400}.doors a:hover,.rooms a:hover{color:var(--accent)}
+  .pick-grid,.rooms{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:26px}
+  .case-link{display:flex;align-items:center;flex-wrap:wrap;gap:6px 22px;padding:16px 20px;background:#efedf8;border-radius:10px;color:#5d4987}.case-link span{font-size:13px;color:#5b5b74}.case-link:hover strong{text-decoration:underline}
+  .rooms{gap:0 28px}.rooms a{display:flex;gap:14px;align-items:center;font-weight:550;padding:18px 0;border-bottom:1px solid var(--line)}
+  .rooms span{font-size:12px;font-variant-numeric:tabular-nums;color:#806abe}.discover .section-heading{flex-wrap:wrap;gap:12px}
+  @media(max-width:990px){.doors a{gap:10px}.doors span{display:none}.lead p{font-size:14px}.rooms{grid-template-columns:1fr 1fr}}
+  @media(max-width:840px){.welcome{grid-template-columns:1fr;gap:24px;padding:32px 0 22px}.doors{grid-template-columns:1fr 1fr;row-gap:18px;padding:14px 0}.doors a:nth-child(3){border:0}.lead h1{margin:10px 0}.lead .hero-search{margin-top:18px}.doors strong{font-size:15px}.doors small{font-size:11px}.doors svg{width:19px}.pick-grid{gap:14px}}
+  @media(max-width:630px){.pick-grid,.rooms{grid-template-columns:1fr}.pick-grid{gap:24px}.rooms a{padding:14px 0}.lead p{font-size:13px}.sample{font-size:12px}.hero-search input{font-size:13px;padding-inline:8px}.doors a{padding-inline:12px;gap:8px}}
+  @media(max-width:390px){.doors svg{display:none}.doors small{font-size:10px}.lead p br{display:none}}
+
   .recent-updates{display:grid;grid-template-columns:130px minmax(0,1fr);align-items:center;gap:24px;margin-top:22px;padding:18px 22px;border:1px solid var(--line);border-radius:8px;background:var(--surface)}
   .recent-updates-heading h2{font-size:17px;letter-spacing:0}.recent-updates-heading p{margin-top:4px;font-size:11px;color:var(--muted)}
   .recent-updates-list{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px 24px;list-style:none;padding:0;margin:0}.recent-updates-list li{min-width:0}
@@ -84,10 +128,6 @@ const featured = homepageFeaturedSlugs.map(slug => {
   .recent-updates-list time{display:block;margin-top:3px;color:var(--muted);font-size:11px}
   @media(max-width:900px){.recent-updates{grid-template-columns:110px minmax(0,1fr);gap:18px}.recent-updates-list{grid-template-columns:repeat(2,minmax(0,1fr))}}
   @media(max-width:760px){.recent-updates{grid-template-columns:1fr;gap:13px;padding:16px 18px}.recent-updates-heading{display:flex;align-items:baseline;gap:12px}.recent-updates-heading p{margin-top:0}.recent-updates-list{gap:13px 20px}}
-  .hero-actions .button{padding-inline:13px;gap:10px}
-  @media(min-width:761px) and (max-width:1080px), (max-width:540px){
-    .hero-actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
-  }
   .partner-site{display:flex;align-items:center;flex-wrap:wrap;gap:8px 20px;margin-top:22px;padding:12px 18px;border:1px solid #e3deef;border-radius:8px;background:#f2f0f8;font-size:12px}
   .partner-label{color:var(--muted);font-size:11px}
   .partner-site a{color:var(--accent);font-weight:600}

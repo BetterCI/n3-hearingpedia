@@ -1,0 +1,62 @@
+.experiment{padding-block:32px 64px;--purple:#6651aa;--teal:#79ead7;--gold:#ffc477}
+.experiment nav{display:flex;justify-content:space-between;align-items:center;gap:10px;font-size:13px;color:var(--muted)}
+.experiment nav a,.experiment .notes a{color:#634ba8}
+.experiment a:hover{text-decoration:underline}
+.experiment h1{display:flex;align-items:baseline;flex-wrap:wrap;gap:8px 16px;margin:22px 0 10px;font-size:clamp(30px,4vw,40px)}
+.experiment h1 small{font-weight:400;font-size:17px;letter-spacing:0;color:var(--muted)}
+.experiment header p{color:#535568;font-size:16px}
+.experiment .bench,.experiment .notes{display:grid;grid-template-columns:minmax(0,1.85fr) minmax(320px,1fr)}
+.experiment .bench{margin:24px 0 30px;border-radius:16px;overflow:hidden;box-shadow:0 4px 24px #29234e08;border:1px solid var(--line);background:white}
+.experiment .display{background:radial-gradient(ellipse at 50% 20%,#232844,#13172c);color:white;padding:24px 28px;display:flex;flex-direction:column;justify-content:space-between;gap:18px;min-width:0}
+.experiment .plot-title,.experiment .control-title,.experiment label{display:flex;align-items:center;justify-content:space-between;gap:4px 12px;flex-wrap:wrap}
+.experiment .plot-title{font-size:14px;font-weight:600}
+.experiment .plot-title span{color:#c5c9e4;font-size:12px;font-weight:400}
+.experiment canvas{display:block;width:100%;height:220px}
+.experiment .stats{display:flex;justify-content:space-between;border-top:1px solid #ffffff29;padding-top:15px;gap:10px;flex-wrap:wrap;color:#babfd7;font-size:12px}
+.experiment .stats b{display:block;color:white;font-size:20px;font-weight:500;font-variant-numeric:tabular-nums}
+.experiment .stats span:last-child b{color:var(--teal)}
+.experiment .adjust{padding:24px;display:flex;flex-direction:column;justify-content:center;gap:19px}
+.experiment h2{font-size:18px}
+.experiment .adjust label,.experiment .adjust legend{font-size:14px;font-weight:550;padding:0}
+.experiment output{font-variant-numeric:tabular-nums;color:#59429e}
+.experiment .adjust input[type=range]{display:block;width:100%;min-height:26px;accent-color:var(--purple);cursor:pointer;margin:4px 0 0}
+.experiment fieldset{border:0;margin:0;padding:0;min-width:0}
+.experiment .choices{display:flex;gap:6px;margin-top:8px}
+.experiment button{background:#faf9fd;border:1px solid #dcd9ea;border-radius:7px;color:#4c4566;font-size:13px;min-height:40px;flex:1;padding:6px}
+.experiment button:hover{background:#eee9fd}
+.experiment button[aria-pressed=true]{background:#ede7ff;border-color:#8873c6;color:#513596;font-weight:600}
+.experiment .reset{flex:none;min-height:32px;color:var(--purple);background:none;border-color:transparent;padding:0 2px}
+.experiment .play{background:#413664;color:white;min-height:44px;flex:none;width:100%;font-size:14px}
+.experiment .play:hover{background:#5b4b89}
+.experiment button:disabled{cursor:wait;opacity:.7}
+.experiment .hint{color:#626478;font-size:13px;line-height:1.75}
+.experiment [role=status]{font-size:12px;color:#6b557e;margin-top:7px}
+.experiment .notes{margin-bottom:28px;font-size:14px;line-height:1.9;color:#525469}
+.experiment .notes h2{margin-bottom:12px;color:var(--ink)}
+.experiment .notes section{padding-right:40px}
+.experiment .notes p+p{margin-top:10px}
+.experiment .notes details{margin:14px 0;padding:12px 16px;border-radius:8px;background:#eeebfa}
+.experiment summary{cursor:pointer;color:#513e87;font-weight:550}
+.experiment details[open] summary{margin-bottom:6px}
+.experiment .notes aside{padding-left:24px;border-left:1px solid #dedee8}
+.experiment aside a{display:block;margin:10px 0}
+.experiment aside a span{display:block;font-size:13px;color:#63647a}
+.experiment .notes+nav{border-top:1px solid var(--line);padding-top:18px}
+@media(max-width:840px){
+  .experiment .bench,.experiment .notes{grid-template-columns:1fr}
+  .experiment .adjust{gap:14px}
+  .experiment .notes section{padding:0}
+  .experiment .notes aside{padding:20px 0 0;margin-top:20px;border-left:0;border-top:1px solid var(--line)}
+}
+@media(max-width:560px){
+  .experiment{padding-block:20px 38px}
+  .experiment nav{font-size:12px}
+  .experiment h1{margin-top:16px}
+  .experiment h1 small,.experiment header p{font-size:14px}
+  .experiment .bench{margin:18px 0 24px}
+  .experiment .display,.experiment .adjust{padding:16px}
+  .experiment .display{gap:12px}
+  .experiment .stats{font-size:11px;gap:6px;padding-top:10px}
+  .experiment .stats b{font-size:16px}
+  .experiment canvas{height:186px}
+}

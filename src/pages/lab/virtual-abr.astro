@@ -1,0 +1,170 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { abr } from '../../data/abr';
+import { averages, decisions, ears, levels, marks, noiseLimit, scenarios, stimuli } from '../../lib/abr';
+import { asset, url } from '../../lib/paths';
+import '../../styles/real-ear.css';
+import '../../styles/abr.css';
+
+const views=[['peaks','波峰测量'],['threshold','阈值追踪'],['polarity','极性与伪迹'],['quiz','判读挑战']];
+const figure=(name:string)=>asset('figures/auditory-brainstem-response/abr-'+name+'.svg');
+const tasks=[
+ ['共同延迟会改变波间期吗？','切换到「整体延后」，比较 V 波潜伏期和 I–V 间期。再选「I 波不清」，看还能算出哪些间期。','peaks','对照波峰'],
+ ['20 dB nHL 就能定下限吗？','选右耳短声，在 30 和 20 dB nHL 各做一次判断。把 20 的平均次数从 16 提到 256，再看区间。','threshold','追踪响应阈值'],
+ ['半差里的振荡来自哪里？','开启设备伪迹，再阻断模拟声路。切到半和与半差，查看早期仍然存在的起伏。','polarity','排查伪迹']
+];
+---
+<BaseLayout title={abr.title+' · Labs'} description={abr.intro}>
+<div class="container rem abr" id="abr">
+  <nav class="between" aria-label="实验室导航">
+    <a href={url('lab')+'#platforms'}>← 综合实验室</a>
+    <a href={url('lab/virtual-cases')+'#case-06'} target="_blank" rel="noopener">综合病例 · 听到却听不清 ↗</a>
+    <a href={url('lab/virtual-oae')+'#screen'} target="_blank" rel="noopener">虚拟耳声发射检查室 ↗</a>
+  </nav>
+  <header>
+    <h1>{abr.title}</h1>
+    <p>从刺激后的 12 毫秒里找出 I、III、V 波，比较重复记录，练习估计响应阈值。全程使用合成波形，不播放刺激声或连接设备。</p>
+  </header>
+  <noscript>请启用 JavaScript 进行互动练习。</noscript>
+  <nav class="views" aria-label="实验项目">
+    {views.map(([key,name],i)=><a id={key} href={'#'+key} data-page={key} aria-current={i===0?'page':undefined}>{name}</a>)}
+  </nav>
+  <div class="station">
+    <section class="scope" aria-label="合成波形">
+      <div class="between plot-head">
+        <h2 id="plot-title">短声 ABR</h2>
+        <div data-show="peaks" class="segments" role="group" aria-label="标记模式">
+          <button data-mode="guide">参考标记</button><button data-mode="manual">自己标峰</button>
+        </div>
+        <div data-show="threshold" class="segments" role="group" aria-label="重复记录显示" hidden>
+          <button data-repeat="pair">两次记录</button><button data-repeat="split">平均与差分</button>
+        </div>
+        <div data-show="polarity" class="segments" role="group" aria-label="极性显示" hidden>
+          <button data-sign="pair">正负极性</button><button data-sign="split">半和与半差</button>
+        </div>
+        <span id="topic" data-show="quiz" hidden></span>
+      </div>
+      <div id="legend"></div>
+      <svg id="rem-plot" role="img" aria-labelledby="plot-title plot-description"></svg>
+      <p class="sr-only" id="plot-description"></p>
+      <div class="between" id="fig-details"><span id="plot-note"></span><span id="read-cursor"></span></div>
+      <div id="readings"></div>
+    </section>
+    <section class="settings">
+      <div data-show="peaks">
+        <div class="between top"><label for="scenario">波形示例</label>
+          <select id="scenario">{scenarios.map((v,i)=><option value={i}>{v}</option>)}</select>
+          <button id="peak-reset">复位</button>
+        </div>
+        <div class="between sub"><strong>特征点</strong><span>潜伏期 · ms</span></div>
+        <div class="mark-grid" role="group" aria-label="选择峰或谷">
+          {marks.map((name,i)=><button data-mark={i}>{name}<b>—</b></button>)}
+        </div>
+        <div class="control">
+          <div class="between"><label for="cursor">时间游标</label><output for="cursor"></output></div>
+          <input type="range" id="cursor" min="0" max="240" value="110" step="1" />
+        </div>
+        <div class="between peak-actions">
+          <button id="back" aria-label="游标向前移动 0.05 毫秒">− 0.05</button>
+          <button id="forward" aria-label="游标向后移动 0.05 毫秒">+ 0.05</button>
+          <button id="mark" class="solid">标记 V</button>
+        </div>
+        <div class="between manual-actions" id="manual" hidden>
+          <button id="unmark">移除当前点</button><button id="clear">全部清空</button><button id="check">核对标记</button>
+        </div>
+      </div>
+      <div data-show="threshold" hidden>
+        <div class="between top"><label for="stimulus">刺激</label>
+          <select id="stimulus">{stimuli.map((s,i)=><option value={i}>{s}</option>)}</select>
+          <div class="band-row" role="group" aria-label="刺激耳">{ears.map((ear,i)=><button data-ear={i}>{ear}</button>)}</div>
+        </div>
+        <div class="between sub"><strong>刺激声级</strong><span id="level-text"></span></div>
+        <div class="band-row" role="group" aria-label="模拟声级，dB nHL">{levels.map(v=><button data-level={v}>{v}</button>)}</div>
+      </div>
+      <div data-show="polarity" hidden>
+        <div class="between top"><h2>模拟信号源</h2><button id="polarity-reset">复位</button></div>
+        <div class="sources">
+          <label><input type="checkbox" id="cm" checked/> 极性反转的声学响应</label>
+          <label><input type="checkbox" id="artifact"/> 随极性反转的设备伪迹</label>
+          <label><input type="checkbox" id="blocked"/> 阻断模拟声路</label>
+        </div>
+      </div>
+      <div id="averaging" hidden>
+        <div class="between sub"><strong>每条记录的平均次数</strong><span id="count"></span></div>
+        <div class="band-row" role="group" aria-label="平均次数">{averages.map(n=><button data-count={n}>{n}</button>)}</div>
+      </div>
+      <div data-show="threshold" hidden>
+        <div class="between sub"><strong>判读这两条记录</strong><span>选择后核对</span></div>
+        <div class="choices">{decisions.map((d,i)=><button data-verdict={i}>{d}</button>)}</div>
+        <p>本题半差均方根高于 {noiseLimit} μV 时先记「不确定」。噪声足够低时，再观察两次是否都有相似的 V 波及后谷。</p>
+      </div>
+      <div data-show="quiz" hidden>
+        <div class="between top"><h2 id="round"></h2><span class="chip" id="score"></span></div>
+        <p id="question"></p><div id="options"></div>
+      </div>
+      <div class="tip" id="feedback" role="status"></div>
+      <div class="between footer-actions">
+        <button id="export">导出波形 CSV ↓</button>
+        <button id="next-level" class="solid" hidden>下一声级</button>
+      </div>
+      <div class="between" data-show="quiz" hidden>
+        <button id="restart">重新练习</button><button id="advance" class="solid" disabled>下一题</button>
+      </div>
+    </section>
+  </div>
+  <section class="results" data-show="threshold" hidden>
+    <div class="between"><h2 id="series-title">声级序列</h2><strong id="estimate" role="status"></strong><button id="export-log" disabled>导出全部判读 CSV ↓</button></div>
+    <div id="oae-reference" hidden><h3></h3><p></p><p>这里只并列展示两次独立模拟。耳声发射反映耳蜗机械输出，ABR 观察早期神经群体反应。两项结果不能相互推算。</p></div>
+    <p>点击任意一行回看该声级。每行采用本耳、本刺激最近提交的一次判断。只有核对正确且质量足够的相邻声级才用于估计。</p>
+    <div id="stack"></div>
+  </section>
+  <section class="results chirp" data-show="peaks">
+    <div>
+      <h2>啁啾怎样让到达时间更接近？</h2>
+      <p>沿用词条图 2 的五组假设延迟。把补偿量调到 100%，看看哪些频率先发出，哪些频率同时到达。</p>
+      <div class="control"><div class="between"><label for="offset">行波延迟补偿</label><output for="offset"></output></div>
+        <input type="range" min="0" max="150" step="5" id="offset" value="0" />
+      </div>
+      <strong id="spread"></strong>
+    </div>
+    <div>
+      <div class="between"><span>○ 输入时刻</span><span>● 到达时刻</span><span>时间 · ms</span></div>
+      <svg id="arrivals" viewBox="0 0 480 152" role="img" aria-label="五个频率从输入到到达的时间"></svg>
+    </div>
+  </section>
+  <section class="results" id="review" hidden><h2>本轮回顾</h2><ol id="review-list"></ol></section>
+
+  <section class="guide">
+    <h2>试一试</h2>
+    <div class="cards">{tasks.map(([title,body,key,label])=><article><h3>{title}</h3><p>{body}</p><a href={'#'+key}>{label} ↑</a></article>)}</div>
+    <details>
+      <summary>怎样标记峰谷、读潜伏期和波幅？</summary>
+      <p>在「自己标峰」中选择特征点，点击图形定位，用方向键微调时间滑块，再按标记。潜伏期从触发时刻 0 ms 算起，正电位朝上。图中假设头顶相对同侧乳突记录。采样间隔 0.05 ms，核对时允许偏差 ±0.15 ms。无明确峰时留空。</p>
+      <p>参考峰位取自<a href={figure('waveform')}>词条图 1</a>，波形由高斯脉冲叠加。以 V 波与后续负谷的电位差表示波幅。共同起始延迟会移动整条曲线，但同一记录内两峰的时间差保持不变。单个头皮波峰不能唯一定位到某个核团。</p>
+      <p><a href={figure('chirp')}>图 2</a>的演示中，输入时刻等于补偿比例乘以最长延迟与本频率延迟之差。到达时刻为输入时刻加上传播延迟。补偿只作用于下方时间图。所有时间参数均为示例。</p>
+    </details>
+    <details>
+      <summary>两次记录怎样支持阈值估计？</summary>
+      <p>右耳短声沿用<a href={figure('levels')}>图 4</a>的四个声级。60、40、30、20 dB nHL 的相对幅度分别为 1、0.7、0.4、0。其余声级、另一耳及两种短纯音另设模拟参数。较低声级的响应更晚、更小。这里只模拟波形变化，不生成实际刺激。</p>
+      <p>两条曲线分别叠加固定的模拟噪声。按<a href={figure('averaging')}>图 3</a>将噪声均方根设为 0.7 μV 除以平均次数的平方根。每次修改次数都缩放同一噪声样本，便于比较。可在<a href={url('lab/abr')} target="_blank" rel="noopener">ABR 波形叠加 ↗</a>观察逐次平均。</p>
+      <p>在相同刺激条件下，半差 (A − B) / 2 的全窗均方根用于估计噪声。超过 {noiseLimit} μV 的记录判为不确定，剩余记录按模型是否加入响应核对。这个界值和答案仅用于本题。以最低可重复响应及低 10 dB 的可靠未检出记录限定区间。错误或不确定的重判会撤销该声级原先的依据。</p>
+      <p>dB nHL 使用规定短时刺激的参考零点。行为听阈估计还需要符合刺激、年龄和设备条件的校正。本页不自动换算 dB eHL。参阅 <a href="https://www.thebsa.org.uk/wp-content/uploads/2025/06/OD100_Auditory-Brainstem-Response-ABR-Testing-in-Newborns-July-2025-.pdf#page=31">BSA 新生儿 ABR 测试程序</a>了解真实程序的复测与阈值定义。</p>
+    </details>
+    <details>
+      <summary>极性反转可以排除设备伪迹吗？</summary>
+      <p><a href={figure('polarity')}>图 5</a>假设神经响应不随极性改变，另一成分随刺激反转。半和保留共同部分，半差保留反转部分。本例还允许加入随极性反转的设备伪迹。阻断模拟声路时，声学刺激所致的两种响应消失，设备伪迹与背景噪声仍可保留。真实记录更复杂，仅凭半差不能确认成分来源。</p>
+    </details>
+    <details>
+      <summary>记录能否保存或用于个人判断？</summary>
+      <p>所有记录均为教学合成数据，不提供正常范围、筛查或个人诊断。页内切换保留进度，刷新会清空。波形 CSV 保存当前曲线，判读 CSV 保存本页所有耳侧与刺激下的作答。可从<a href={url('lab/virtual-oae')+'#screen'} target="_blank" rel="noopener">耳声发射检查室 ↗</a>的已完成记录进入，链接只携带模拟参数。</p>
+    </details>
+  </section>
+  <nav class="related" aria-label="关联词条"><h2>关联词条</h2>
+    {abr.readings.map(r=><a href={url('concepts/'+r.slug)}>{r.title} ↗</a>)}
+  </nav>
+</div>
+</BaseLayout>
+<script>
+  import { initABR } from '../../scripts/abr';
+  initABR();
+</script>

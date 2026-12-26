@@ -1,0 +1,49 @@
+{
+  "checked_at": "2026-10-10",
+  "status": "draft; professional review pending",
+  "full_site_validation": {
+    "base_commit": "87a43482dcf37cf01f14dd2f2f574ec1c6ce1641",
+    "scope": "Current origin/main base plus this draft and its narrow registry additions; the older shared checkout has unrelated local edits.",
+    "pnpm_check": {
+      "result": "passed",
+      "files": 138,
+      "errors": 0,
+      "warnings": 0,
+      "hints": 0
+    },
+    "pnpm_build": "passed including Pagefind",
+    "pnpm_verify": {
+      "result": "passed",
+      "pages": 240,
+      "checkedInternalLinks": 19639,
+      "searchableConcepts": 103,
+      "typedRelationships": 653,
+      "wikiCrossLinks": 1108,
+      "brokenLinks": 0
+    }
+  },
+  "shared_checkout_validation": {
+    "scope": "Only this entry's source, bibliography, citations, assets, equations, relationships and learning path; not all unrelated checkout edits.",
+    "entry_schema": "passed",
+    "numbered_citations": "passed; 22 sources cited and registered",
+    "figures": 3,
+    "display_equations": 2,
+    "local_preview_asset_targets": 63,
+    "missing_assets": 0,
+    "duplicate_html_ids": 0,
+    "missing_fragment_targets": 0,
+    "responsive_css_present": true
+  },
+  "scientific_figure_verification": {
+    "PNG_visual_inspection": "all three inspected; title/body overlap in dynamic ITD figure corrected and reinspected",
+    "numeric_assertions": "passed: equal initial front/back ITD and opposite trends during left yaw",
+    "empirical_data": "none; two conceptual diagrams and one analytic teaching calculation",
+    "claims_not_tested": "No raw experimental data reanalysis, model reproduction, or clinical validation."
+  },
+  "browser_visual_verification": {
+    "status": "not completed",
+    "reason": "Browser security policy rejected direct navigation to a file:// preview. No browser-policy workaround attempted.",
+    "desktop_and_narrow_screen": "manual review pending; HTML contains responsive CSS and all local asset references were checked"
+  },
+  "publication": "Local draft only; not pushed."
+}

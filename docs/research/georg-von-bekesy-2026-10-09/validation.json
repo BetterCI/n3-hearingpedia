@@ -1,0 +1,93 @@
+{
+  "date": "2026-10-09",
+  "status": "local-awaiting-user-confirmation",
+  "professional_review": "pending",
+  "entry": {
+    "chinese_characters": 3164,
+    "sections": 7,
+    "subsections": 13,
+    "sources": 10,
+    "portraits": 1,
+    "original_figures": 1,
+    "display_formulas": 1
+  },
+  "checks": {
+    "astro_check": "passed: 0 errors, warnings or hints",
+    "build": "passed: 188 pages; existing shared-bundle size advisory",
+    "verify": "passed: 14022 internal links, 77 concepts, 390 relationships, 0 broken links",
+    "source_content": "passed",
+    "git_diff_check": "passed",
+    "figure_generation": "passed; calculation assertion"
+  },
+  "browser_qa": [
+    {
+      "viewport": {
+        "width": 1440,
+        "height": 1000
+      },
+      "title": "Georg von Békésy",
+      "overflow": false,
+      "references": 10,
+      "figures": 1,
+      "portraits": 1,
+      "formulas": 1,
+      "katexErrors": 0,
+      "draft": true,
+      "citationTargets": true,
+      "assets": [
+        {
+          "src": "/n3-hearingpedia/people/georg-von-bekesy/portrait.jpg",
+          "width": 280,
+          "height": 396,
+          "preservedRatio": true
+        },
+        {
+          "src": "/n3-hearingpedia/figures/georg-von-bekesy/measurement-comparison.svg",
+          "width": 689,
+          "height": 618,
+          "preservedRatio": true
+        }
+      ],
+      "pageErrors": [],
+      "peopleDirectory": true
+    },
+    {
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "title": "Georg von Békésy",
+      "overflow": false,
+      "references": 10,
+      "figures": 1,
+      "portraits": 1,
+      "formulas": 1,
+      "katexErrors": 0,
+      "draft": true,
+      "citationTargets": true,
+      "assets": [
+        {
+          "src": "/n3-hearingpedia/people/georg-von-bekesy/portrait.jpg",
+          "width": 280,
+          "height": 396,
+          "preservedRatio": true
+        },
+        {
+          "src": "/n3-hearingpedia/figures/georg-von-bekesy/measurement-comparison.svg",
+          "width": 689,
+          "height": 618,
+          "preservedRatio": true
+        }
+      ],
+      "mobileTableScrollable": true,
+      "pageErrors": [],
+      "peopleDirectory": true
+    }
+  ],
+  "tinnitus_publication": {
+    "commit": "16a8331e48c348aeebaaaa81359ad1f5b84696b3",
+    "deployment": "success",
+    "workflow": "https://github.com/BetterCI/n3-hearingpedia/actions/runs/37936977255"
+  },
+  "bekesy_publication": "not committed or pushed"
+}

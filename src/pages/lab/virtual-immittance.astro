@@ -1,0 +1,198 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { immittance } from '../../data/immittance';
+import { pairs, ears, frequencies, patterns, routes, types, low, high, step, knobs } from '../../lib/immittance';
+import { asset, url } from '../../lib/paths';
+import '../../styles/real-ear.css';
+import '../../styles/immittance.css';
+const views = [['tymp','鼓室测量'],['reflex','声反射'],['wideband','宽带吸收率'],['quiz','判读挑战']];
+const questions = [
+  ['为什么两耳峰高接近，峰压却不同？','比较第一组的双耳曲线。切换到补偿后，检查左耳峰位有没有移动。','tymp','比较双耳'],
+  ['一次检出能确定阈值吗？','在同一路径上重复激发，再比较低一级的结果。把激发耳和探测耳交换，检查记录是否独立。','reflex','练习寻找反射阈'],
+  ['峰位为什么随压力改变？','固定模型中耳压，在热图上选取环境压力和压差抵消点，观察吸收率峰值向哪一侧移动。','wideband','查看压力切片']
+];
+---
+<BaseLayout title={immittance.title+' · Labs'} description={immittance.intro}>
+<div class="container rem imm" id="imm">
+  <nav class="between" aria-label="实验室导航">
+    <a href={url('lab')+'#platforms'}>← 综合实验室</a>
+    <a href={url('lab/virtual-cases')+'#case-01'} target="_blank" rel="noopener">综合病例 · 右耳发闷 ↗</a>
+    <a href={url('lab/virtual-audiometry')} target="_blank" rel="noopener">虚拟纯音测听室 ↗</a>
+  </nav>
+  <header>
+    <h1>{immittance.title}</h1>
+    <p>观察压力怎样改变中耳的声学响应，练习判读鼓室图和声反射。全程使用虚构数据，不播放声音，也不连接设备。</p>
+  </header>
+  <noscript>请启用 JavaScript 以操作模拟仪器。</noscript>
+  <nav class="views" aria-label="实验项目">
+    {views.map(([id,title],i)=><a id={id} href={'#'+id} data-page={id} aria-current={i===0?'page':undefined}>{title}</a>)}
+  </nav>
+  <div class="station">
+    <section class="scope" aria-label="模拟检查图">
+      <div class="between plot-head">
+        <h2 id="plot-title">226 Hz 鼓室图</h2>
+        <div class="segments" data-show="tymp" role="group" aria-label="显示方式">
+          <button data-adjust="0" aria-pressed="true">原始导纳</button><button data-adjust="1" aria-pressed="false">补偿后</button>
+        </div>
+        <span data-show="reflex" hidden>探测音 226 Hz</span>
+        <span data-show="wideband" hidden>单端口教学模型</span>
+        <span data-show="quiz" hidden>226 Hz · 原始导纳</span>
+      </div>
+      <div id="heat-wrap" data-show="wideband" hidden>
+        <canvas id="heat" role="img" aria-label="压力与频率对应的吸收率热图，横轴频率，纵轴压力。可用右侧滑块选取切片。"></canvas>
+        <div class="between"><span>点击热图选取压力和频率</span><span>0 <i></i> 1</span></div>
+      </div>
+      <div id="legend"></div>
+      <svg id="rem-plot" role="img" aria-labelledby="plot-title plot-description"></svg>
+      <p class="sr-only" id="plot-description"></p>
+      <div id="fig-details" class="between">
+        <span id="plot-note"></span>
+        <div class="switches" data-show="tymp">
+          <label><input id="compare" type="checkbox" checked/>叠加对耳</label>
+          <label><input id="width" type="checkbox" checked/>半高宽</label>
+        </div>
+      </div>
+      <div id="readings"></div>
+    </section>
+    <section class="settings">
+      <div data-show="tymp">
+        <div class="between top">
+          <label for="pair">示例</label>
+          <select id="pair">{pairs.map((name,i)=><option value={i}>{'0'+(i+1)+'　'+name}</option>)}</select>
+          <button id="default-ear">复位</button>
+        </div>
+        <div class="between ear-select">
+          <div class="band-row" role="group" aria-label="检查耳">
+            {ears.map((ear,i)=><button data-ear={i}>{ear}</button>)}
+          </div>
+          <span id="shape" class="chip"></span>
+        </div>
+        <div class="between seal">
+          <label for="seal">探头状态</label>
+          <select id="seal"><option value="sealed">密闭良好</option><option value="leak">漏气</option><option value="blocked">探头堵塞</option></select>
+          <button class="solid" id="scan">模拟扫压</button>
+        </div>
+        <div class="tip" id="tymp-note" role="status"></div>
+        <div class="knobs">
+          {knobs.map(([id,name,min,max,step])=><div class="control">
+            <div class="between"><label for={id}>{name}</label><output for={id}></output></div>
+            <input id={id} type="range" min={min} max={max} step={step}/>
+          </div>)}
+        </div>
+        <div class="between actions"><span>调整参数可即时预览</span><button id="tymp-csv">导出曲线 CSV ↓</button></div>
+      </div>
+      <div data-show="reflex" hidden>
+        <div class="between top">
+          <label for="pattern">示例</label>
+          <select id="pattern">{patterns.map((name,i)=><option value={i}>{name}</option>)}</select>
+        </div>
+        <div class="between route">
+          <label>激发耳<select id="stim">{ears.map((e,i)=><option value={i}>{e}</option>)}</select></label>
+          <span id="side"></span>
+          <label>探测耳<select id="probe-ear">{ears.map((e,i)=><option value={i}>{e}</option>)}</select></label>
+        </div>
+        <h3>激发频率</h3>
+        <div class="band-row" role="group" aria-label="激发频率">
+          {frequencies.map((f,i)=><button data-freq={i}>{f} Hz</button>)}
+        </div>
+        <div class="control">
+          <div class="between"><label for="level">模拟激发声级</label><output for="level"></output></div>
+          <div class="between nudge">
+            <button id="quieter" aria-label="降低 5 dB">−5</button>
+            <input id="level" type="range" min={low} max={high} step={step} value="80"/>
+            <button id="louder" aria-label="提高 5 dB">+5</button>
+          </div>
+        </div>
+        <div class="between actions">
+          <button class="solid" id="present">模拟激发</button>
+          <button id="reflex-demo">演示本项</button>
+          <button id="clear-reflex">重测本项</button>
+        </div>
+        <div class="tip" id="reflex-note" role="status"></div>
+        <p>各示例独立，假设已核对鼓室图及探头条件。设定的声级仅供模拟，反射阈与听阈含义不同。</p>
+      </div>
+      <div data-show="wideband" hidden>
+        <div class="between top"><h2>压力与频率切片</h2><button id="wide-reset">复位</button></div>
+        <p>上图颜色表示吸收率，越亮越高。下图对比两个压力下的频谱。试试让耳道静压与模型中耳压相等。</p>
+        {[
+          ['middle','模型中耳压',-250,50,5,-120],
+          ['pressure','耳道静压',-400,200,5,-120],
+          ['bin','观察频率',0,100,1,40]
+        ].map(([id,name,min,max,step,value])=><div class="control">
+          <div class="between"><label for={String(id)}>{name}</label><output for={String(id)}></output></div>
+          <input id={String(id)} type="range" min={min} max={max} step={step} value={value}/>
+        </div>)}
+        <div class="band-row"><button id="ambient">取环境压力</button><button id="equalize">抵消压差</button></div>
+        <div class="tip" id="wide-note"></div>
+        <p>本页使用词条图 4 的解析模型，独立于鼓室图示例。吸收率描述未反射回来的功率比例，不能直接换算成听阈。</p>
+      </div>
+      <div data-show="quiz" hidden>
+        <div class="between top"><h2 id="round"></h2><span id="score" class="chip"></span></div>
+        <p>根据峰位、补偿峰高和曲线形态选择类型。遇到平坦图，记得比较等效耳道容积。</p>
+        <div id="answers" class="band-row" role="group" aria-label="选择鼓室图类型">{types.map(t=><button data-answer={t}>{t}</button>)}</div>
+        <div id="reason" hidden>
+          <h3>这张平坦图还要关注什么？</h3>
+          {['偏小的容积与探头堵塞','相近的容积与中耳状态','偏大的容积与鼓膜状态'].map((name,i)=><button data-reason={i}>{name}</button>)}
+        </div>
+        <div id="explain" class="tip" role="status"></div>
+        <div class="between actions"><button id="restart">重新抽题</button><button class="solid" id="advance" disabled>下一题</button></div>
+        <p>每轮七张图。平坦图需同时选对形态和容积线索才得分。提交即锁定本题答案，完成后可回看结果。</p>
+      </div>
+    </section>
+  </div>
+  <section class="results" data-show="tymp">
+    <div class="between"><h2>双耳记录</h2><span>点击耳别查看曲线 · 左右耳可分别调整</span></div>
+    <table class="pair-table">
+      <thead><tr><th>检查耳</th><th>形态</th><th>ECV<small>mL</small></th><th>TPP<small>daPa</small></th><th>Ytm<small>mmho</small></th><th>TW<small>daPa</small></th></tr></thead>
+      <tbody>{ears.map((ear,i)=><tr><th scope="row"><button data-record={i}>{ear}</button></th><td></td><td></td><td></td><td></td><td></td></tr>)}</tbody>
+    </table>
+    <div class="between">
+      <p id="calc"></p>
+      <a id="to-oae" href={url('lab/virtual-oae')+'#screen'} target="_blank" rel="noopener" hidden>带着当前鼓室图练习 OAE ↗</a>
+    </div>
+  </section>
+  <section class="results" data-show="reflex" hidden>
+    <div class="between"><h2>反射阈记录 · dB HL</h2><button id="reflex-csv">导出试次 CSV ↓</button></div>
+    <table class="matrix">
+      <thead><tr><th>激发 → 探测</th>{frequencies.map(f=><th>{f} Hz</th>)}</tr></thead>
+      <tbody>{routes.map(({stim,probe},r)=><tr>
+        <th scope="row">{ears[stim][0]} → {ears[probe][0]} <span>{stim===probe?'同侧':'对侧'}</span></th>
+        {frequencies.map((_,i)=><td><button data-route={r*3+i}>—</button></td>)}
+      </tr>)}</tbody>
+    </table>
+    <p>点击单元格切换记录。NR 表示在本题上限 100 dB HL 两次未检出。进行中的数字表示试次数。</p>
+    <p id="trial-log"></p>
+  </section>
+  <section class="results" id="review" hidden>
+    <h2>本轮回顾</h2><ol id="review-list"></ol>
+  </section>
+  <section class="guide">
+    <h2>试一试</h2>
+    <div class="cards">{questions.map(([title,body,id,action])=><article><h3>{title}</h3><p>{body}</p><a href={'#'+id}>{action} ↑</a></article>)}</div>
+    <details>
+      <summary>怎样读鼓室图和四个指标？</summary>
+      <p>横轴为相对环境的耳道静压，纵轴为声导纳。点击曲线查看局部读数。模拟扫压从 +200 到 −400 daPa，每隔 5 daPa 显示一个点。动画速度仅为演示。漏气和堵塞示例均按无效测量处理。恢复密闭良好后可重新扫压。</p>
+      <p>成人 226 Hz 低频近似下，等效耳道容积 ECV 的 mL 数值与耳道声导纳的声学 mmho 数值近似对应。这里把已知的耳道贡献作为基线，假设耳道与中耳导纳同相。补偿峰静态导纳 Ytm（常称静态声顺）取原始峰值减基线。TPP 是峰值对应的耳道静压，TW 是补偿峰高一半处的压力跨度。</p>
+      <p>单峰使用高斯模型，σ 控制展宽，TW 约为 2.355σ。把峰高设为零可模拟平坦图。这时 TPP、Ytm 和 TW 均记为无法确定。A、As、Ad、B、C 只描述示例形态。自定义参数不自动生成临床分类。不能据此确定疾病，也不能将成人模式用于婴儿。</p>
+    </details>
+    <details>
+      <summary>声反射的曲线和判定规则</summary>
+      <p>同侧表示激发耳与探测耳相同，对侧表示二者不同。时间图用负向偏转表示导纳下降，阴影表示 300 至 1,000 ms 的模拟激发窗口。数值为模型设定的变化幅度，图上叠加了轻微的基线起伏。</p>
+      <p>练习将变化幅度达到 0.020 mmho 记为一次检出。同一级需两次检出并在低 5 dB 处未检出，才确认本题反射阈。演示会补充完成判定所需的试次。上限两次未检出记为 NR。未检出不能单独定位病变。本题的信号、步长、上限和判据只用于模拟练习。</p>
+    </details>
+    <details>
+      <summary>模型、来源与数据保存</summary>
+      <p>鼓室图沿用<a href={asset('figures/acoustic-immittance-tympanometry/02-tympanogram.svg')} target="_blank" rel="noopener">词条图 2</a>的高斯教学模型。宽带图使用<a href={asset('figures/acoustic-immittance-tympanometry/04-wideband-pressure.svg')} target="_blank" rel="noopener">图 4</a>的假设，归一化刚度等于 1 加上压差除以 180 daPa 后的平方。压差为零时共振频率为 1 kHz。</p>
+      <p>参考 <a href="https://www.asha.org/policy/rp1988-00027/">ASHA 鼓室测量教程</a>和 <a href="https://www.thebsa.org.uk/wp-content/uploads/2026/11/BSA-Recommended-Procedure-Tympanometry-and-ART-Nov-2026-minor-revision.pdf">BSA 鼓室测量与声反射指导资料</a>。本页为数值教学模拟，不提供个人检查、诊断或设备操作建议。</p>
+      <p>进度只保留在本页，刷新后清空。曲线 CSV 包含当前耳的完整扫压数据及指标，试次 CSV 包含当前声反射示例中所有做过的耳别和频率。</p>
+    </details>
+  </section>
+  <nav class="related" aria-label="关联词条"><h2>关联词条</h2>
+    {immittance.readings.map(r=><a href={url('concepts/'+r.slug)}>{r.title} ↗</a>)}
+  </nav>
+</div>
+</BaseLayout>
+<script>
+  import { initImmittance } from '../../scripts/immittance';
+  initImmittance();
+</script>

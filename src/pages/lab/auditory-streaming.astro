@@ -1,0 +1,78 @@
+---
+import ExperimentLayout from '../../layouts/ExperimentLayout.astro';
+import LabRange from '../../components/LabRange.astro';
+import LabChoices from '../../components/LabChoices.astro';
+---
+<ExperimentLayout slug="auditory-streaming">
+  <Fragment slot="display">
+    <div class="plot-title">A – B – A – 空拍 <span>横轴为时间 / ms</span></div>
+    <canvas role="img" aria-label="重复音组的两种读法。上图按照发生顺序排列三个音，下图按高低音分成两行，两图共享播放指针。"></canvas>
+    <p class="caption">上下是同一组声音。每个音长 65 ms，末尾空一拍，再从 A 开始。</p>
+    <div class="stats" aria-live="polite">
+      <span>低音 A<b>400 Hz</b></span>
+      <span>高音 B<b id="high"></b></span>
+      <span>每组时长<b id="group"></b></span>
+    </div>
+  </Fragment>
+  <Fragment slot="adjust">
+    <div class="control-title"><h2>交替音序列</h2><button class="reset">复位</button></div>
+    <LabChoices label="对照条件" choices={[
+      ['近而慢',{gap:2,onset:220}],['远而快',{gap:12,onset:90}]
+    ]}/>
+    <LabRange id="gap" label="频率间隔" min={1} max={18} value={7} unit=" 半音"/>
+    <LabRange id="onset" label="相邻拍起始间隔" min={80} max={250} step={10} value={140} unit=" ms"/>
+    <div>
+      <button class="play">试听循环 · 约 10 秒</button>
+      <p role="status">请先调低音量。可以闭眼听，再对照两种分组。</p>
+    </div>
+  </Fragment>
+  <p>先选“近而慢”，数每组的三个音。再选“远而快”，尝试只跟随高音 B。保持这一组参数重听，观察从开始到结束，分组感有没有改变。</p>
+  <details>
+    <summary>如果听成两条声流，各自的节奏是什么？</summary>
+    <p>A 每隔两拍出现一次，B 每隔四拍出现一次。听成一个整体时，三个音后面接一个空拍。两种听法来自相同的物理序列，注意方向和持续聆听的时间也会影响分组。</p>
+  </details>
+  <p class="hint">这里播放两个固定频率的等幅纯音，带短暂起止渐变。下图纵向间距随半音差改变。较大的频差和较快的速率通常有利于分离，个体体验可以不同，本演示没有标准答案。</p>
+</ExperimentLayout>
+<style>
+  .caption{color:#ced3ea;font-size:13px}
+  canvas{height:245px!important}
+</style>
+<script>
+  import { streaming } from '../../lib/listening-labs';
+  import { controls,value,write } from '../../scripts/lab-controls';
+  import { label,line,plot,mint,lilac,gold } from '../../scripts/lab-plot';
+  import { listen } from '../../scripts/lab-listen';
+  let demo=streaming(value('gap'),value('onset'));
+  let time:number|null=null;
+  const draw=plot(document.querySelector('.display canvas')!, (ctx,w,h)=>{
+    const step=value('onset'),left=12,dx=(w-left-18)/4;
+    const width=dx*demo.toneLength/demo.step;
+    const separation=30+value('gap')*2.5;
+    label(ctx,'按先后顺序听',0,10,'left');
+    label(ctx,'分别跟随 A 或 B',0,94,'left');
+    for(let i=0;i<=4;i++){
+      const x=left+i*dx;
+      line(ctx,x,29,x,75);
+      line(ctx,x,113,x,h-26);
+      label(ctx,String(step*i),x,h-9);
+      if(i>=3) continue;
+      const high=i===1, color=high?lilac:mint;
+      for(const center of [51,165+(high?-1:1)*separation/2]){
+        ctx.fillStyle=color;
+        ctx.fillRect(x,center-11,width,22);
+        label(ctx,high?'B':'A',x+width/2,center,'center','#161830');
+      }
+    }
+    if(time!==null) {
+      const x=left+dx*time/demo.step;
+      for(const [a,b] of [[26,78],[110,h-23]]) line(ctx,x,a,x,b,gold);
+    }
+  });
+  const sound=listen(()=>demo.signal,t=>{time=t;draw();});
+  controls(reset=>{
+    demo=streaming(value('gap'),value('onset'));
+    write('high',Number(demo.b.toFixed(1))+' Hz');
+    write('group',value('onset')*4+' ms');
+    draw();sound(reset);
+  });
+</script>

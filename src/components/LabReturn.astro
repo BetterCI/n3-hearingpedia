@@ -1,0 +1,20 @@
+---
+import { lessons } from '../lib/film-lessons';
+const matching = lessons.filter(f => f.labUrl?.split('?')[0] === Astro.url.pathname);
+---
+{matching.length > 0 && <div class="lab-return container" data-pagefind-ignore>
+  {matching.map(f => <aside data-lesson={f.slug} hidden>
+    <div><a href={f.watch}>← 回看《{f.title}》</a><span>{f.task}</span></div>
+    <a href={f.read}>回到词条读原理 →</a>
+  </aside>)}
+</div>}
+<script>
+  const source = new URLSearchParams(location.search).get('film');
+  for (const section of document.querySelectorAll<HTMLElement>('[data-lesson]')) {
+    section.hidden = section.dataset.lesson !== source;
+  }
+</script>
+<style>
+  aside:not([hidden]){margin:18px 0 4px;padding:14px 18px;background:#eeebfa;display:flex;align-items:center;flex-wrap:wrap;gap:10px 22px;border-radius:10px;font-size:13px;color:#373049}
+  div>aside>div{flex:1 1 430px}span{display:block;margin-top:4px}a{color:#593f9d;font-weight:600}a:hover{text-decoration:underline}
+</style>

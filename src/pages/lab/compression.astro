@@ -1,0 +1,78 @@
+---
+import ExperimentLayout from '../../layouts/ExperimentLayout.astro';
+import LabRange from '../../components/LabRange.astro';
+import LabChoices from '../../components/LabChoices.astro';
+import { asset, url } from '../../lib/paths';
+---
+<ExperimentLayout slug="compression">
+  <Fragment slot="display">
+    <div class="plot-title">声级随时间的变化 <span>dB SPL · ms</span></div>
+    <canvas role="img" aria-label="输入在 200 毫秒时从 50 升至 80 分贝，600 毫秒时回落。比较稳态目标与动态输出，竖线标出 700 毫秒。"></canvas>
+    <div class="legend"><span>输入声级</span><span>稳态输出目标</span><span>动态输出</span></div>
+    <div class="stats" aria-live="polite">
+      <span>稳态输出差<b id="spread"></b></span>
+      <span>响声末增益<b id="low-gain"></b></span>
+      <span>回落 100 ms 后增益<b id="gain"></b></span>
+    </div>
+  </Fragment>
+  <Fragment slot="adjust">
+    <div class="control-title"><h2>单频带增益</h2><button class="reset">复位</button></div>
+    <LabRange id="ratio" label="压缩比" unit=" ∶ 1" min={1} max={5} step={.5} value={2} />
+    <LabRange id="attack" label="启动时间常数" unit=" ms" min={1} max={100} value={5} />
+    <LabRange id="release" label="恢复时间常数" unit=" ms" min={10} max={800} step={10} value={50} />
+    <LabChoices label="对照词条图 2" choices={[
+      ['快恢复',{ratio:2,attack:5,release:50}],['慢恢复',{ratio:2,attack:5,release:500}]
+    ]}/>
+    <p class="hint">橙线在输入回落后 100 ms 处。此时的增益距离原来的 30 dB 还差多少？</p>
+  </Fragment>
+  <p>切换快、慢恢复，观察输入回落后的绿色曲线。再把压缩比调到 1 ∶ 1，尝试改变启动和恢复时间常数。</p>
+  <p>在<a href={url('lab/virtual-hearing-aid')}>虚拟助听器实验室</a>中，把压缩应用到六个频带，试听处理前后的同一句话。</p>
+  <details>
+    <summary>为什么 1 ∶ 1 时调节时间常数没有效果？</summary>
+    <p>本例固定拐点为 50 dB SPL，拐点以下增益为 30 dB。压缩比为 1 ∶ 1 时，高低两段都需要相同的增益。改为 2 ∶ 1 后，输入升高 30 dB，稳态输出只升高 15 dB。增益从 30 dB 降到 15 dB 后，恢复速度就会影响随后的轻声。</p>
+  </details>
+  <p class="hint">沿用<a href={asset('code/wide-dynamic-range-compression/demo.py')}>词条的单拐点模型</a>，直接给定输入声级并在分贝域对增益作一阶平滑。图中是计算值，无音频输出。时间常数与标准测试中的启动、恢复时间定义不同，不能用作个人验配参数。</p>
+</ExperimentLayout>
+<style>
+  .legend{display:flex;gap:6px 16px;flex-wrap:wrap;font-size:12px}
+  .legend span:before{content:"";display:inline-block;width:12px;border-top:2px solid #b2a3ff;margin-right:5px;vertical-align:middle}
+  .legend span:nth-child(2):before{border-top:2px dashed white}
+  .legend span:last-child:before{border-color:#79ead7}
+</style>
+<script>
+  import { compression } from '../../lib/device-labs';
+  import { controls,value,write } from '../../scripts/lab-controls';
+  import { label, line, plot, mint, lilac, gold } from '../../scripts/lab-plot';
+  const at=(t:number)=>compression(t,value('ratio'),value('attack'),value('release'));
+  const draw=plot(document.querySelector('.display canvas')!, (ctx,w,h)=>{
+    const x=(t:number)=>32+t/1600*(w-51), y=(level:number)=>10+(110-level)/70*(h-38);
+    for(const db of [40,50,65,80,95,110]){
+      line(ctx,x(0),y(db),x(1600),y(db));
+      label(ctx,String(db),25,y(db),'right');
+    }
+    for(const t of [0,200,600,1000,1600]){
+      line(ctx,x(t),10,x(t),h-28);
+      label(ctx,String(t),x(t),h-10);
+    }
+    for(const [key,color] of [['level',lilac],['target','#fff'],['output',mint]] as const){
+      ctx.strokeStyle=color;
+      ctx.lineWidth=key==='target'?1.5:2;
+      ctx.setLineDash(key==='target'?[4,5]:[]);
+      ctx.beginPath();
+      for(let t=0;t<=1600;t++) {
+        if(t===200 || t===600) ctx.lineTo(x(t),y(at(t-.001)[key]));
+        ctx.lineTo(x(t),y(at(t)[key]));
+      }
+      ctx.stroke();
+    }
+    line(ctx,x(700),10,x(700),h-28,gold);
+    ctx.fillStyle=gold;
+    ctx.beginPath();ctx.arc(x(700),y(at(700).output),4,0,2*Math.PI);ctx.fill();
+  });
+  controls(()=>{
+    write('spread',(30/value('ratio')).toFixed(1)+' dB');
+    write('low-gain',at(600).gain.toFixed(1)+' dB');
+    write('gain',at(700).gain.toFixed(1)+' dB');
+    draw();
+  });
+</script>

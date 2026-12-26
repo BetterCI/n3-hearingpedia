@@ -1,0 +1,179 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { realEar } from '../../data/real-ear';
+import { bands, levels, exercises, toneBands, tolerance } from '../../lib/real-ear';
+import { url, asset } from '../../lib/paths';
+import '../../styles/real-ear.css';
+
+const views=[
+  ['speech','言语映射'],['gains','响应与增益'],['probe','探管与驻波'],['recd','RECD 换算']
+];
+const bandName=(n:number)=>n>=1000?n/1000+'k':String(n);
+const cards=[
+  {key:'gains',title:'助听增益为什么比插入增益大？',desc:'用同一参考输入比较未助听和助听状态。图 1 的 2 kHz 示例中，未助听响应已比输入高 9 dB。',action:'比较两种增益'},
+  {key:'probe',title:'6 kHz 的低谷会移动吗？',desc:'保持信号不变，移动理想管道中的取样点。图 2 演示反射怎样影响局部声压。',action:'移动取样点'},
+  {key:'recd',title:'同样的耦合腔读数，耳内一样吗？',desc:'把同一读数分别加上 P、Q 的真耳与耦合腔差值，再从同一耳内目标反推。对应图 4。',action:'试算两个方向'},
+];
+const figures=['01-responses-and-gains','02-probe-position','03-multiple-input-levels','04-recd-transform'];
+---
+<BaseLayout title={realEar.title+' · Labs'} description={realEar.intro}>
+<div class="container rem" id="rem">
+  <nav class="between" aria-label="实验室导航"><a href={url('lab')+'#platforms'}>← 综合实验室</a>
+    <a href={url('lab/virtual-hearing-aid')} target="_blank" rel="noopener">虚拟助听器实验室 ↗</a>
+  </nav>
+  <header>
+    <h1>{realEar.title}</h1>
+    <p>从耳内声压曲线看助听器的输出怎样随频率和声级变化。全程使用教学数据，不采集或播放声音。</p>
+  </header>
+  <noscript>请启用 JavaScript 进行互动练习。</noscript>
+  <nav class="views" aria-label="实验项目">
+    {views.map(([key,title],i)=><a id={key} href={'#'+key} data-page={key} aria-current={i===0?'page':undefined}>{title}</a>)}
+  </nav>
+  <div class="station">
+    <section class="scope" aria-label="模拟曲线">
+      <div class="between plot-head">
+        <h2 id="plot-title">真耳助听响应</h2>
+        <div class="segments" data-show="speech" role="group" aria-label="言语总输入声级，dB SPL">
+          {levels.map((v,i)=><button data-level={i} aria-pressed={i===0?'true':'false'}>{v} dB</button>)}
+        </div>
+        <div class="segments" data-show="gains" role="group" aria-label="显示指标" hidden>
+          <button data-plot="response" aria-pressed="true">响应</button><button data-plot="gain" aria-pressed="false">增益</button>
+        </div>
+        <div class="segments" data-show="probe" role="group" aria-label="观察方式" hidden>
+          <button data-axis="hz" aria-pressed="true">随频率</button><button data-axis="mm" aria-pressed="false">随距离</button>
+        </div>
+        <span data-show="recd" hidden>1,000 Hz · 相容耦合</span>
+      </div>
+      <div id="legend"></div>
+      <svg id="rem-plot" role="img" aria-labelledby="plot-title plot-description"></svg>
+      <p class="sr-only" id="plot-description"></p>
+      <div id="fig-details" class="between">
+        <span id="plot-note"></span>
+        <div data-show="speech" class="switches">
+          <label><input type="checkbox" id="original"/>调整前</label>
+          <label><input type="checkbox" id="threshold" checked/>听阈</label>
+        </div>
+      </div>
+      <div id="readings"></div>
+    </section>
+    <section class="settings">
+      <div data-show="speech">
+        <div class="between top">
+          <label for="exercise">练习</label>
+          <select id="exercise">{exercises.map((ex,i)=><option value={i}>{i+1}　{ex.title}</option>)}</select>
+          <button data-reset>复位</button>
+        </div>
+        <p id="goal"></p>
+        <div class="between"><h2 id="frequency">4,000 Hz</h2><span class="chip" id="difference"></span></div>
+        <div class="band-row" role="group" aria-label="选择频率，Hz">
+          {bands.map((f,i)=><button data-hz={i} aria-label={f+' Hz'}>{bandName(f)}</button>)}
+        </div>
+        <div class="control">
+          <div class="between"><label for="offset">整带平移</label><output for="offset"></output></div>
+          <input type="range" id="offset" min="-10" max="10" value="0" step="1"/>
+          <div class="between ends"><span>−10 dB</span><span>三个声级一起移动</span><span>+10 dB</span></div>
+        </div>
+        <div class="control">
+          <div class="between"><label for="balance">强弱声平衡</label><output for="balance"></output></div>
+          <input type="range" id="balance" min="-4" max="4" value="0" step="1"/>
+          <div class="between ends"><span>拉大差距</span><span>65 dB 保持不变</span><span>缩小差距</span></div>
+        </div>
+        <div class="tip" id="feedback" role="status"></div>
+        <div class="between actions"><button id="undo" disabled>撤销</button><button id="clear-band">清零本带</button><button id="next" class="solid">定位最大偏差</button></div>
+      </div>
+      <div data-show="gains" hidden>
+        <div class="between top"><h2>逐频纯音 · 线性模型</h2><button data-reset>复位</button></div>
+        <p>选取一个频率，核对同一输入下的响应。提高参考声级后，哪些量保持不变？</p>
+        <div class="band-row" role="group" aria-label="纯音频率，Hz">
+          {toneBands.map((f,i)=><button data-tone={i} aria-label={f+' Hz'}>{bandName(f)}</button>)}
+        </div>
+        <div class="control">
+          <div class="between"><label for="input-level">参考输入</label><output for="input-level"></output></div>
+          <input type="range" id="input-level" min="45" max="75" step="1" value="65"/>
+        </div>
+        <div class="control">
+          <div class="between"><label for="device">助听增益调整</label><output for="device"></output></div>
+          <input type="range" id="device" min="-10" max="10" step="1" value="0"/>
+        </div>
+        <div class="math" id="gain-math"></div>
+        <p>REUG 与 REAG 都以输入为参照。插入增益 REIG 再扣除未助听增益。这里逐频输入纯音，和言语总声级的含义不同。</p>
+      </div>
+      <div data-show="probe" hidden>
+        <div class="between top"><h2>理想管道内的取样点</h2><button data-reset>复位</button></div>
+        <p>移动取样点，观察入射波与反射波叠加形成的低谷。切换横轴可以固定频率，沿管道查看声压。</p>
+        {[
+          ['distance','距模型负载',0,30,0.1,14.3],
+          ['probe-freq','观察频率',500,10000,50,6000],
+          ['reflection','反射系数',0,.95,.05,.8]
+        ].map(([id,name,min,max,step,value])=><div class="control">
+          <div class="between"><label for={String(id)}>{name}</label><output for={String(id)}></output></div>
+          <input type="range" id={String(id)} min={min} max={max} step={step} value={value}/>
+        </div>)}
+        <div class="tip" id="notch"></div>
+        <p>距离只表示模型坐标。此模拟不提供真实耳操作位置或安全距离。</p>
+      </div>
+      <div data-show="recd" hidden>
+        <div class="between top"><h2>真耳与耦合腔差值</h2><button data-reset>复位</button></div>
+        <p>调节 P、Q 的 RECD，比较两个方向的换算。两组数据仅为 1 kHz 算例。</p>
+        {[
+          ['coupler','耦合腔读数',55,95,80],['ear-target','耳内目标',65,105,92],
+          ['recd-p','P 组 RECD',-5,20,5],['recd-q','Q 组 RECD',-5,20,12]
+        ].map(([id,name,min,max,value])=><div class="control">
+          <div class="between"><label for={String(id)}>{name}</label><output for={String(id)}></output></div>
+          <input type="range" id={String(id)} min={min} max={max} step="1" value={value}/>
+        </div>)}
+        <p>假设声源、耦合和校准条件相容。RECD 随频率变化，不能把这里的差值直接套到其他频率或其他设备上。</p>
+      </div>
+    </section>
+  </div>
+  <section class="results" data-show="speech">
+    <div class="between summary">
+      <div><h2>三种输入下的偏差</h2><p>响应减目标，单位 dB。点击数字定位频带与声级。</p></div>
+      <div class="metrics">
+        <span>达标点数<b id="hits"></b></span>
+        <span>均方根误差<b id="rms"></b></span>
+        <span>平均偏差<b id="mean"></b></span>
+      </div>
+      <button id="export">导出 CSV ↓</button>
+    </div>
+    <table class="matrix">
+      <thead><tr><th scope="col">输入</th>{bands.map(f=><th scope="col">{bandName(f)}<span> Hz</span></th>)}</tr></thead>
+      <tbody>{levels.map((v,j)=><tr><th scope="row">{v}<span> dB</span></th>
+        {bands.map((f,i)=><td><button data-cell={j+'-'+i} aria-label={v+' dB SPL，'+f+' Hz'}>—</button></td>)}
+      </tr>)}</tbody>
+    </table>
+    <div class="between key"><span><i class="under"></i>低于目标范围　<i class="ok"></i>范围内　<i class="over"></i>高于目标范围</span>
+      <span>练习范围 ±{tolerance} dB，仅供本题评分。</span></div>
+  </section>
+  <section class="guide">
+    <h2>对照《真耳测量》的四幅图</h2>
+    <div class="cards">{cards.map(c=><article>
+      <h3>{c.title}</h3><p>{c.desc}</p><a href={'#'+c.key}>{c.action} ↑</a>
+    </article>)}</div>
+    <details>
+      <summary>图 3 的言语映射怎么计算？</summary>
+      <p>本例选取六个三分之一倍频程频带。输入为 55、65 或 75 dB SPL 的言语样信号，依次加上 −10、−11、−16、−21、−26、−30 dB 得到各带输入。65 dB 输入时的教学目标增益分别为 12、18、27、34、42、44 dB。总输入每增加 10 dB，目标响应增加 5 dB。</p>
+      <p>练习 1 使用图 3 的假设响应，其余练习改变初始偏差。整带平移让三个声级的响应同增同减。平衡设为 +1 dB 时，轻声增加 1 dB，强声减少 1 dB，普通声保持不变。这里直接调整教学响应，无法据此设置真实设备的通道参数。</p>
+      <p>18 个点按相同权重计分。均方根误差是偏差平方取平均后开方，平均偏差保留正负方向。达到本题范围只说明响应接近教学目标，无法判断言语理解、佩戴舒适度或最大输出。听阈为假设的耳内声压级。这里没有使用个人听力图、临床处方算法或实测言语。</p>
+    </details>
+    <details>
+      <summary>图 1、图 2 和图 4 用了哪些假设？</summary>
+      <p>图 1 保持未助听增益和助听增益与输入声级无关。助听响应 REAR 减去同一输入和位置下的未助听响应 REUR，可得插入增益 REIG。</p>
+      <p>图 2 用一维无损管道，声速 343 m/s，负载反射系数为非负实数。以负载处总声压作基准。有反射时，第一个低谷距负载四分之一波长。将反射系数设为 0，位置差异消失。</p>
+      <p>图 4 用相容条件下的简化模型。耳内估计值等于耦合腔读数加 RECD，反推耦合腔目标则从耳内目标减去 RECD。P、Q 均为虚构条件。</p>
+    </details>
+    <details>
+      <summary>词条原图、资料与练习记录</summary>
+      <p>图示和算例来自本站<a href={url('concepts/real-ear-measurement')}>《真耳测量》</a>。{figures.map((f,i)=><a href={asset('figures/real-ear-measurement/'+f+'.svg')} target="_blank" rel="noopener"> 图 {i+1} ↗ </a>)}</p>
+      <p>可参阅 <a href="https://www.thebsa.org.uk/wp-content/uploads/2023/10/REMS-2018.pdf">BSA 探管测量指导资料（2018）</a>和<a href="https://pubmed.ncbi.nlm.nih.gov/19603858/">探管测量中的驻波研究</a>。练习数据只保留在当前页面。切换实验或题目会保留调整，复位只影响当前项目。CSV 导出当前题目的 18 个点。</p>
+    </details>
+  </section>
+  <nav class="related" aria-label="关联词条"><h2>关联词条</h2>
+    {realEar.readings.map(r=><a href={url('concepts/'+r.slug)}>{r.title} ↗</a>)}
+  </nav>
+</div>
+</BaseLayout>
+<script>
+  import { initRealEar } from '../../scripts/real-ear';
+  initRealEar();
+</script>

@@ -1,0 +1,102 @@
+---
+import ExperimentLayout from '../../layouts/ExperimentLayout.astro';
+import LabRange from '../../components/LabRange.astro';
+import LabChoices from '../../components/LabChoices.astro';
+---
+<ExperimentLayout slug="missing-fundamental">
+  <Fragment slot="display">
+    <div class="plot-title">谐波谱与合成波形 <span>横轴分别为 Hz 和 ms</span></div>
+    <canvas role="img" aria-label="上图显示保留的谐波分量，下图显示合成波形并标出最短重复周期。"></canvas>
+    <div class="stats" aria-live="polite">
+      <span>最低谱线<b id="lowest"></b></span>
+      <span>重复频率<b id="repeat"></b></span>
+      <span>最短周期<b id="cycle"></b></span>
+    </div>
+  </Fragment>
+  <Fragment slot="adjust">
+    <div class="control-title"><h2>选择谐波</h2><button class="reset">复位</button></div>
+    <input type="hidden" id="mask" value="254"/>
+    <LabChoices label="复现《消失的基频》 · 200 Hz" choices={[
+      ['A · H1–4',{base:200,mask:15}],['B · H2–4',{base:200,mask:14}],['C · H2、H4',{base:200,mask:10}]
+    ]}/>
+    <LabChoices label="比较条件"  choices={[
+      ['全保留',{mask:255}],['去基频',{mask:254}],['仅偶次',{mask:170}],['仅基频',{mask:1}]
+    ]}/>
+    <div>
+      <div class="partials" role="group" aria-label="开关各次谐波">
+        {Array.from({length:8},(_,i)=><button aria-label={'第 '+(i+1)+' 次谐波'} data-partial={i}>H{i+1}</button>)}
+      </div>
+      <p id="selection" class="hint"></p>
+    </div>
+    <LabRange id="base" label="参考基频" min={100} max={350} step={10} value={200} unit=" Hz"/>
+    <div>
+      <button class="play">试听复合音 · 4 秒</button>
+      <p role="status">请先调低音量。播放时可逐个开关谐波。</p>
+    </div>
+  </Fragment>
+  <details>
+    <summary>片中的 B 和 C 最低谱线都是 400 Hz，重复周期也一样吗？</summary>
+    <p>B 还保留了 600 Hz 分量，三个分量每 5 ms 同时回到起点。C 只剩 400 Hz 和 800 Hz，每 2.5 ms 就重复一次。试着对比两次试听和图上的阴影宽度。</p>
+  </details>
+  <p>从 200 Hz 开始，先听“全保留”，再听“去基频”。留意音色和音高是否一起改变。随后选“仅偶次”，对照最低谱线和重复频率。</p>
+  <details>
+    <summary>最低谱线同为 400 Hz，两种波形为什么有不同的周期？</summary>
+    <p>保留 H2 至 H8 时，谐波序号的最大公因数为 1，合成波形每 5 ms 重复一次。只留 H2、H4、H6、H8 时，最大公因数变成 2，周期缩短到 2.5 ms。两次最低谱线都在 400 Hz。</p>
+  </details>
+  <p class="hint">各分量等幅、初相位相同，试听按分量数调整稳态均方根幅度。橙色阴影标出一个最短周期。读数描述物理周期性，你实际感到的音高还可能受听音条件和谐波可分辨性影响。</p>
+</ExperimentLayout>
+<style>
+  .partials{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-bottom:8px}
+  .partials button:disabled{opacity:1;cursor:default}
+  canvas{height:275px!important}
+</style>
+<script>
+  import { complexTone,periodicity } from '../../lib/listening-labs';
+  import { controls,input,value,write } from '../../scripts/lab-controls';
+  import { label,line,plot,curve,mint,lilac,gold } from '../../scripts/lab-plot';
+  import { listen } from '../../scripts/lab-listen';
+  const buttons=Array.from(document.querySelectorAll<HTMLButtonElement>('[data-partial]'));
+  const active=()=>buttons.map((_,i)=>i+1).filter(k=>value('mask') & (1<<(k-1)));
+  const sound=listen(()=>complexTone(value('base'),active()));
+  const draw=plot(document.querySelector('.display canvas')!, (ctx,w,h)=>{
+    const partials=active(),f0=value('base'),repeat=f0*periodicity(partials);
+    const baseline=h*.34,mid=h*.73;
+    label(ctx,'等幅谱线 · Hz',0,9,'left',mint);
+    line(ctx,0,baseline,w,baseline);
+    buttons.forEach((_,i)=>{
+      const x=(i+.5)*w/8;
+      const present=partials.includes(i+1);
+      ctx.fillStyle=present?mint:'#777897';
+      ctx.fillRect(x-3,baseline,present?6:4,present?-h*.21:-3);
+      label(ctx,String(f0*(i+1)),x,baseline+15,'center',present?mint:undefined);
+    });
+    label(ctx,'合成波形 · ms',0,h*.5,'left',lilac);
+    const left=9,width=w-20;
+    const maxT=2/f0;
+    const end=left+width/(maxT*repeat);
+    ctx.fillStyle=gold+'1c';
+    ctx.fillRect(left,mid-h*.15,end-left,h*.3);
+    line(ctx,left,mid-h*.15,left,mid+h*.15,gold);
+    line(ctx,end,mid-h*.15,end,mid+h*.15,gold);
+    line(ctx,left,mid,left+width,mid);
+    curve(ctx,left,width,x=>mid-h*.14*partials.reduce((sum,k)=>sum+Math.sin(4*Math.PI*k*x),0)/partials.length,lilac);
+    for(let i=0;i<=4;i++) label(ctx,String(Number((1000*maxT*i/4).toFixed(2))),left+i*width/4,h-9,i===4?'right':'center');
+  });
+  if (new URLSearchParams(location.search).get('film') === 'pitch-perception') input('mask').value='15';
+  const refresh=controls(reset=>{
+    const parts=active(),f0=value('base'),repeat=f0*periodicity(parts);
+    buttons.forEach((btn,i)=>{
+      btn.setAttribute('aria-pressed',String(parts.includes(i+1)));
+      btn.disabled=parts.length===1 && parts[0]===i+1;
+    });
+    write('selection','保留 '+parts.length+' 个分量。H1 是参考基频，至少保留一个分量。');
+    write('lowest',parts[0]*f0+' Hz');
+    write('repeat',repeat+' Hz');
+    write('cycle',Number((1000/repeat).toFixed(2))+' ms');
+    draw();sound(reset);
+  });
+  buttons.forEach((btn,i)=>btn.onclick=()=>{
+    input('mask').value=String(value('mask')^(1<<i));
+    refresh();
+  });
+</script>

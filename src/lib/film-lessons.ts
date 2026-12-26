@@ -1,0 +1,53 @@
+import { filmAnchor, filmCatalog } from '../data/film-catalog';
+import { labCatalog } from '../data/lab-catalog';
+import { url } from './paths';
+
+// A listening prompt is always available, including for films without a matching simulation.
+const activities: Record<string, {lab?: string; task: string}> = {
+  'auditory-scene-analysis': { lab: 'auditory-streaming', task: '先让高低音慢速交替，再加快速度。你从什么时候开始听到两条声流？' },
+  'auditory-attention': { lab: 'cocktail', task: '保持信噪比不变，改变两个声源的相对位置。哪种设置更容易跟住目标说话人？' },
+  'masking': { lab: 'masking-time', task: '把目标音从噪声中移到噪声结束之后，记录判断如何改变。' },
+  'listening-effort': { lab: 'cocktail', task: '分别记录听对的关键词数和主观费力程度。两者总是一起变化吗？' },
+  'spatial-hearing': { lab: 'spatial-hearing', task: '先只改到达时间差，再加入相反方向的声级差。你觉得声音移到了哪一边？' },
+  'room-acoustics': { lab: 'room', task: '固定房间大小，只调混响时间。哪两个词之间的停顿最先听不清？' },
+  'speech-intelligibility': { lab: 'speech-bands', task: '分别关闭低、中、高频带。记录同一句话里哪些声音最难辨认。' },
+  'auditory-illusion': { lab: 'continuity', task: '交替播放静默中断、噪声填补和连续音。指出哪一段在物理上没有目标音。' },
+  'timbre-perception': { lab: 'timbre', task: '保持基频不变，分别改变起音和高次谐波。哪项更影响你对乐器的判断？' },
+  'pitch-perception': { lab: 'missing-fundamental', task: '依次切换片中的 A、B、C 三种组合。试听后再看频谱，比较最低谱线、重复周期和听到的音高。' },
+  'music-perception': { task: '回看片段，标出旋律听起来相同而音色有变化的时刻。你靠什么认出了这段旋律？' },
+  'comparative-hearing': { lab: 'echolocation', task: '调整反射面距离，先猜回声会延迟多久，再对照模型读数。' },
+  'otoacoustic-emissions': { lab: 'virtual-oae', task: '进入 DPOAE 频点，比较不同频点的信号与噪声底。用一句话说明图上比较的是哪两个量。' },
+  'auditory-brainstem-response': { lab: 'abr', task: '增加叠加次数，再把目标波形幅度设为零。比较两幅图上看似有规律的峰。' },
+  'shepard-scale': { lab: 'shepard', task: '尝试指出循环从哪里重新开始，再对照图中的频率轨迹。' },
+  'speech-perception': { lab: 'local-reversal', task: '试着延长局部反转的时间窗。先听原句再听反转版本，理解有变化吗？' },
+  'pure-and-complex-tones': { lab: 'beats', task: '先猜两音相差 4 Hz 时每秒有几次起伏，再试听并计数。' },
+  'albert-bregman': { lab: 'auditory-streaming', task: '保持高低音的频差，改变速度。再用同一速度分别追踪高音和低音。' },
+  'basilar-membrane': { lab: 'basilar-membrane', task: '切换两个频率，先预测振动峰值的位置，再冻结画面对照。' },
+  'inner-hair-cell': { lab: 'transduction', task: '向相反方向移动相同距离，比较通道开放概率的变化幅度。' },
+  'tinnitus': { task: '用片中场景辨认环境声变化和人物主观描述。哪些信息只能由当事人描述？' },
+  'vocoder': { lab: 'vocoder', task: '在听到清晰原句前，记录 4、8、16 通道各能辨认的词。原句揭晓后再听，哪些词变得容易辨认？' },
+  'cochlear-implant': { lab: 'virtual-ci', task: '在同一段语音上只改通道选择，观察刺激图中哪些位置发生变化。' },
+  'auditory-plasticity': { task: '安排一条练过的句子和一条新句子，分别记录识别表现，讨论如何检验学习迁移。' },
+  'hearing-aid': { lab: 'virtual-hearing-aid', task: '对同一段语音只改一项压缩参数，听 A/B 差异并对照输入输出曲线。' },
+  'air-and-bone-conduction': { task: '用一段自己的录音描述说话和回听时的差异，再读气导与骨导的示意图。保留不录音的选项。' },
+  'spectrogram': { lab: 'spectrogram', task: '试着发一个从低到高的元音，观察语谱图上哪几条线在一起上滑。' },
+  'speech-audiometry': { lab: 'speech-bands', task: '用频带删减演示听到声音与认出词语的差别。你还能认出几个词？' },
+  'cochlear-implant-programming-and-mapping': { lab: 'electric-range', task: '固定包络，更换教学映射并观察输出范围。这个模型没有包含哪些个体信息？' },
+  'auditory-attention-decoding': { lab: 'eeg-tracking', task: '改变模拟噪声，观察相关峰位置。追问要判断正在注意哪段语音，还需比较哪些候选信号？' },
+};
+
+export const lessons = filmCatalog.map(film => {
+  const activity = activities[film.slug];
+  if (!activity) throw new Error('Missing film activity: ' + film.slug);
+  const lab = labCatalog.find(l => l.id === activity.lab);
+  if (activity.lab && !lab) throw new Error('Missing lab: ' + activity.lab);
+  const article = url('concepts/' + film.concept);
+  const labUrl = lab && url('lab/' + lab.id) + '?film=' + film.slug + (lab.id === 'virtual-oae' ? '#dp' : '');
+  return { ...film, task: activity.task, lab, labUrl, watch: article + '#' + filmAnchor(film), read: article + '#explanation' };
+});
+export type Lesson = typeof lessons[number];
+export function lessonFor(slug: string) {
+  const item = lessons.find(f => f.slug === slug);
+  if (!item) throw new Error('Unknown short film: ' + slug);
+  return item;
+}

@@ -3,17 +3,22 @@ import type { CollectionEntry } from 'astro:content';
 import { url } from '../lib/paths';
 import { kindLabels } from '../data/knowledge';
 import DepthBadge from './DepthBadge.astro';
+import { lessons } from '../lib/film-lessons';
+import { labCatalog } from '../data/lab-catalog';
 interface Props { concept: CollectionEntry<'concepts'>; }
 const { concept } = Astro.props;
 const { data } = concept;
+const films=lessons.filter(f=>f.concept===data.slug);
+const hasLab=films.some(f=>f.lab) || labCatalog.some(l=>l.readings.some(r=>r.slug===data.slug));
 ---
-<a class:list={['concept-card',{'in-depth-card':data.depth==='in-depth'}]} href={url(`concepts/${data.slug}`)}>
+<a data-film-ready={films.length?'yes':'no'} data-lab-ready={hasLab?'yes':'no'} class:list={['concept-card',{'in-depth-card':data.depth==='in-depth'}]} href={url(`concepts/${data.slug}`)}>
   <div class="card-meta"><span>{kindLabels[data.kind]}</span><DepthBadge depth={data.depth} /></div>
   <h3>{data.title}</h3><p class="english">{data.english}</p>
   <p class="card-description">{data.summary}</p>
-  <div class="card-bottom"><span>{data.references.length} 项参考来源</span><span aria-hidden="true">↗</span></div>
+  <div class="card-bottom"><span>{data.references.length} 项参考来源</span><span class="formats">{films.length>0 && <span>短片</span>}{hasLab && <span>实验</span>} <span aria-hidden="true">↗</span></span></div>
 </a>
 <style>
   .in-depth-card{border-top:3px solid #7ba99d}
   .card-meta{align-items:center;flex-wrap:wrap}
+  .formats{display:flex;gap:8px;color:#5e4997}.concept-card[hidden]{display:none}
 </style>

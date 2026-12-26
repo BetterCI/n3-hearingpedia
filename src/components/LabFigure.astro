@@ -1,0 +1,63 @@
+---
+import type { Lab } from '../data/labs';
+interface Props { slug: Lab['slug'] | 'spectrogram' | 'basilar-membrane' }
+const { slug } = Astro.props;
+const range = (n: number) => Array.from({length:n}, (_,i) => i);
+const line = (f: (x: number) => number) => 'M' + range(361).map(x => x + ',' + f(x).toFixed(1)).join(' ');
+const envelope = (x: number) => 33 - 22 * Math.cos(Math.PI * x / 60);
+const filter = (x: number, center: number) => {
+  const z = Math.abs(x - center) / 17;
+  return 130 - 105 * (1+z) * Math.exp(-z);
+};
+---
+<svg class={slug} viewBox="0 0 360 156" aria-hidden="true" preserveAspectRatio={['basilar-membrane','spectrogram'].includes(slug) ? 'xMidYMid slice' : 'none'}>
+  <path stroke="white" opacity=".08" fill="none" d="M0 18H360M0 48H360M0 78H360M0 108H360M0 138H360M30 0V156M90 0V156M150 0V156M210 0V156M270 0V156M330 0V156" />
+  {slug === 'auditory-filter' && <>
+    {[-2,-1,0,1,2].map(i => <path d={line(x=>filter(x,180+i*75))+'V130H0Z'} stroke="currentColor" stroke-width={i===0?2:1} fill="currentColor" fill-opacity=".12" opacity={1-.36*Math.abs(i)}/>)}
+    <path d="M180 25V130" stroke="#fff" stroke-dasharray="3 4" opacity=".65" />
+    <circle cx="180" cy="25" r="3.5" fill="#fff" />
+  </>}
+  {slug === 'temporal-envelope' && <>
+    <path d={line(x=>78+envelope(x)*Math.cos(Math.PI*x/3))} stroke="#a89aff" fill="none" stroke-width="1.5"/>
+    {[-1,1].map(sign => <path d={line(x=>78+sign*envelope(x))} stroke="currentColor" fill="none" stroke-width="2"/>)}
+  </>}
+  {slug === 'vocoder' && range(8).map(i => <g stroke="currentColor" stroke-linecap="round">
+    {range(66).map(j => <path d={`M${17.5+5*j} ${29+14*i}v1`} stroke-width="3.5"
+      opacity={(0.16+0.84*Math.pow(Math.sin(j/5+i*.25)*Math.cos(i*.43-j/11),2)).toFixed(2)} />)}
+  </g>)}
+  {slug === 'spatial-hearing' && [0,1].map(i => <g fill="none" stroke={i ? '#ffcd86' : '#79ead7'}>
+    <path d={line(x=>(i?106:52)+(i?27:19)*Math.sin((x-i*23)*Math.PI/38))} stroke-width="2"/>
+    <path d={`M${124+i*23} 22v112`} stroke-dasharray="3 4"/>
+    <circle cx={124+i*23} cy={(i?106:52)+(i?27:19)*Math.sin(124*Math.PI/38)} r="3" fill="white"/>
+  </g>)}
+  {slug === 'missing-fundamental' && range(8).map(i=><g stroke={i?'#b8a5ff':'#ffca87'} stroke-width="2">
+    <path d={`M${40+i*40} 130V${36+8*i}`} stroke-dasharray={i?'':'4 5'}/>
+    <circle cx={40+i*40} cy={36+8*i} r="5" fill={i?'#b8a5ff':'none'}/>
+  </g>)}
+  {slug === 'auditory-streaming' && range(3).map(i=><g transform={`translate(${22+114*i} 0)`}>
+    <path d="M0 110h22m36 0h22" stroke="#79ead7" stroke-width="14" />
+    <path d="M29 46h22" stroke="#ffbe99" stroke-width="14"/>
+    <path d="M10 94L40 62L69 94" fill="none" stroke="white" stroke-dasharray="3 4" opacity=".6"/>
+  </g>)}
+  {slug === 'ci-coding' && range(8).map(i => <g stroke="currentColor" stroke-width="3">
+    {range(50).map(j=>Math.sin(j*.23+i*1.2)+Math.cos(i*2-j*.36)>0 &&
+        <path d={`M${21+j*6.5} ${24+14*i}v9`} opacity={.6+.4*Math.cos(j*.24+i)}/>)}
+  </g>)}
+  {slug === 'compression' && <>
+    <path d="M0 124H88V56H196V124H360" stroke="#b8a5ff" stroke-width="2" fill="none"/>
+    <path d="M0 55H88V16Q91 39 127 39H196V104Q202 55 360 55" stroke="#79ead7" stroke-width="2" fill="none"/>
+    <path d="M196 14v126" stroke="white" stroke-dasharray="3 5" opacity=".55"/>
+  </>}
+  {slug === 'fft' && <path d={line(x=>{
+    const v=(x-180)/42;
+    return 26-Math.max(-104,62*Math.log10(Math.max(.001,Math.abs(v===0?1:Math.sin(v*Math.PI)/(v*Math.PI)))));
+  })} fill="none" stroke="currentColor" stroke-width="2"/>}
+  {slug === 'spectrogram' && range(6).map(i => <path d={line(x=>151-(i+1)*(18+6*Math.sin(x/38)))} stroke={i%2 ? '#dc88ff' : '#afa2ff'} stroke-width={5-i*.65} fill="none"/>)}
+  {slug === 'basilar-membrane' && range(25).map(i => <path d={line(x=>110-i*2.7 + 39*Math.sin((x-i*2)/12)*Math.exp(-(((x-180-i*2)/53)**2)))} stroke="currentColor" stroke-opacity=".75" fill="none"/>)}
+</svg>
+<style>
+  svg{display:block;width:100%;height:100%;background:radial-gradient(ellipse at center,#273957,#11172e);color:#77ecde}
+  .temporal-envelope,.spectrogram{background:radial-gradient(ellipse at center,#382c68,#17142f);color:#ffe5ac}
+  .vocoder,.auditory-streaming,.fft{background:radial-gradient(ellipse at center,#503046,#21182d);color:#ffc793}
+  .missing-fundamental,.compression{background:radial-gradient(ellipse at center,#382c68,#17142f)}
+</style>

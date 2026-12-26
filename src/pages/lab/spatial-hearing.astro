@@ -1,0 +1,77 @@
+---
+import ExperimentLayout from '../../layouts/ExperimentLayout.astro';
+import LabRange from '../../components/LabRange.astro';
+import LabChoices from '../../components/LabChoices.astro';
+---
+<ExperimentLayout slug="spatial-hearing">
+  <Fragment slot="display">
+    <div class="plot-title">左右耳的输入 <span>相对幅度 · 时间 / ms</span></div>
+    <canvas role="img" aria-label="两耳使用相同时间轴和幅度标尺。上图左耳，下图右耳，竖线表示信号到达时间。"></canvas>
+    <div class="stats" aria-live="polite">
+      <span>哪耳先到<b id="earlier"></b></span>
+      <span>哪耳声级高<b id="louder"></b></span>
+      <span>两种线索<b id="relation"></b></span>
+    </div>
+  </Fragment>
+  <Fragment slot="adjust">
+    <div class="control-title"><h2>双耳对照</h2><button class="reset">复位</button></div>
+    <input type="hidden" id="hz" value="500"/>
+    <LabChoices label="对照条件" choices={[
+      ['相同',{itd:0,ild:0}],['左侧',{itd:400,ild:6}],['右侧',{itd:-400,ild:-6}],['冲突',{itd:400,ild:-6}]
+    ]}/>
+    <LabRange id="itd" label="双耳时间差 ITD" min={-700} max={700} step={25} value={400} unit=" μs">
+      <div class="ends"><span>右耳先到</span><span>左耳先到</span></div>
+    </LabRange>
+    <LabRange id="ild" label="双耳声级差 ILD" min={-12} max={12} value={-6} unit=" dB">
+      <div class="ends"><span>右耳声级高</span><span>左耳声级高</span></div>
+    </LabRange>
+    <LabChoices label="纯音频率" choices={[
+      ['500 Hz',{hz:500}],['1,000 Hz',{hz:1000}],['2,000 Hz',{hz:2000}]
+    ]}/>
+    <div>
+      <button class="play">双耳试听 · 4 秒</button>
+      <p role="status">请戴好立体声耳机，确认左右耳方向并调低音量。</p>
+    </div>
+  </Fragment>
+  <p>选择“相同”，只改变时间差。再把时间差归零，只改变声级差。最后选择“冲突”，在 500 Hz 与 2,000 Hz 之间切换，观察自己听到的声音位置。</p>
+  <details>
+    <summary>同样的延迟，在不同频率下为什么看起来不同？</summary>
+    <p>500 Hz 的一个周期是 2 ms，2,000 Hz 则是 0.5 ms。把 ITD 设为 500 μs、ILD 设为 0 dB，后一种纯音的两耳稳态波形会重合，起点却仍然错开。</p>
+  </details>
+  <p class="hint">沿用词条定义，ITD 取右耳减左耳的到达时间，ILD 取左耳减右耳的声级。两耳总数字功率固定，图中为便于对齐省略了试听的起止渐变。这里体验的是耳机内的侧化，未加入头部和房间滤波，也不从参数推算真实方向。单声道播放会丢失双耳差异。</p>
+</ExperimentLayout>
+<style>
+  .ends{display:flex;justify-content:space-between;font-size:12px;color:#6b6e82}
+  canvas{height:275px!important}
+</style>
+<script>
+  import { ears,binaural } from '../../lib/listening-labs';
+  import { controls,value,write } from '../../scripts/lab-controls';
+  import { curve,label,line,plot,mint,lilac,gold } from '../../scripts/lab-plot';
+  import { listen } from '../../scripts/lab-listen';
+  const sound=listen(()=>binaural(value('itd'),value('ild'),value('hz')));
+  const draw=plot(document.querySelector('.display canvas')!, (ctx,w,h)=>{
+    const left=12,width=w-24,height=(h-30)/2;
+    for(let i=0;i<=6;i++){
+      const x=left+width*i/6;
+      line(ctx,x,23,x,h-28);
+      label(ctx,String(i),x,h-10);
+    }
+    ears(value('itd'),value('ild')).forEach(({gain,delay},i)=>{
+      const top=i*height, y=top+height*.6, color=i===0?mint:lilac;
+      const x=left+width*delay/.006;
+      label(ctx,(i===0?'左耳 L':'右耳 R')+'   +'+Math.round(delay*1e6)+' μs',left,top+10,'left',color);
+      line(ctx,left,y,left+width,y);
+      line(ctx,x,top+24,x,top+height-3,gold);
+      const hz=value('hz');
+      curve(ctx,left,width,t=>y-height*.37*gain*Math.sin(2*Math.PI*hz*Math.max(0,.006*t-delay)),color);
+    });
+  });
+  controls(reset=>{
+    const t=value('itd'),l=value('ild');
+    write('earlier',t===0?'同时':t>0?'左耳':'右耳');
+    write('louder',l===0?'相同':l>0?'左耳':'右耳');
+    write('relation',t*l>0?'一致':t*l<0?'冲突':t||l?'单一差异':'均无差异');
+    draw();sound(reset);
+  });
+</script>

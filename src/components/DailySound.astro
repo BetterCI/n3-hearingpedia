@@ -1,0 +1,91 @@
+---
+import { examples, trace } from '../lib/daily-sounds';
+import { lessonFor } from '../lib/film-lessons';
+---
+<section class="sound" aria-label="今日听觉现象">
+  <header><span><i></i> 今日听觉现象</span><button type="button" id="next-sound" hidden>换一个 ↻</button></header>
+  {examples.map((example,i)=>{
+    const item=lessonFor(example.film);
+    return <div class="example" hidden={i!==0}>
+      <h2>{example.question}</h2>
+      <div class="traces">
+        {example.variants.map((variant,j)=><button type="button" aria-pressed="false" aria-label={'试听 '+variant.name} disabled>
+          <span class="icon"><svg viewBox="0 0 20 20" width="18" height="18"><path d="M6 3L17 10 6 17Z" fill="currentColor"/></svg></span>
+          <span class="name"><b>{j?'B':'A'}</b> {variant.name}</span>
+          <svg class="wave" viewBox="0 0 400 72" preserveAspectRatio="none" aria-hidden="true">
+            <path d="M0 36H400" stroke="currentColor" opacity=".22"/>
+            <path d={trace(variant.tones,example.window)} stroke="currentColor" stroke-width="1.6" fill="none" vector-effect="non-scaling-stroke"/>
+          </svg>
+        </button>)}
+      </div>
+      <p>请先调低音量，点击试听 <span>{example.window===1000?'包络 · 1 s':'波形 · 15 ms'}</span></p>
+      <footer><a href={item.watch}>看短片《{item.title}》</a><a class="go" href={item.labUrl}>进入实验 →</a></footer>
+    </div>
+  })}
+  <div id="sound-state" role="status"></div>
+</section>
+<script>
+  import { examples,signal } from '../lib/daily-sounds';
+  const cards = Array.from(document.querySelectorAll<HTMLElement>('.sound .example'));
+  const next = document.querySelector<HTMLButtonElement>('#next-sound')!;
+  const status = document.getElementById('sound-state')!;
+  let context:AudioContext|undefined;
+  let source:AudioBufferSourceNode|undefined;
+  let selected:HTMLButtonElement|undefined;
+  let serial=0;
+  function stop(){
+    serial++;
+    source?.stop();source=undefined;
+    selected?.setAttribute('aria-pressed','false');selected=undefined;
+    status.textContent='';
+  }
+  const today=new Date();
+  let index=(Date.UTC(today.getFullYear(),today.getMonth(),today.getDate())/86400000)%cards.length;
+  function show(){stop();cards.forEach((el,i)=>el.hidden=i!==index)}
+  show();
+  next.hidden=false;
+  next.onclick=()=>{index=(index+1)%cards.length;show()};
+  cards.forEach((card,i)=>card.querySelectorAll('button').forEach((button,j)=>{
+    button.disabled=false;
+    button.onclick=async()=>{
+      const same=button===selected;
+      stop();
+      if(same)return;
+      const request=serial;
+      try{
+        context??=new AudioContext();
+        await context.resume();
+        if(request!==serial)return;
+        const wave=signal(examples[i].variants[j].tones);
+        const sampleRate=context.sampleRate;
+        const buffer=context.createBuffer(1,2*sampleRate,sampleRate);
+        const samples=buffer.getChannelData(0);
+        for(let k=0;k<samples.length;k++){
+          const t=k/sampleRate;
+          samples[k]=.05*wave(t)*Math.min(1,t/.02,(2-t)/.02);
+        }
+        source=context.createBufferSource();
+        source.buffer=buffer;source.connect(context.destination);
+        source.onended=()=>{if(request===serial){source=undefined;stop()}};
+        selected=button;button.setAttribute('aria-pressed','true');source.start();
+      }catch{stop();status.textContent='无法播放，请检查浏览器的音频权限，或直接进入实验。'}
+    };
+  }));
+  window.addEventListener('pagehide',stop);
+</script>
+<style>
+  .sound{background:radial-gradient(ellipse at 96% 0%,#4e457e 0,transparent 60%),#24233d;color:white;padding:24px 28px;border-radius:20px;min-width:0;box-shadow:0 18px 46px -28px #30275199}
+  header,footer,p{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+  header{font-size:12px;color:#d6cdef;letter-spacing:.06em}i{display:inline-block;width:7px;height:7px;background:#78dfcf;border-radius:50%;margin-right:6px}
+  button{border:0;background:none;color:inherit;padding:0}header button{padding:5px;color:#f4efff}
+  h2{font-size:clamp(20px,1.9vw,26px);margin:12px 0 20px;line-height:1.4}
+  .traces{display:grid;gap:8px}.traces button{min-width:0;display:flex;align-items:center;text-align:left;gap:11px;color:#9de7db;background:#10132b61;border:1px solid #ffffff1c;border-radius:10px;padding:0 14px;height:60px}
+  .traces button+button{color:#c8b2ff}.traces button:hover,.traces button[aria-pressed=true]{border-color:currentColor;background:#141428}
+  .icon{width:30px;height:30px;border-radius:50%;display:grid;place-items:center;background:currentColor;flex-shrink:0}.icon svg{color:#1c1a32}
+  [aria-pressed=true] .icon svg{display:none}[aria-pressed=true] .icon:after{content:"";background:#22203a;width:10px;height:10px}
+  .name{font-size:13px;white-space:nowrap;min-width:86px}.name b{margin-right:5px}.wave{width:100%;height:50px;min-width:0}
+  p,#sound-state{font-size:12px;color:#c4c3d6;margin:11px 0 0}#sound-state:empty{display:none}
+  footer{border-top:1px solid #ffffff2b;margin-top:16px;padding-top:16px;font-size:13px}
+  footer a:hover,header button:hover{text-decoration:underline}.go{background:#ebebff;color:#2b254b;border-radius:7px;padding:8px 13px;font-weight:600}
+  @media(max-width:540px){.sound{padding:16px}.traces button{padding:0 10px;gap:8px}.name{font-size:12px;min-width:76px}.icon{width:26px;height:26px}footer,p{font-size:11px}.go{padding:8px}h2{margin-top:8px}}
+</style>

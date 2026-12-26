@@ -1,0 +1,97 @@
+---
+import ExperimentLayout from '../../layouts/ExperimentLayout.astro';
+import { url } from '../../lib/paths';
+---
+<ExperimentLayout slug="auditory-filter">
+  <Fragment slot="display">
+    <div class="plot-title">通道功率权重 <span>横轴为频率 / Hz</span></div>
+    <canvas role="img" aria-label="滤波器功率权重与两侧噪声的重叠区域，横轴为频率，纵轴为归一化功率权重"></canvas>
+    <div class="key"><span>滤波器权重</span><span>输入噪声带</span><span>通过的噪声</span></div>
+    <div class="stats" aria-live="polite">
+      <span>等效带宽约为<b id="erb"></b></span>
+      <span>剩余功率比<b id="fraction"></b></span>
+      <span>相对无凹口<b id="change"></b></span>
+    </div>
+  </Fragment>
+  <Fragment slot="adjust">
+    <div class="control-title"><h2>凹口噪声</h2><button class="reset">复位</button></div>
+    <div>
+      <label for="notch">凹口半宽 <output for="notch" id="width"></output></label>
+      <input id="notch" type="range" min="0" max="250" step="5" value="20" />
+      <div class="choices">
+        <button data-width="0">无凹口</button>
+        <button data-width="20">20 Hz</button>
+        <button data-width="120">120 Hz</button>
+      </div>
+    </div>
+    <div>
+      <label for="slope">滤波器斜率参数 p <output for="slope" id="p-value"></output></label>
+      <input id="slope" type="range" min="15" max="60" value="30" />
+      <p class="hint">p 越大，滤波器越窄。复位后与词条图 3 使用相同参数。</p>
+    </div>
+    <p class="hint" id="edges"></p>
+  </Fragment>
+  <p>将 p 保持在 30，依次选择 20 Hz 和 120 Hz。留意绿色面积和剩余功率比。再把凹口半宽固定在 120 Hz，减小 p，看看多少噪声又进入了通道。</p>
+  <details>
+    <summary>为什么挖去中心附近的一小段噪声，变化就很大？</summary>
+    <p>中心附近的频率权重最高。p 为 30 时，半宽从 20 Hz 增至 120 Hz，左右两侧各移除了 100 Hz 的噪声。剩余功率从无凹口时的 71.3% 降到 7.65%。滤波器变宽后，较远处的噪声也会获得更大的权重。</p>
+  </details>
+  <p class="hint">采用<a href={url('concepts/auditory-filter')+'#圆化指数模型'}>对称圆化指数模型</a>，近似等效矩形带宽为 4,000 / p Hz。在固定噪声谱密度下对两侧噪声带积分，以相同 p、没有凹口时的功率为基准。这里计算的是外部噪声功率，未测量听者的检测阈。</p>
+</ExperimentLayout>
+<style>
+  .key{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:12px;color:#d8def3}
+  .key span:before{content:"";display:inline-block;width:10px;height:9px;border-radius:2px;margin-right:5px;background:#79ead7}
+  .key span:first-child:before{background:#ffc477;height:3px;vertical-align:middle}
+  .key span:nth-child(2):before{background:#827cbd}
+</style>
+<script>
+  import { noiseFraction, roex } from '../../lib/lab-signals';
+  import { curve, gold, label, line, mint, plot } from '../../scripts/lab-plot';
+
+  const notch = document.querySelector<HTMLInputElement>('#notch')!;
+  const slope = document.querySelector<HTMLInputElement>('#slope')!;
+  const presets = document.querySelectorAll<HTMLButtonElement>('[data-width]');
+  const draw = plot(document.querySelector('.display canvas')!, (ctx,w,h) => {
+    const a = notch.valueAsNumber, p = slope.valueAsNumber;
+    const left = 32, width = w-left-18, bottom = h-28, height = bottom-12;
+    const x = (offset: number) => left + width*(offset+500)/1000;
+    const y = (offset: number) => bottom-height*roex(offset,p);
+    for(const [start,end] of [[-500,-a],[a,500]]){
+      ctx.fillStyle = '#948ce044';
+      ctx.fillRect(x(start),12,x(end)-x(start),height);
+      curve(ctx,x(start),x(end)-x(start),f=>y(start+f*(end-start)),mint+'b5',bottom);
+    }
+    for(const weight of [0,.5,1]){
+      const py = bottom-weight*height;
+      line(ctx,left,py,x(500),py);
+      label(ctx,String(weight),left-8,py,'right');
+    }
+    for(const offset of [-500,-250,0,250,500]){
+      line(ctx,x(offset),12,x(offset),bottom);
+      label(ctx,String(1000+offset),x(offset),h-9);
+    }
+    curve(ctx,left,width,f=>y(f*1000-500),gold);
+  });
+
+  function update() {
+    const a = notch.valueAsNumber, p = slope.valueAsNumber;
+    const ratio = noiseFraction(a,p);
+    document.getElementById('width')!.textContent = a+' Hz';
+    document.getElementById('p-value')!.textContent = String(p);
+    document.getElementById('erb')!.textContent = Math.round(4000/p)+' Hz';
+    document.getElementById('fraction')!.textContent = (ratio*100).toLocaleString('zh-CN',{maximumSignificantDigits:3})+'%';
+    document.getElementById('change')!.textContent = (10*Math.log10(ratio)).toFixed(1)+' dB';
+    document.getElementById('edges')!.textContent = a===0 ? '噪声覆盖 500–1,500 Hz，作为比较基准。'
+      : `噪声覆盖 500–${1000-a} Hz 和 ${1000+a}–1500 Hz，中间留出 ${a*2} Hz 的空隙。`;
+    for(const btn of presets) btn.setAttribute('aria-pressed',String(btn.dataset.width===notch.value));
+    draw();
+  }
+  for(const btn of presets) btn.onclick = () => { notch.value = btn.dataset.width!; update(); };
+  document.querySelector<HTMLButtonElement>('.reset')!.onclick = () => {
+    slope.value = slope.defaultValue;
+    notch.value = notch.defaultValue;
+    update();
+  };
+  notch.oninput = slope.oninput = update;
+  update();
+</script>

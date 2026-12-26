@@ -1,0 +1,226 @@
+.abr .sub {
+  margin: 14px 0 8px;
+}
+.abr .sub span,
+.abr .chirp .between span {
+  color: var(--muted);
+  font-size: 13px;
+}
+.abr .sub #count,
+.abr .sub #level-text,
+.abr #estimate,
+.abr #spread {
+  color: #61429b;
+  font-weight: 600;
+}
+.abr .mark-grid,
+.abr .choices {
+  display: grid;
+  gap: 6px;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+.abr .mark-grid button {
+  background: #f9f8fc;
+  padding: 8px 3px;
+  border-radius: 9px;
+}
+.abr .mark-grid b {
+  display: block;
+  font-size: 17px;
+  font-weight: 600;
+}
+.abr .mark-grid [aria-pressed='true'],
+.abr .choices [aria-pressed='true'] {
+  color: #fff;
+  background: #6750ab;
+  border-color: transparent;
+}
+.abr .mark-grid [aria-pressed='true']:hover,
+.abr .choices [aria-pressed='true']:hover {
+  background: #4b3986;
+}
+.abr .manual-actions {
+  margin-top: 10px;
+}
+.abr .peak-actions button,
+.abr .manual-actions button {
+  padding-inline: 7px;
+  flex: 1;
+}
+.abr .peak-actions #mark {
+  flex: 1.45;
+}
+.abr #topic,
+.abr #read-cursor {
+  color: var(--mint);
+}
+.abr #fig-details {
+  gap: 6px;
+}
+.abr .settings .top .band-row {
+  margin: 0;
+  width: 113px;
+}
+.abr .settings .band-row {
+  margin: 7px 0 13px;
+}
+.abr .choices {
+  grid-template-columns: 1.3fr 1fr 1fr;
+}
+.abr .choices button {
+  padding: 8px 2px;
+}
+.abr .sources {
+  display: grid;
+  gap: 10px;
+  margin: 15px 0;
+}
+.abr .sources label {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 9px 12px;
+  cursor: pointer;
+  border-radius: 9px;
+  background: #f7f7fb;
+}
+.abr .sources input {
+  width: 16px;
+  height: 16px;
+}
+.abr .results p {
+  font-size: 13px;
+  margin: 8px 0;
+  line-height: 1.7;
+}
+.abr .chirp {
+  display: grid;
+  align-items: center;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr);
+  gap: 32px;
+}
+.abr #spread {
+  font-size: 14px;
+}
+.abr #arrivals {
+  display: block;
+  width: 100%;
+  margin-top: 8px;
+  fill: #545873;
+  font-size: 14px;
+}
+.abr #stack {
+  margin: 12px 0 0;
+  display: grid;
+  gap: 4px;
+}
+.abr #stack button {
+  display: grid;
+  align-items: center;
+  grid-template-columns: 100px minmax(0, 1fr) 94px;
+  border-radius: 7px;
+  padding: 3px 8px;
+  text-align: center;
+  color: #33354a;
+  gap: 12px;
+}
+.abr #stack small {
+  color: #64667c;
+  font-size: 11px;
+  font-weight: 500;
+}
+.abr #stack span small {
+  display: block;
+}
+.abr #stack svg {
+  width: 100%;
+  height: 54px;
+}
+.abr #stack [aria-pressed='true'] {
+  background: #f5f2fc;
+  border-color: #8b70c8;
+}
+.abr #oae-reference {
+  margin-top: 16px;
+  padding: 14px;
+  border-radius: 10px;
+  background: #f6f7fb;
+}
+.abr #question {
+  font-size: 16px;
+  font-weight: 550;
+  margin: 15px 0;
+  color: var(--ink);
+}
+.abr #options {
+  display: grid;
+  gap: 8px;
+}
+.abr #options button {
+  padding: 10px 12px;
+  text-align: left;
+  font-size: 14px;
+  opacity: 1;
+}
+.abr #options button:disabled:not(.ok, .over) {
+  color: var(--muted);
+}
+.abr .chip {
+  color: #564485;
+  background: #f2f0f9;
+}
+.abr #review-list {
+  padding-left: 1.6em;
+  font-size: 14px;
+}
+.abr #review-list li {
+  padding: 9px 0;
+  border-bottom: 1px solid var(--edge);
+}
+@media (max-width: 900px) {
+  .abr .chirp {
+    grid-template-columns: 1fr;
+    gap: 18px;
+  }
+}
+@media (max-width: 600px) {
+  .abr .mark-grid b {
+    font-size: 15px;
+  }
+  .abr #readings b {
+    font-size: 13px;
+    display: block;
+    margin-left: 0;
+  }
+  .abr #stack button {
+    grid-template-columns: 48px minmax(0, 1fr) 72px;
+    gap: 3px;
+    padding: 4px;
+    font-size: 12px;
+  }
+  .abr #stack b small {
+    display: block;
+  }
+  .abr .plot-head {
+    gap: 4px;
+  }
+  .abr .segments button {
+    padding-inline: 5px;
+  }
+  .abr .settings .top .band-row {
+    width: 98px;
+  }
+  .abr .settings .top select {
+    padding-inline: 4px;
+  }
+  .abr #arrivals {
+    font-size: 16px;
+  }
+  .abr .manual-actions button {
+    font-size: 12px;
+    padding-inline: 2px;
+  }
+  .abr .results #estimate {
+    font-size: 14px;
+  }
+}

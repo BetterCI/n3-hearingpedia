@@ -1,0 +1,10 @@
+---
+interface Props { label:string; choices:[string,Record<string,number>][]; }
+const {label,choices} = Astro.props;
+---
+<fieldset>
+  <legend>{label}</legend>
+  <div class="choices">
+    {choices.map(([text,values]) => <button type="button" data-values={JSON.stringify(values)}>{text}</button>)}
+  </div>
+</fieldset>

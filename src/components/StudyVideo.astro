@@ -1,0 +1,82 @@
+<div class="bench" id="av-room">
+  <div class="display">
+    <div class="plot-title">口型与语音 <span>本地媒体 · 仅在此页播放</span></div>
+    <video controls playsinline preload="metadata" aria-label="口型视频"></video>
+    <audio preload="metadata"></audio>
+    <p>选择两份素材后，可单独听替换音轨，再对照画面与原声。先把音量调低。</p>
+  </div>
+  <div class="adjust">
+    <h2>自备视听材料</h2>
+    <label>口型视频<input type="file" accept="video/*" id="lip-file" /></label>
+    <label>替换音轨<input type="file" accept="audio/*,video/*" id="voice-file" /></label>
+    <div><label for="av-offset">替换音轨延迟 <output>0 ms</output></label>
+      <input id="av-offset" type="range" min="-500" max="500" value="0" step="10"/></div>
+    <div class="choices"><button disabled>仅听音轨</button><button disabled>替换配音</button><button disabled>视频原声</button></div>
+    <div class="choices"><button id="halt">停止</button><button id="release">清除素材</button></div>
+    <p role="status">请载入视频和替换音轨。正值使声音晚于画面。</p>
+  </div>
+</div>
+<style>
+  video{width:100%;max-height:400px;min-height:210px;background:#101322;border-radius:8px}
+  input[type=file]{width:100%;font-size:12px}
+</style>
+<script>
+  const host=document.querySelector('#av-room')!;
+  const video=host.querySelector('video')!,audio=host.querySelector('audio')!;
+  const offset=host.querySelector<HTMLInputElement>('#av-offset')!;
+  const status=host.querySelector<HTMLElement>('[role=status]')!;
+  const modes=Array.from(host.querySelectorAll<HTMLButtonElement>('.choices button')).slice(0,3);
+  const inputs=Array.from(host.querySelectorAll<HTMLInputElement>('[type=file]'));
+  const media=[video,audio];
+  let timer=0,session=0;
+  function stop(){
+    session++;
+    clearTimeout(timer);
+    media.forEach(el=>el.pause());
+    video.controls=true;video.muted=false;
+  }
+  function check(){
+    const valid=media.map(el=>!!el.src && el.readyState>=1);
+    modes[0].disabled=!valid[1];modes[1].disabled=!valid.every(Boolean);modes[2].disabled=!valid[0];
+    if(media.some(el=>el.error)){
+      status.textContent='无法解码'+(video.error?'口型视频':'替换音轨')+'，请更换浏览器支持的文件。';
+      return;
+    }
+    status.textContent=valid.every(Boolean)?'已就绪。请先调低音量，再开始对照。':'请载入视频和替换音轨。正值使声音晚于画面。';
+  }
+  function clear(el:HTMLMediaElement){
+    if(el.src)URL.revokeObjectURL(el.src);
+    el.removeAttribute('src');el.load();
+  }
+  media.forEach((el,i)=>{
+    el.onloadedmetadata=check;
+    el.onended=stop;
+    el.onerror=()=>{stop();check();};
+    inputs[i].onchange=()=>{
+      stop();clear(el);
+      const file=inputs[i].files?.[0];if(file)el.src=URL.createObjectURL(file);
+      check();
+    };
+  });
+  offset.oninput=()=>{stop();host.querySelector('output')!.value=offset.value+' ms';};
+  modes.forEach((button,i)=>button.onclick=()=>{
+    stop();
+    const request=session;
+    const start=(el:HTMLMediaElement)=>{
+      el.currentTime=0;
+      el.play().catch(()=>{if(request===session){stop();status.textContent='播放未成功，请确认浏览器允许播放。';}});
+    };
+    if(i!==1){start(i===0?audio:video);return;}
+    video.controls=false;video.muted=true;
+    const delta=offset.valueAsNumber;
+    start(delta>=0?video:audio);
+    if(!delta)start(audio);
+    else timer=window.setTimeout(()=>start(delta>0?audio:video),Math.abs(delta));
+    status.textContent='正在对照。偏移为浏览器播放请求的时间差，不能用于精密同步测量。';
+  });
+  function release(){stop();media.forEach(clear);inputs.forEach(el=>el.value='');check();}
+  host.querySelector<HTMLButtonElement>('#halt')!.onclick=()=>{stop();check();};
+  host.querySelector<HTMLButtonElement>('#release')!.onclick=release;
+  document.addEventListener('visibilitychange',()=>{if(document.hidden)stop();});
+  window.addEventListener('pagehide',release);
+</script>

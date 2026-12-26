@@ -1,3 +1,6 @@
+import { activeAuditorySensingReferences } from './active-auditory-sensing-references.ts';
+import { georgVonBekesyReferences } from './georg-von-bekesy-references.ts';
+import { sixFoundationReferences } from './six-foundation-references.ts';
 import { powerSpectralEstimationReferences } from './power-spectral-estimation-references.ts';
 import { artificialHearingReferences } from './artificial-hearing-references.ts';
 import { hearingAidTypesReferences } from './hearing-aid-types-references.ts';
@@ -139,6 +142,9 @@ import { pitchReferences } from './pitch-references.ts';
 export interface Reference { title: string; authors: string; year: string; publication: string; doi?: string; url: string; access: 'fulltext' | 'abstract' | 'metadata' | 'documentation'; supports: string; publicationType?: 'preprint'; }
 
 export const references: Record<string, Reference> = {
+  ...activeAuditorySensingReferences,
+  ...georgVonBekesyReferences,
+  ...sixFoundationReferences,
   ...powerSpectralEstimationReferences,
   ...artificialHearingReferences,
   ...hearingAidTypesReferences,

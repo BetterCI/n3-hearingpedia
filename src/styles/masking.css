@@ -1,0 +1,347 @@
+.pta #mask-room .session {
+  position: relative;
+}
+#m-goal {
+  font-size: 13px;
+  color: var(--dim);
+}
+#m-case {
+  color: #453763;
+  padding-right: 5px;
+  background: #f9f8fd;
+}
+#m-instrument .segment {
+  padding: 3px;
+}
+#m-instrument .segment button {
+  font-size: 14px;
+}
+#m-instrument #m-l[aria-pressed='true'] {
+  background: #e9f3ff;
+  color: #205ca8;
+  border-color: #bfd1ed;
+}
+#m-instrument #m-r[aria-pressed='true'] {
+  background: #fff0f2;
+  color: #bb4152;
+  border-color: #f4c8cf;
+}
+#m-mask,
+#mask-room .m-mask {
+  font-size: 14px;
+  font-weight: 550;
+}
+.m-mask .step {
+  margin-top: 9px;
+  gap: 10px;
+}
+#m-instrument input[type='range'] {
+  display: block;
+  width: 100%;
+  min-height: 26px;
+  margin: 0;
+  accent-color: var(--purple);
+  cursor: pointer;
+}
+#m-instrument output {
+  color: var(--purple);
+  font-weight: 600;
+}
+#m-instrument .m-response {
+  background: #f3f3f9;
+  border-radius: 11px;
+  padding: 12px 15px;
+  min-height: 91px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+}
+#m-instrument .m-response span {
+  font-size: 13px;
+  margin-top: 4px;
+  color: #595d75;
+}
+#m-state[data-phase='stable'] {
+  color: #177365;
+}
+#m-state[data-phase='over'] {
+  color: #ad3652;
+}
+#m-state[data-phase='under'] {
+  color: #835310;
+}
+#m-instrument .m-tail {
+  font-size: 12px;
+}
+#m-instrument .m-manual {
+  border-top: 1px solid var(--line);
+  padding-top: 10px;
+  font-size: 13px;
+}
+#m-instrument .m-manual .spread {
+  margin: 10px 0 4px;
+}
+#m-instrument .main-actions button {
+  font-size: 14px;
+}
+#m-instrument .m-tail button {
+  min-height: 24px;
+}
+#mask-room .chart {
+  justify-content: space-between;
+  gap: 10px;
+  padding: 20px 24px 19px;
+}
+#mask-room .chart-top {
+  margin-bottom: 0;
+}
+#mask-room .m-views {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+}
+#mask-room .m-views button {
+  color: #bfcbe4;
+  border: 1px solid transparent;
+  min-height: 34px;
+  background: none;
+  padding: 4px 10px;
+}
+#mask-room .m-views button[aria-pressed='true'] {
+  color: #f8f9ff;
+  background: #334563;
+  border-color: #526380;
+}
+#mask-room .m-views button:hover {
+  border-color: #647499;
+}
+#m-prediction {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  color: #dbe5f4;
+  font-size: 12px;
+  cursor: pointer;
+  white-space: nowrap;
+}
+#m-prediction input {
+  accent-color: var(--teal);
+}
+#m-figure svg {
+  width: 100%;
+  cursor: crosshair;
+}
+#m-figure.m-paired svg {
+  cursor: default;
+}
+#m-key {
+  display: flex;
+  gap: 6px 19px;
+  flex-wrap: wrap;
+  font-size: 12px;
+  color: #dde5f4;
+}
+#m-key span:before {
+  content: '';
+  display: inline-block;
+  width: 7px;
+  height: 7px;
+  margin-right: 6px;
+  border-radius: 50%;
+  background: #c2b2ff;
+}
+#m-key span:nth-child(2):before {
+  background: #ffc47b;
+}
+#m-key span:nth-child(3):before {
+  background: #7ce6cc;
+}
+#m-key span:nth-child(4):before {
+  background: #ff96a1;
+}
+#m-paths {
+  font-size: 12px;
+  line-height: 1.7;
+  color: #e1e7f6;
+}
+#m-explain {
+  color: #bbc9de;
+  font-size: 12px;
+  line-height: 1.65;
+}
+#mask-room .m-metrics {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  border-block: 1px solid #384966;
+  padding: 11px 0;
+}
+#mask-room .m-metrics > div {
+  display: flex;
+  align-items: center;
+  gap: 4px 10px;
+  flex-wrap: wrap;
+}
+#mask-room .m-metrics small {
+  font-size: 12px;
+  color: #c6d3ec;
+}
+#mask-room .m-metrics b {
+  font-weight: 550;
+  font-size: 20px;
+  line-height: 1.3;
+  color: var(--teal);
+}
+#m-summary {
+  color: #e0e7f8;
+  font-size: 13px;
+}
+#mask-room .m-matrix {
+  grid-column: 1/-1;
+  min-width: 0;
+}
+#mask-room .m-matrix p {
+  margin-top: 9px;
+}
+#mask-room .m-matrix td {
+  padding: 3px;
+}
+#mask-room .m-matrix button {
+  background: #f8f8fd;
+  width: 100%;
+  padding: 4px 0;
+  border-color: transparent;
+}
+#mask-room .m-matrix button:hover,
+#mask-room .m-matrix button[aria-pressed='true'] {
+  border-color: #8370bc;
+  background: #eeebf8;
+}
+#m-method {
+  display: grid;
+  grid-template-columns: 2.1fr 1fr;
+  gap: 38px;
+  padding: 14px 5px;
+}
+#m-method ol {
+  padding-left: 20px;
+  color: #55596b;
+  font-size: 14px;
+  line-height: 1.85;
+}
+#m-method li {
+  padding-left: 3px;
+  margin-bottom: 5px;
+}
+#m-method details {
+  margin-top: 16px;
+}
+#m-method p {
+  font-size: 13px;
+  margin-top: 10px;
+}
+@media (max-width: 990px) {
+  #mask-room .chart {
+    padding: 18px 14px;
+  }
+  #mask-room .m-metrics > div {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+  #mask-room .m-metrics small {
+    font-size: 11px;
+  }
+  #mask-room .m-metrics b {
+    font-size: 17px;
+  }
+  .pta .pta-top .segment button {
+    padding-inline: 12px;
+  }
+}
+@media (max-width: 830px) {
+  #m-method {
+    grid-template-columns: 1fr;
+    gap: 18px;
+  }
+  #m-reset {
+    position: absolute;
+    right: 12px;
+    top: 10px;
+    font-size: 12px;
+  }
+  #m-goal {
+    font-size: 12px;
+  }
+  #mask-room .session label {
+    padding-right: 65px;
+    font-size: 12px;
+    gap: 6px;
+  }
+  #m-case {
+    min-width: 0;
+    font-size: 12px;
+    padding-left: 5px;
+    flex: 1;
+  }
+}
+@media (max-width: 550px) {
+  #mask-room .chart {
+    padding: 14px 10px;
+  }
+  #m-key {
+    gap: 5px 10px;
+    font-size: 11px;
+  }
+  #m-key span:before {
+    margin-right: 4px;
+  }
+  #m-summary,
+  #m-explain {
+    font-size: 11px;
+  }
+  #mask-room .chart-top {
+    gap: 5px;
+  }
+  #mask-room .m-views button {
+    padding-inline: 6px;
+    font-size: 12px;
+  }
+  #mask-room .m-matrix th {
+    padding: 5px 1px;
+    font-size: 11px;
+  }
+  #mask-room .m-matrix button {
+    font-size: 11px;
+  }
+  #mask-room .m-matrix td {
+    padding: 1px;
+  }
+  #mask-room .m-metrics small {
+    font-size: 10px;
+  }
+  #m-prediction {
+    font-size: 11px;
+  }
+  .pta .pta-top .segment button {
+    padding-inline: 4px;
+    font-size: 13px;
+  }
+  #m-method {
+    padding-inline: 3px;
+  }
+}
+@media (max-width: 375px) {
+  #mask-room .session label {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    font-size: 0;
+  }
+  #mask-room #m-case {
+    max-width: 100%;
+  }
+  #mask-room .m-metrics small {
+    font-size: 9px;
+  }
+  #mask-room .m-views button {
+    padding-inline: 4px;
+  }
+}

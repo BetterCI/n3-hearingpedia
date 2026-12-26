@@ -1,0 +1,32 @@
+{
+  "date": "2026-10-09",
+  "copied_files": [
+    "src/content/concepts/georg-von-bekesy.md",
+    "src/data/georg-von-bekesy-references.ts",
+    "scripts/generate-bekesy.py",
+    "public/people/georg-von-bekesy/portrait.jpg",
+    "public/figures/georg-von-bekesy/measurement-comparison.svg",
+    "public/figures/georg-von-bekesy/measurement-comparison.png",
+    "docs/research/georg-von-bekesy-2026-10-09/discovery-pool.json",
+    "docs/research/georg-von-bekesy-2026-10-09/entry-metrics.json",
+    "docs/research/georg-von-bekesy-2026-10-09/figure-manifest.json",
+    "docs/research/georg-von-bekesy-2026-10-09/local-review.md",
+    "docs/research/georg-von-bekesy-2026-10-09/portrait-source.json",
+    "docs/research/georg-von-bekesy-2026-10-09/relation-additions.json",
+    "docs/research/georg-von-bekesy-2026-10-09/search-log.md",
+    "docs/research/georg-von-bekesy-2026-10-09/source-ledger.json",
+    "docs/research/georg-von-bekesy-2026-10-09/validation.json",
+    "docs/research/tinnitus-2026-10-09/local-review.md",
+    "docs/research/tinnitus-2026-10-09/validation.json",
+    "src/pages/people.astro"
+  ],
+  "scoped_registry_updates": [
+    "src/data/references.ts",
+    "src/data/relations.ts",
+    "src/data/paths.ts",
+    "docs/research/wiki-evidence-map.json"
+  ],
+  "unrelated_files_preserved": 2360,
+  "status": "bekesy-source-draft-synced-without-push",
+  "note": "Build and browser QA apply to the authoring worktree. Primary preserves its preexisting independent content and earlier registry history; no wholesale replacement."
+}

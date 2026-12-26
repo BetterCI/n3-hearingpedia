@@ -1,0 +1,108 @@
+---
+import {cases} from '../lib/audiometry';
+import {boneFrequencies} from '../lib/masking';
+import {rule,symbolGuide} from '../lib/masking-figures';
+import {url} from '../lib/paths';
+import {audiometry} from '../data/audiometry';
+import '../styles/masking.css';
+---
+<div id="mask-room" hidden>
+  <section class="session" aria-label="骨导与掩蔽病例">
+    <div class="case-main">
+      <label>练习病例<select id="m-case">{cases.map((p,i)=><option value={i} selected={i===4}>{p.title}</option>)}</select></label>
+      <span id="m-goal"></span>
+    </div>
+    <button id="m-reset" class="quiet">重置病例</button>
+  </section>
+  <div class="station">
+    <section class="chart" aria-label="掩蔽测量图表">
+      <div class="chart-top">
+        <div class="m-views" role="group" aria-label="选择图表">
+          <button id="m-curve" aria-pressed="true">掩蔽平台</button>
+          <button id="m-gram" aria-pressed="false">气骨导图</button>
+        </div>
+        <label id="m-prediction"><input type="checkbox" id="m-guide" checked/> 模型预测</label>
+      </div>
+      <div id="m-figure"></div>
+      <div id="m-key"><span>未掩蔽</span><span>掩蔽不足</span><span>稳定区</span><span>过度掩蔽</span></div>
+      <div id="m-explain"></div>
+      <div id="m-paths"></div>
+      <div class="m-metrics">
+        <div><small>气导 · dB HL</small><b id="m-air-result">—</b></div>
+        <div><small>骨导 · dB HL</small><b id="m-bone-result">—</b></div>
+        <div><small>气骨导差 · dB</small><b id="m-gap">—</b></div>
+      </div>
+      <div id="m-summary" role="status"></div>
+    </section>
+    <section id="m-instrument" class="console" aria-label="骨导与对侧掩蔽模拟">
+      <div class="console-head"><h2 id="m-title">骨导与对侧掩蔽</h2>
+        <select id="m-hz" aria-label="频率">{boneFrequencies.map(hz=><option selected={hz===1000} value={hz}>{hz.toLocaleString('en-US')} Hz</option>)}</select>
+      </div>
+      <div class="segment ears" role="group" aria-label="测试侧">
+        <button id="m-r" aria-pressed="false">右侧 R</button><button id="m-l" aria-pressed="true">左侧 L</button>
+      </div>
+      <div class="segment" role="group" aria-label="给声途径">
+        <button id="m-air" aria-pressed="false">气导</button><button id="m-bone" aria-pressed="true">骨导</button>
+      </div>
+      <div class="m-mask">
+        <div class="spread"><label id="m-opposite" for="m-step"></label><output for="m-step" id="m-eml"></output></div>
+        <div class="step"><button id="m-down" aria-label="降低掩蔽级">−</button>
+          <input id="m-step" type="range" min="0" step="1" value="0" aria-describedby="m-eml"/>
+          <button id="m-up" aria-label="提高掩蔽级">+</button>
+        </div>
+      </div>
+      <div class="m-response"><strong id="m-state"></strong><span id="m-hint"></span></div>
+      <div class="main-actions">
+        <button id="m-measure">测当前级</button>
+        <button class="solid" id="m-scan">逐级演示</button>
+      </div>
+      <details class="m-manual">
+        <summary>手动给声与搜索</summary>
+        <div class="spread"><label for="m-level">模拟声级</label><output for="m-level" id="m-db"></output></div>
+        <input type="range" min="-10" step="5" value="30" id="m-level"/>
+        <div class="spread"><button id="m-play">给声</button><button class="quiet" id="m-next">按建议调级</button></div>
+        <p class="small" id="m-reaction" role="status"></p>
+      </details>
+      <div class="spread m-tail"><button id="m-other" class="quiet">切换到气导 →</button><button class="quiet" id="m-clear">删除本级记录</button></div>
+    </section>
+  </div>
+  <p class="safety">仅模拟数值，不播放掩蔽噪声。虚拟受试者可能由另一耳听见测试音。练习中的量程和判定规则不能用于实际测听。</p>
+  <section class="summary" aria-label="气骨导记录">
+    <div><h2>双耳测量记录</h2><p id="m-count"></p></div>
+    <div class="exports">
+      <button id="m-svg">气骨导图 SVG</button><button id="m-csv">逐次 CSV</button><button id="m-report" class="solid">下载报告 ↓</button>
+    </div>
+    <div class="m-matrix">
+      <table aria-label="点击频点切换记录"><thead><tr><th>Hz</th>{boneFrequencies.map(hz=><th>{hz}</th>)}</tr></thead><tbody id="m-grid"></tbody></table>
+      <p class="small">点击单元格切换测试条件。表中显示平台值或已测级数。部分组合受模拟量程和过度掩蔽限制，无法确认平台。更换病例时保留进度，离开或刷新页面后清空。</p>
+    </div>
+    <details id="m-log">
+      <summary id="m-log-title">本频点复测明细</summary>
+      <div class="scroll"><table><thead><tr><th>掩蔽级 / dB EML</th><th>复测 / dB HL</th><th>状态</th><th>给声次数</th></tr></thead><tbody id="m-rows"></tbody></table></div>
+    </details>
+  </section>
+  <section id="m-method">
+    <div>
+      <h2>怎样确认一个平台</h2>
+      <ol>
+        <li>先试病例 05，选择左侧 1,000 Hz 骨导。点击「逐级演示」，从未掩蔽基线开始，观察对侧噪声增大时的复测阈值。连测遇到首个平台或量程末端会停下。</li>
+        <li>可以用滑块或点击平台图选择掩蔽级。「测当前级」会完成该级的听阈搜索。也可展开手动给声，按应答调节声级，同级两次上升命中后自动保存。切换条件会清空未完成的手动搜索。</li>
+        <li>{rule} 已确认后可继续提高掩蔽级，观察过度掩蔽。如果所有级别用尽仍不满足条件，记录为未确认。</li>
+        <li>切换到同耳同频气导，重复操作。两条途径都确认后，用气导值减骨导值。气骨导图优先画已确认值，其次画未掩蔽基线。未掩蔽骨导的左右仅标注振子放置侧。</li>
+      </ol>
+      <p>{symbolGuide}</p>
+      <details><summary>模型假设和限制</summary>
+        <p>气导与骨导都选取测试耳、对侧耳两条模拟路径中较低的可检出级。未掩蔽时，对侧路径采用对侧骨导加假设的耳间衰减。这里气导取 40 dB，骨导取 0 dB。</p>
+        <p>掩蔽级使用 dB EML，首级取对侧预设气导，之后每级加 10 dB。高于对侧气导的部分抬高对侧路径。掩蔽级减去 40 dB 后若仍超过测试耳骨导，超出的部分抬高测试耳路径。平台检测使用已知的模型状态辅助排除假平台。</p>
+        <p>气导量程上限设为 100 dB HL，骨导设为 70 dB HL。上限无应答记 NR。数值和无波动应答均为教学假设，省略堵耳效应、换能器差异和个体变异。未测及未确认结果不用于计算差值。</p>
+      </details>
+    </div>
+    <aside>
+      <h2>阅读相关词条</h2>
+      {audiometry.readings.map(r=><a href={url('concepts/'+r.slug)}>{r.title} ↗</a>)}
+      <h3>方法参考</h3>
+      <a href="https://www.thebsa.org.uk/wp-content/uploads/2023/10/OD104-32-Recommended-Procedure-Pure-Tone-Audiometry-August-2018-FINAL-1.pdf#page=18">BSA · 掩蔽平台法，第 18–19 页 ↗</a>
+      <a href="https://www.asha.org/policy/gl1990-00006/">ASHA · 听力图符号 ↗</a>
+    </aside>
+  </section>
+</div>

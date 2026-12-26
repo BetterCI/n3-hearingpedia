@@ -1,0 +1,174 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { oae } from '../../data/oae';
+import { dpFrequencies, teFrequencies, averages, cases, ears, criterion, limits } from '../../lib/oae';
+import { asset, url } from '../../lib/paths';
+import '../../styles/real-ear.css';
+import '../../styles/oae.css';
+
+const views=[['dp','DPOAE 频点'],['te','TEOAE 波形'],['screen','双耳筛查'],['quiz','判读挑战']];
+const hz=(v:number)=>v/1000+'k';
+const tasks=[
+  ['同一个点，为什么有两个频率？','选择 1.5 kHz，切换图的横轴。看同一个 10 dB 的差值分别标在什么位置。','dp','比较两个横轴'],
+  ['平均次数增至四倍会怎样？','把平均次数从 64 调到 256，比较差分波形的高度，再把分析窗起点后移。','te','比较响应和噪声'],
+  ['提高平均次数就能通过吗？','选示例 01，先把探头设为不稳，再增加平均次数。想一想为什么仍要复测。','screen','模拟复测']
+];
+---
+<BaseLayout title={oae.title+' · Labs'} description={oae.intro}>
+<div class="container rem oae" id="oae">
+  <nav class="between" aria-label="实验室导航">
+    <a href={url('lab')+'#platforms'}>← 综合实验室</a>
+    <a href={url('lab/virtual-cases')+'#case-03'} target="_blank" rel="noopener">综合病例 · 复测请求 ↗</a>
+    <a href={url('lab/virtual-immittance')} target="_blank" rel="noopener">虚拟声导抗检查室 ↗</a>
+  </nav>
+  <header>
+    <h1>{oae.title}</h1>
+    <p>从耳道里的微弱响应中分辨信号与噪声，再用双耳记录练习筛查判读。全程使用模拟数据，不启用麦克风或播放刺激声。</p>
+  </header>
+  <noscript>请启用 JavaScript 进行互动练习。</noscript>
+  <nav class="views" aria-label="实验项目">
+    {views.map(([key,label],i)=><a id={key} href={'#'+key} data-page={key} aria-current={i===0?'page':undefined}>{label}</a>)}
+  </nav>
+  <div class="station">
+    <section class="scope" aria-label="模拟检查结果">
+      <div class="between plot-head">
+        <h2 id="plot-title">畸变产物耳声发射</h2>
+        <div class="segments" data-show="dp" role="group" aria-label="选择横轴">
+          <button data-axis="f2" aria-pressed="true">按 f₂</button><button data-axis="dp" aria-pressed="false">按 2f₁−f₂</button>
+        </div>
+        <div class="segments" data-show="te" role="group" aria-label="波形显示" hidden>
+          <button data-trace="buffers">A / B 两组</button><button data-trace="mean">平均与差分</button>
+        </div>
+        <span data-show="screen" id="scan-status" role="status" hidden></span>
+        <span data-show="quiz" id="topic" hidden></span>
+      </div>
+      <div id="legend"></div>
+      <svg id="rem-plot" role="img" aria-labelledby="plot-title plot-description"></svg>
+      <p id="plot-description" class="sr-only"></p>
+      <div class="between" id="fig-details"><span id="plot-note"></span><span id="cursor"></span></div>
+      <div id="readings"></div>
+    </section>
+    <section class="settings">
+      <div data-show="dp">
+        <div class="between top"><h2>双原音设置</h2><button id="dp-reset">恢复图 4</button></div>
+        <div class="between label-row"><label>第二原音 f₂</label><strong id="selected-dp"></strong></div>
+        <div class="band-row" role="group" aria-label="第二原音频率，Hz">
+          {dpFrequencies.map((f,i)=><button data-band={i} aria-label={f+' Hz'}>{hz(f)}</button>)}
+        </div>
+        <div class="equation" aria-label="原音和畸变产物">
+          <span>原音 f₁<b id="f1"></b></span><span>原音 f₂<b id="f2"></b></span><span>提取 2f₁−f₂<b id="dp-hz"></b></span>
+        </div>
+        <div class="control">
+          <div class="between"><label for="ratio">频率比 f₂ / f₁</label><output for="ratio"></output></div>
+          <input type="range" id="ratio" min="1.10" max="1.35" step=".01" value="1.20"/>
+        </div>
+        <div class="control">
+          <div class="between"><label for="phase">两源相位差</label><output for="phase"></output></div>
+          <input type="range" id="phase" min="0" max="180" step="5" value="0"/>
+        </div>
+      </div>
+      <div data-show="te" hidden>
+        <div class="between top"><h2>点击声后的响应</h2><button id="te-reset">复位</button></div>
+        <div class="between label-row"><label>观察频带</label><strong id="selected-te"></strong></div>
+        <div class="band-row" role="group" aria-label="瞬态观察频带">
+          <button data-te-band="-1">全频</button>
+          {teFrequencies.map((f,i)=><button data-te-band={i} aria-label={f+' Hz'}>{hz(f)}</button>)}
+        </div>
+        <p>阴影标出分析窗。波形 A 和 B 来自两组等量记录，分别加入不同的模拟噪声。</p>
+        {[
+          ['start','分析窗起点',1,9,2],['end','分析窗终点',10,20,18]
+        ].map(([id,name,min,max,value])=><div class="control">
+          <div class="between"><label for={String(id)}>{name}</label><output for={String(id)}></output></div>
+          <input type="range" id={String(id)} min={min} max={max} step=".5" value={value}/>
+        </div>)}
+      </div>
+      <div data-show="screen" hidden>
+        <div class="between top"><label for="example">示例</label>
+          <select id="example">{cases.map((c,i)=><option value={i}>{c.title}</option>)}</select>
+        </div>
+        <div class="method-row">
+          <div class="band-row" role="group" aria-label="筛查方式"><button data-method="dp">DPOAE</button><button data-method="te">TEOAE</button></div>
+          <div class="band-row" role="group" aria-label="采集耳">{ears.map((ear,i)=><button data-ear={i}>{ear}</button>)}</div>
+        </div>
+        <div class="between fit"><label for="fit">探头状态</label><select id="fit"><option value="stable">稳定</option><option value="loose">不稳定</option></select></div>
+        <p id="protocol"></p>
+      </div>
+      <div id="conditions">
+        <div class="control">
+          <div class="between"><label for="noise">背景噪声变化</label><output for="noise"></output></div>
+          <input type="range" id="noise" min="-6" max="18" step="1" value="0"/>
+        </div>
+        <div class="between label-row"><label>有效平均次数</label><strong id="count"></strong></div>
+        <div class="band-row" role="group" aria-label="平均次数">{averages.map(n=><button data-avg={n}>{n}</button>)}</div>
+      </div>
+      <div data-show="screen" hidden>
+        <div class="between scan-buttons"><button class="solid" id="collect">开始采集</button><button id="screen-reset">重置本耳条件</button></div>
+        <progress id="progress" max="6" value="0" aria-label="当前模拟采集进度" hidden></progress>
+      </div>
+      <div class="tip" id="feedback" role="status"></div>
+      <div data-show="quiz" hidden>
+        <div class="between top"><h2 id="round"></h2><span class="chip" id="score"></span></div>
+        <p id="prompt"></p>
+        <div id="options"></div>
+        <div class="tip" id="explain" role="status"></div>
+        <div class="between"><button id="restart">重新练习</button><button id="advance" class="solid" disabled>下一题</button></div>
+      </div>
+    </section>
+  </div>
+  <section class="results" id="records" data-show="screen" hidden>
+    <div id="tymp-reference" hidden>
+      <svg id="tymp-preview" viewBox="0 0 340 145" role="img" aria-labelledby="tymp-title tymp-values"></svg>
+      <div>
+        <h2 id="tymp-title"></h2>
+        <p id="tymp-values"></p>
+        <p>试着切换 OAE 示例，观察同一张鼓室图可以配上哪些不同的发射记录。中耳会影响刺激和发射的往返传输。这里的两组模拟数据独立生成，鼓室图不参与 OAE 评分。</p>
+      </div>
+    </div>
+    <div class="between"><h2>本次双耳记录</h2><strong id="decision"></strong><button id="download-all" disabled>导出本例记录 CSV ↓</button></div>
+    <div id="sides">
+      {ears.map((ear,i)=><button data-side={i}><span>{ear}</span><strong></strong><small></small></button>)}
+    </div>
+    <p id="rule"></p>
+    <a id="to-abr" href={url('lab/virtual-abr')+'#threshold'} target="_blank" rel="noopener" hidden>带着本耳记录练习 ABR ↗</a>
+  </section>
+  <section class="results" id="details">
+    <div class="between">
+      <div><h2 id="table-title">频点明细</h2><p id="table-guide"></p></div>
+      <button id="export">导出频点 CSV ↓</button>
+    </div>
+    <div id="table-wrap"><table id="bands"><thead></thead><tbody></tbody></table></div>
+    <p id="table-note"></p>
+  </section>
+  <section class="results" id="review" hidden><h2>本轮回顾</h2><ol id="review-list"></ol></section>
+  <section class="guide">
+    <h2>试一试</h2>
+    <div class="cards">{tasks.map(([title,body,view,action])=><article><h3>{title}</h3><p>{body}</p><a href={'#'+view}>{action} ↑</a></article>)}</div>
+    <details>
+      <summary>如何区分原音、发射频率与信噪比？</summary>
+      <p>畸变产物耳声发射（DPOAE）用两个原音激发。本例设定 L₁ 为 65、L₂ 为 55 dB SPL。原音频率 f₁ 小于 f₂，仪器在 2f₁−f₂ 处提取响应，DP 图通常按 f₂ 标点。可在<a href={url('lab/dpoae')} target="_blank" rel="noopener">双原音非线性实验 ↗</a>观察组合频率怎样产生。</p>
+      <p>初始数据来自<a href={asset('figures/otoacoustic-emissions/oae-noise.svg')} target="_blank" rel="noopener">词条图 4</a>。调整频率比只演示频率换算，保留原有级值。调整相位差时按<a href={asset('figures/otoacoustic-emissions/oae-interference.svg')} target="_blank" rel="noopener">图 3</a>的两个相对幅度 1 和 0.8 作矢量相加，将相对于同相时的变化量加到各频点。实际各频点的源关系可能不同。</p>
+      <p>响应级减噪声底得到本题的信噪比（SNR）。例如 −5 减去 −15 等于 10 dB。负的 dB SPL 表示声压低于参考声压 20 μPa。相减得到的差值不能当作去噪后的发射声压级。</p>
+    </details>
+    <details>
+      <summary>怎样从两组瞬态波形估计噪声？</summary>
+      <p>瞬态诱发耳声发射（TEOAE）页模拟点击声之后的五个频带。图上只显示模拟响应与噪声。各带为不同延迟的短波包，采样率 24 kHz。A 和 B 的公共响应相同，各自使用独立生成的固定噪声样本，便于复现实验。</p>
+      <p>平均波形为 (A + B) / 2，差分波形为 (A − B) / 2。各自在分析窗内求均方根，再以 20 μPa 为参考计算响应级与噪声底。重复性为窗内 A、B 的皮尔逊相关系数，可为负。分析窗包含起点，不含终点。</p>
+      <p>将平均次数增加到四倍，模型把随机噪声幅度减半，约下降 6.02 dB。此处按理想规律缩放已平均的模拟噪声。与刺激同步的伪迹、探头漂移等问题不会依靠增加次数自动消失。</p>
+    </details>
+    <details>
+      <summary>双耳筛查和判读挑战使用什么规则？</summary>
+      <p>以下均为本练习自定规则。先检查探头是否稳定，以及噪声底不高于 {criterion.floor} dB SPL 的频带是否足够。质量不足标为「先复测」。在质量合格的记录中，响应级至少 {criterion.response} dB SPL 且 SNR 至少 {criterion.snr} dB 的频带记为达标。两项计数分别判断，DPOAE 均至少需要 6 点中的 {limits.dp} 点，TEOAE 均至少需要 5 带中的 {limits.te} 带。计算使用未取整数值。</p>
+      <p>双耳按当前示例、同一方法和各耳最近一次完成的记录汇总。两耳都通过才显示「双耳通过」。改变条件后需重新采集才更新记录。切换页面内的实验保留进度，刷新后清除。导出仅使用虚构数据。</p>
+      <p>真实筛查规则因设备、对象和方案而异。OAE 受耳道、中耳往返传输及耳蜗机械输出影响，不能据此判定个人听力、听神经功能或具体病因。可结合<a href={url('concepts/otoacoustic-emissions')}>《耳声发射》</a>与 <a href="https://www.asha.org/practice-portal/professional-issues/newborn-hearing-screening/">ASHA 新生儿听力筛查资料</a>阅读。</p>
+      <p>还可以在<a href={url('lab/virtual-immittance')+'#tymp'} target="_blank" rel="noopener">虚拟声导抗检查室 ↗</a>调整鼓室图，从双耳记录下方打开 OAE 练习。新页面会通过链接读入模拟耳侧与四项曲线参数，方便对照同侧的两种检查。</p>
+    </details>
+  </section>
+  <nav class="related" aria-label="关联词条"><h2>关联词条</h2>
+    {oae.readings.map(r=><a href={url('concepts/'+r.slug)}>{r.title} ↗</a>)}
+  </nav>
+</div>
+</BaseLayout>
+<script>
+  import { initOAE } from '../../scripts/oae';
+  initOAE();
+</script>

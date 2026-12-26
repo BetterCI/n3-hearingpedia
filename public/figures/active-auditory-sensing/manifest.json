@@ -1,0 +1,35 @@
+{
+  "created_at": "2026-10-10",
+  "license": "Original explanatory artwork for Hearingpedia",
+  "dimensions": [
+    1280,
+    760
+  ],
+  "figures": [
+    {
+      "name": "sensing-loop",
+      "type": "conceptual",
+      "data": "none"
+    },
+    {
+      "name": "dynamic-itd",
+      "type": "analytic teaching calculation",
+      "assumptions": {
+        "d_m": 0.18,
+        "c_m_s": 343.0,
+        "far_field": true,
+        "head_diffraction": false
+      },
+      "values_ms": {
+        "at_0": 0.2623906705539358,
+        "front_at_15": 0.13582340559315956,
+        "back_at_15": 0.37107644493754677
+      }
+    },
+    {
+      "name": "experimental-controls",
+      "type": "conceptual experimental design",
+      "data": "none"
+    }
+  ]
+}

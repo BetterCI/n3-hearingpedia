@@ -1,0 +1,94 @@
+---
+import ExperimentLayout from '../../layouts/ExperimentLayout.astro';
+import LabRange from '../../components/LabRange.astro';
+import LabChoices from '../../components/LabChoices.astro';
+---
+<ExperimentLayout slug="fft">
+  <Fragment slot="display">
+    <div class="plot-title">单边幅度谱 <span>相对幅度 / dB · 频率 / Hz</span></div>
+    <canvas role="img" aria-label="单边 FFT 幅度谱。橙色虚线表示采样后余弦分量的频率，绿色为 FFT 网格上的计算结果。"></canvas>
+    <p id="fft-note"></p>
+    <div class="stats" aria-live="polite">
+      <span>记录长度<b id="duration"></b></span>
+      <span>FFT 点数<b id="points"></b></span>
+      <span>频点间距<b id="spacing"></b></span>
+    </div>
+  </Fragment>
+  <Fragment slot="adjust">
+    <div class="control-title"><h2>8 kHz 采样</h2><button class="reset">复位</button></div>
+    <input type="hidden" id="pair" value="1"/>
+    <input type="hidden" id="size" value="128"/>
+    <input type="hidden" id="hann" value="1"/>
+    <input type="hidden" id="padding" value="8"/>
+    <LabChoices label="教学算例" choices={[
+      ['双峰',{tone:1000,pair:1}],['单音',{tone:1000,pair:0}],['泄漏',{tone:1030,pair:0}],['混叠',{tone:7000,pair:0}]
+    ]}/>
+    <LabRange id="tone" label="第一分量频率" min={500} max={7500} step={5} value={1000} unit=" Hz"/>
+    <LabChoices label="观察时间" choices={[
+      ['16 ms',{size:128}],['64 ms',{size:512}],['128 ms',{size:1024}]
+    ]}/>
+    <LabChoices label="窗函数" choices={[
+      ['矩形窗',{hann:0}],['Hann 窗',{hann:1}]
+    ]}/>
+    <LabChoices label="FFT 长度" choices={[
+      ['原始点数',{padding:1}],['补零至 8 倍',{padding:8}]
+    ]}/>
+  </Fragment>
+  <p>复位后比较两组条件。先观察 16 ms 并补零至 8 倍，再观察 128 ms 并选择原始点数。两次 FFT 都有 1,024 点，1,000 Hz 和 1,040 Hz 两个分量在哪组更容易分辨？</p>
+  <details>
+    <summary>为什么同样的频点间距，分辨能力却有差异？</summary>
+    <p>第一组只有 128 个声音采样点，补零把频率网格变密。第二组有 1,024 个声音采样点，用同一种窗时，较长的观测让主瓣更窄。再用 16 ms、矩形窗和原始点数切换单音与泄漏，比较整周期和非整周期截取的结果。</p>
+  </details>
+  <p class="hint">输入为单位幅度余弦，双峰算例的第二分量始终高 40 Hz。FFT 按窗系数之和校正幅度，0 dB 对应单位幅度，显示下限为 −80 dB。这里直接对数学信号采样，未加抗混叠滤波。试切换 7,000 Hz 与 1,000 Hz 单音，比较采样后的频谱。</p>
+</ExperimentLayout>
+<style>
+  #fft-note{color:#ccd1ed;font-size:13px}
+  .display canvas{height:265px}
+</style>
+<script>
+  import { foldedFrequency, sampleRate, spectrum } from '../../lib/device-labs';
+  import { controls,value,write } from '../../scripts/lab-controls';
+  import { label, line, plot, mint, gold } from '../../scripts/lab-plot';
+
+  const draw = plot(document.querySelector('.display canvas')!, (ctx,w,h)=>{
+    const f = value('tone'), tones = value('pair') ? [f,f+40] : [f];
+    const size = value('size'), padding = value('padding'), points=size*padding;
+    const bins=spectrum(tones,size,padding,!!value('hann'));
+    const df=sampleRate/points;
+    const aliases=tones.map(foldedFrequency);
+    const center = Math.max(250,Math.min(3750,Math.round(aliases[0]/50)*50));
+    const from=center-250, to=center+250;
+    const x=(hz:number)=>36+(w-54)*(hz-from)/500;
+    const y=(db:number)=>9+(h-36)*(10-db)/90;
+    for(const db of [0,-20,-40,-60,-80]){
+      line(ctx,x(from),y(db),x(to),y(db));
+      label(ctx,String(db),28,y(db),'right');
+    }
+    for(let i=0;i<=4;i++){
+      const freq=from+i*125;
+      line(ctx,x(freq),y(10),x(freq),y(-80));
+      label(ctx,String(freq),x(freq),h-9);
+    }
+    ctx.setLineDash([4,4]);
+    for(const freq of aliases) line(ctx,x(freq),y(10),x(freq),y(-80),gold);
+    ctx.setLineDash([]);
+    ctx.beginPath();
+    ctx.strokeStyle=ctx.fillStyle=mint;
+    ctx.lineWidth=1.8;
+    const markers=[];
+    for(let i=Math.ceil(from/df);i<=Math.floor(to/df);i++){
+      const px=x(i*df), py=y(Math.max(-80,20*Math.log10(bins[i])));
+      ctx.lineTo(px,py);
+      markers.push([px,py]);
+    }
+    ctx.stroke();
+    if(markers.length<95) for(const [px,py] of markers){
+      ctx.beginPath();ctx.arc(px,py,markers.length<20?3:1.7,0,Math.PI*2);ctx.fill();
+    }
+    write('fft-note','输入 '+tones.join('、')+' Hz。橙线标出采样后的 '+aliases.join('、')+' Hz，绿色为 FFT 结果。');
+    write('duration',size/sampleRate*1000+' ms');
+    write('points',String(points));
+    write('spacing',Number(df.toFixed(3))+' Hz');
+  });
+  controls(draw);
+</script>

@@ -1,0 +1,107 @@
+{
+  "date": "2026-11-06",
+  "scope": "Local src/content/concepts; introductory coverage, not execution or scientific review",
+  "concepts": 86,
+  "groups": 8,
+  "modelCards": 31,
+  "covered": 23,
+  "gaps": [
+    {
+      "name": "Lyon CARFAC 耳蜗模型",
+      "priority": "first",
+      "source": "https://www.amtoolbox.org/amt-1.6.0/doc/models/lyon2024.php",
+      "next": "新增模型词条，比较级联结构、增益控制和输出。"
+    },
+    {
+      "name": "Carney 2015 脑干调制处理模型",
+      "priority": "later",
+      "source": "https://www.amtoolbox.org/amt-1.6.0/doc/models/carney2015.php",
+      "next": "补脑干计算模型，连接神经编码与调制模型。"
+    },
+    {
+      "name": "CASP 计算听觉信号处理与感知模型",
+      "priority": "later",
+      "source": "https://www.amtoolbox.org/amt-1.6.0/doc/models/paulick2024.php",
+      "next": "新增框架介绍，明确原始模型与所用实现版本。"
+    },
+    {
+      "name": "听觉图像模型（AIM）",
+      "priority": "later",
+      "source": "https://www.auditory.org/postings/2003/221.html",
+      "next": "补框架介绍，再核对论文、版本与代码可用性。"
+    },
+    {
+      "name": "sEPSM／多分辨率 sEPSM",
+      "priority": "first",
+      "source": "https://www.amtoolbox.org/amt-1.6.0/doc/models/joergensen2013.php",
+      "next": "优先新增词条，连接调制检测与言语预测。"
+    },
+    {
+      "name": "Relaño-Iborra 2019 言语预测模型",
+      "priority": "later",
+      "source": "https://www.amtoolbox.org/amt-1.6.0/doc/models/relanoiborra2019.php",
+      "next": "与 sEPSM 对照前端、相关读出和听力配置。"
+    },
+    {
+      "name": "谱时感受野（STRF）与线性—非线性模型",
+      "priority": "first",
+      "source": "https://www.jneurosci.org/content/jneuro/20/6/2315.full.pdf",
+      "next": "优先新增基础词条，再连接皮层深度编码模型。"
+    },
+    {
+      "name": "电刺激听神经模型（如 aLIFP）",
+      "priority": "first",
+      "source": "https://www.amtoolbox.org/amt-1.6.0/doc/models/felsheim2024.php",
+      "next": "优先新增电刺激模型总览，后续补体积导体与多纤维模型。"
+    }
+  ],
+  "first": [
+    {
+      "name": "Lyon CARFAC 耳蜗模型",
+      "coverage": "gap"
+    },
+    {
+      "name": "Zilany–Bruce–Carney 外周模型",
+      "coverage": "section"
+    },
+    {
+      "name": "Verhulst 人类外周—脑干模型",
+      "coverage": "section"
+    },
+    {
+      "name": "Dau 1996／1997 感知模型",
+      "coverage": "section"
+    },
+    {
+      "name": "Durlach 均衡—抵消（EC）模型",
+      "coverage": "section"
+    },
+    {
+      "name": "Zwicker／Moore–Glasberg 响度模型",
+      "coverage": "section"
+    },
+    {
+      "name": "sEPSM／多分辨率 sEPSM",
+      "coverage": "gap"
+    },
+    {
+      "name": "Jelfs／Lavandier 双耳言语模型",
+      "coverage": "section"
+    },
+    {
+      "name": "谱时感受野（STRF）与线性—非线性模型",
+      "coverage": "gap"
+    },
+    {
+      "name": "电刺激听神经模型（如 aLIFP）",
+      "coverage": "gap"
+    }
+  ],
+  "validation": {
+    "typecheck": "passed (0 errors, 0 warnings, 1 pre-existing hint)",
+    "route": "HTTP 200; all 31 cards rendered; all catalog concept files and page anchors exist",
+    "fullBuild": "Blocked by pre-existing unknown related concept auditory-cortex in active-auditory-sensing",
+    "execution": "No third-party auditory models executed",
+    "browser": "Passed: desktop layout inspected; CARFAC search shows 1 / 31; gap filter shows 8 / 31"
+  }
+}

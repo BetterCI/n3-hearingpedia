@@ -1,0 +1,51 @@
+---
+import {asset} from '../lib/paths';
+const {id}=Astro.props as {id:string};
+---
+<div id="trial-room" data-study={id}>
+  <div class="bench">
+    <div class="display">
+      <div class="plot-title">作答记录 <span id="progress">准备试听</span></div>
+      <div id="trial-plots"></div>
+      <p id="trial-result" aria-live="polite"></p>
+    </div>
+    <div class="adjust">
+      <div class="control-title"><h2>实验设置</h2><button class="reset">重新开始</button></div>
+      <fieldset id="settings">
+        <label hidden={id!=='virtual-psychoacoustics'}>任务<select id="task">
+          <option value="frequency-jnd">频率辨别</option><option value="gap">间隙检测</option>
+          <option value="am-detection">幅度调制</option><option value="detection">噪声中检测</option>
+          <option value="psychometric">心理测量函数</option><option value="masking-time">掩蔽对照</option>
+          <option value="loudness-match">响度匹配</option>
+        </select></label>
+        <label id="paradigm">作答范式<select id="choices"><option value="2">2AFC · 二选一</option><option value="3">3AFC · 三选一</option><option value="1">有 / 无</option></select></label>
+        <label>试次数<select id="count">{[5,10,20,30,50].map(n=><option selected={n===20}>{n}</option>)}</select></label>
+        <label id="freq-label">目标基准频率<select id="trial-hz">{[250,500,1000,2000,4000].map(n=><option value={n} selected={n===1000}>{n} Hz</option>)}</select></label>
+        <label id="ref-label">第一音频率<select id="ref-hz">{[500,1000,2000].map(n=><option value={n} selected={n===500}>{n} Hz</option>)}</select></label>
+        <label id="level-label"><span></span><select id="difficulty"></select></label>
+        <label id="offset-label">目标起点相对噪声末端<select id="offset">
+          <option value="-170">同时掩蔽</option>{[0,10,30,80,160].map(n=><option value={n}>前向 · {n} ms</option>)}
+        </select></label>
+      </fieldset>
+      <p class="hint" id="rule"></p>
+      <div id="match-box" hidden>
+        <label for="match">第二音的相对幅度 <output id="match-value">0 dB</output></label>
+        <input type="range" id="match" min="-18" max="10" step=".5" value="0"/>
+      </div>
+      <strong id="prompt"></strong>
+      <button class="play">播放本轮</button>
+      <div class="choices" id="answers"></div>
+      <p role="status" id="trial-notice"></p>
+    </div>
+  </div>
+  <section class="insight">
+    <h2>保留实验记录</h2>
+    <p>仅在当前页面记录。重新开始或离开页面前可下载数据。CSV 中目标与选择从 1 开始编号，有无任务用 1 表示有、0 表示无。响度匹配仅记录第二音相对幅度。</p>
+    <div class="downloads"><button id="csv" disabled>下载逐试次 CSV</button><a href={asset('code/labs/analyse_trials.py')} download>Python 分析示例 ↓</a></div>
+    <p class="hint">刺激由浏览器合成，未经声压校准。短练习受环境、设备和重复试听影响，不作听力诊断或正式实验结论。</p>
+  </section>
+</div>
+<script>
+  import {initTrials} from '../scripts/studio-trials';
+  initTrials();
+</script>

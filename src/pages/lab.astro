@@ -1,8 +1,217 @@
 ---
+import { getCollection } from 'astro:content';
 import BaseLayout from '../layouts/BaseLayout.astro';
+import LabFigure from '../components/LabFigure.astro';
+import { platforms, intros, sections, entries, type Card } from '../data/lab-catalog';
+import { audiometry } from '../data/audiometry';
+import { hearingAid } from '../data/hearing-aid';
+import { realEar } from '../data/real-ear';
+import { immittance } from '../data/immittance';
+import { oae } from '../data/oae';
+import { abr } from '../data/abr';
+import { casebook } from '../data/casebook';
+import { waveform } from '../lib/abr';
 import { url } from '../lib/paths';
-import SpectrogramLaunch from '../components/SpectrogramLaunch.astro';
-import BasilarLaunch from '../components/BasilarLaunch.astro';
-const plans=[{title:'听觉滤波器',note:'比较频率窗口与带宽，连接凹口噪声实验的直觉。',slug:'auditory-filter'},{title:'时域包络',note:'观察调制深度与频率如何改变波形和幅度轮廓。',slug:'temporal-envelope'},{title:'声码器',note:'逐项查看分析、包络、载波和合成参数的作用。',slug:'vocoder'}];
+
+const concepts = new Map((await getCollection('concepts')).map(({data}) => [data.slug,data]));
+const terms=(item:Card)=>[item.id,item.title,item.extra,item.question,...item.readings.flatMap(r=>{
+  const c=concepts.get(r.slug)!;
+  return [c.title,c.english,c.slug,...c.aliases];
+})].join(' ').toLowerCase();
+const steps=[20,35,49,64,54,67,81,70,80,91,82,73,83,73,82,92,83,74,84,75,85];
+const seq=(n:number)=>Array.from({length:n},(_,i)=>i);
 ---
-<BaseLayout title="Lab · 互动实验" description="通过实时语谱图和耳蜗基底膜互动实验探索声音与听觉，调整声音和分析参数、观察图像变化，并连接相关百科词条与后续实验计划。"><div class="container"><div class="page-intro"><div class="eyebrow">Interactive lab / 互动实验</div><h1>从理解概念，到观察变化。</h1><p>把抽象的声音结构变成可以亲手探索的图像。从实时语谱图开始，改变声音与分析参数，观察每一次变化。</p></div><SpectrogramLaunch /><BasilarLaunch /><section class="section"><div class="section-heading"><h2>后续实验路线图</h2></div><div class="roadmap-list">{plans.map((p,i)=><div><span class="phase-label">PLANNED / {String(i+1).padStart(2,'0')}</span><h2>{p.title}</h2><p>{p.note}</p><p style="margin-top:18px"><a class="text-link" href={url(`concepts/${p.slug}`)}>先阅读相关词条 ↗</a></p></div>)}</div></section></div></BaseLayout>
+<BaseLayout title="Labs · 听觉实验室" description="从听觉错觉、语音处理到听觉神经，试听声音、调整模型、设计心理声学实验，回到对应的听觉词条理解原理。">
+  <div class="container labs">
+    <header>
+      <div class="eyebrow">Labs / 互动实验</div>
+      <h1>听觉实验室</h1>
+      <p>从一段声音开始，追踪它如何被感知、编码和测量。<a href="#catalog">浏览 {entries.length} 个单项实验 ↓</a></p>
+    </header>
+    <section id="platforms" aria-label="综合实验室" class="tiles">
+      <a class="case-entry" href={url('lab/'+casebook.id)}>
+        <svg viewBox="0 0 340 120" aria-hidden="true" preserveAspectRatio="xMinYMid slice">
+          <path d="M0 30H340M0 60H340M0 90H340M50 0V120M110 0V120M170 0V120M230 0V120M290 0V120" stroke="#ffffff1e" fill="none"/>
+          <path d="M168 10V110" stroke="#ffffff3a"/>
+          <path d="M25 85L55 80L85 68L115 58L145 45" stroke="#ff999d" stroke-width="2.5" fill="none"/>
+          <path d="M25 27L55 31L85 24L115 34L145 29" stroke="#8fbeff" stroke-width="2.5" fill="none"/>
+          {[85,80,68,58,45].map((y,j)=><circle cx={25+30*j} cy={y} r="4.5" stroke="#ff999d" stroke-width="2.2" fill="#19253e"/>)}
+          {[27,31,24,34,29].map((y,j)=><path transform={'translate('+(25+30*j)+' '+y+')'} d="M-4 -4L4 4M-4 4L4 -4" stroke="#8fbeff" stroke-width="2.6"/>)}
+          {[0,1].map(j=><polyline points={seq(151).map(k=>(180+k)+','+(61+9*j-86*waveform(k/16-j*.12)).toFixed(1)).join(' ')} fill="none" stroke={j?'#bdacff':'#79ead4'} stroke-width="2.3"/>)}
+        </svg>
+        <div><h2>{casebook.title} <span>→</span></h2><p>{casebook.intro}</p></div>
+      </a>
+      {platforms.map((s,i)=><a href={url('lab/'+s.id)}>
+        <svg viewBox="0 0 340 120" aria-hidden="true" preserveAspectRatio="xMidYMid slice">
+          <path d="M0 30H340M0 60H340M0 90H340M50 0V120M110 0V120M170 0V120M230 0V120M290 0V120" stroke="#ffffff18" fill="none"/>
+          {i===0 && seq(11).map(j=><polyline points={seq(86).map(k=>4*k+','+(61+43*Math.exp(-(((4*k-165-3*j)/76)**2))*Math.sin(k*.46-j*.22)).toFixed(1)).join(' ')} fill="none" stroke="#7efbe0" stroke-width="1.4" opacity={.24+.074*j}/>)}
+          {i===1 && seq(10).map(j=><g stroke={j>4?'#ffb79c':'#ff91b8'} stroke-width="4" stroke-linecap="round">
+            {seq(38).map(k=><path d={'M'+(22+8*k)+' '+(18+9*j)+'v3'} opacity={(.09+.91*Math.pow(Math.cos(k/3-j*.22)*Math.sin(j*.6+k*.08),2)).toFixed(2)}/>)}
+          </g>)}
+          {i===2 && <><path stroke="#a9f4e9" stroke-dasharray="4 4" d="M0 80H340"/><path d={'M20 20'+steps.slice(1).map(y=>'h15V'+y).join('')} stroke="#c1aeff" stroke-width="2.2" fill="none"/>
+            {steps.map((y,j)=><circle cx={20+15*j} cy={y} r="3" fill={steps[j+1]<y?'#ffb895':'#ebe3ff'}/>)}</>}
+          {s.id===audiometry.id && <>
+            <path d="M45 27L95 37L145 31L195 45L245 78L295 92" fill="none" stroke="#ff999f" stroke-width="2.6"/>
+            <path d="M45 46L95 50L145 42L195 60L245 57L295 74" fill="none" stroke="#8dcaff" stroke-width="2.6"/>
+            {[27,37,31,45,78,92].map((y,j)=><circle cx={45+50*j} cy={y} r="5" stroke="#ff999f" stroke-width="2.8" fill="#19253e"/>)}
+            {[46,50,42,60,57,74].map((y,j)=><path transform={'translate('+(45+50*j)+' '+y+')'} d="M-5 -5L5 5M-5 5L5 -5" stroke="#8dcaff" stroke-width="2.8"/>)}
+          </>}
+          {s.id===immittance.id && <>
+            <path d="M213 12V103M171 61H255M171 55V67M255 55V67" stroke="#ffc87c" stroke-width="1.8" stroke-dasharray="4 3"/>
+            {[0,1].map(i=><polyline points={seq(101).map(j=>3.4*j+','+(92-5*i-(62-16*i)*Math.exp(-.5*((3.4*j-(i?112:213))/35)**2)).toFixed(1)).join(' ')} fill="none" stroke={i?'#8fbeff':'#ff999d'} stroke-dasharray={i?'6 4':undefined} stroke-width="3"/>)}
+            <circle cx="213" cy="30" r="4" fill="#ff999d"/><circle cx="112" cy="41" r="4" fill="#8fbeff"/>
+          </>}
+          {s.id===oae.id && <>
+            <path d="M40 32L92 37L144 22L196 47L248 72L300 52L300 102L248 87L196 92L144 82L92 87L40 82Z" fill="#79ead41b"/>
+            <path d="M40 82L92 87L144 82L196 92L248 87L300 102" fill="none" stroke="#ffc87c" stroke-width="2" stroke-dasharray="5 4"/>
+            <path d="M40 32L92 37L144 22L196 47L248 72L300 52" fill="none" stroke="#79ead4" stroke-width="3"/>
+            {[32,37,22,47,72,52].map((y,j)=><g>
+              <circle cx={40+52*j} cy={y} r="4" fill="#79ead4"/>
+              <circle cx={40+52*j} cy={[82,87,82,92,87,102][j]} r="3" stroke="#ffc87c" stroke-width="2" fill="#19253e"/>
+            </g>)}
+          </>}
+          {s.id===abr.id && <>
+            {[1,0].map(j=><polyline points={seq(171).map(k=>2*k+','+(70+9*j-112*waveform(k/17-j*.12)+j*1.8*Math.sin(k*.73)).toFixed(1)).join(' ')} fill="none" stroke={j?'#b6a2ff':'#79ead4'} stroke-width="2.4"/>)}
+            {[1.7,3.8,5.5].map(t=><circle cx={34*t} cy={70-112*waveform(t)} r="4" fill="#ffc87c"/>)}
+          </>}
+          {s.id===hearingAid.id && [4,7,5,8,10,7,9,6,4].map((height,j)=>
+            <g transform={'translate('+(64+j*24)+' 96)'}>
+              {seq(10).map(k=><rect x="0" y={-k*8} width="18" height="5" rx="1.5" fill={k>=height?'#ffffff13':k>7?'#ffbe89':k>5?'#bfa2ff':'#78e7d2'}/>)}
+            </g>)}
+          {s.id===realEar.id && <>
+            <path d="M16 75L78 59L140 51L202 45L264 34L324 39" stroke="#ffc87c" stroke-width="16" fill="none" opacity=".14"/>
+            <path d="M16 75L78 59L140 51L202 45L264 34L324 39" stroke="#ffc87c" stroke-dasharray="7 5" stroke-width="2" fill="none"/>
+            <path d="M16 80L78 65L140 62L202 68L264 65L324 70" stroke="#79ead4" stroke-width="2.8" fill="none"/>
+            {[80,65,62,68,65,70].map((y,j)=><circle cx={16+61.6*j} cy={y} r="4" fill="#79ead4"/>)}
+            <path d="M16 109L78 104L140 98L202 89L264 77L324 62" stroke="#b6a2ff" stroke-dasharray="3 4" stroke-width="2" fill="none"/>
+          </>}
+        </svg>
+        <div><h2>{s.title} <span>→</span></h2><p>{intros[i]}</p></div>
+      </a>)}
+    </section>
+    <div id="catalog">
+      <h2>单项实验 <small id="total" aria-live="polite">{entries.length} 项</small></h2>
+      <form role="search" aria-label="筛选单项实验">
+        <input name="q" aria-label="搜索实验与词条" type="search" placeholder="搜索实验、词条或英文缩写" />
+        <select name="group" aria-label="主题"><option value="">全部主题</option>{sections.map(g=><option value={g.id}>{g.title}</option>)}</select>
+        <select name="kind" aria-label="类型"><option value="">全部类型</option>{['试听','模型','作答'].map(v=><option>{v}</option>)}</select>
+        <select name="level" aria-label="难度"><option value="">全部难度</option>{['入门','进阶','研究'].map(v=><option>{v}</option>)}</select>
+        <button type="reset">清除筛选</button>
+      </form>
+      <p id="empty" hidden>没有符合条件的实验。可以缩短关键词或清除筛选。</p>
+      {sections.map(g=><section id={g.id}>
+        <h3>{g.title}</h3>
+        <div class="tiles">
+          {entries.filter(s=>s.group===g.id).map(s=><article data-kind={s.kind} data-level={s.level} data-terms={terms(s)+' '+g.title}>
+            <a href={url('lab/'+s.id)}>
+              {s.art && <div class="art"><LabFigure slug={s.art}/></div>}
+              <div class="copy"><small>{s.kind} &nbsp; / &nbsp; {s.level}</small><h4>{s.title} <span>→</span></h4><p>{s.question}</p></div>
+            </a>
+            <div class="readings">{s.readings.map(r=><a href={url('concepts/'+r.slug)+(r.section?'#'+r.section:'')}>{concepts.get(r.slug)?.title} ↗</a>)}</div>
+          </article>)}
+        </div>
+      </section>)}
+    </div>
+  </div>
+</BaseLayout>
+<script>
+  const catalog=document.getElementById('catalog')!;
+  const form=catalog.querySelector('form')!;
+  const controls=Array.from(form.querySelectorAll<HTMLSelectElement|HTMLInputElement>('select,input'));
+  const params=new URLSearchParams(location.search);
+  for(const el of controls)el.value=params.get(el.name)||'';
+  function filter(update:boolean){
+    const values:Record<string,string>=Object.fromEntries(controls.map(el=>[el.name,el.value.trim()]));
+    const terms=values.q.toLowerCase().split(/\s+/);
+    let total=0;
+    for(const section of catalog.querySelectorAll('section')){
+      let n=0;
+      for(const card of section.querySelectorAll('article')){
+        const d=card.dataset;
+        card.hidden=Boolean((values.group&&values.group!==section.id)||(values.kind&&values.kind!==d.kind)||(values.level&&values.level!==d.level)||!terms.every(t=>d.terms!.includes(t)));
+        if(!card.hidden)n++;
+      }
+      section.hidden=!n;
+      total+=n;
+    }
+    document.getElementById('total')!.textContent=total+' 项';
+    document.getElementById('empty')!.hidden=!!total;
+    if(update){
+      const here=new URL(location.href);
+      for(const [k,v] of Object.entries(values))v?here.searchParams.set(k,v):here.searchParams.delete(k);
+      here.hash='catalog';
+      history.replaceState(null,'',here);
+    }
+  }
+  form.oninput=()=>filter(true);
+  form.onreset=e=>{
+    e.preventDefault();
+    for(const el of controls)el.value='';
+    filter(true);
+  };
+  form.onsubmit=e=>{e.preventDefault();filter(true)};
+  filter(false);
+</script>
+<style>
+  .labs{padding-block:44px 70px}
+  h1{font-size:clamp(34px,4vw,46px);margin:12px 0}
+  header p{font-size:16px}
+  header a{color:var(--accent);font-size:14px;white-space:nowrap;margin-left:8px}
+  p{color:#606377;font-size:14px;line-height:1.75}
+  h2{font-size:23px}
+  #platforms{margin:28px 0 40px;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+  #platforms a:nth-child(n+5) svg,#platforms .case-entry svg{background:#19253e}
+  #platforms .case-entry{grid-column:1/-1;display:grid;align-items:center;grid-template-columns:32% 1fr}
+  #platforms h2{font-size:18px}
+  #platforms a div{padding:13px 17px 15px}
+  #platforms svg{height:104px}
+  .tiles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+  .tiles>a,article{border:1px solid var(--line);border-radius:14px;overflow:hidden;background:white;transition:border-color .2s}
+  .tiles>a:hover,article:hover,article:focus-within{border-color:#b6a6da}
+  .tiles>a svg{width:100%;height:122px;background:#1f3544}
+  #platforms>a:nth-child(3) svg{background:#38283f}
+  #platforms>a:nth-child(4) svg{background:#2c284a}
+  .tiles>a div,.copy{padding:18px 20px}
+  .tiles h2{font-size:21px;margin-bottom:7px}
+  span{float:right;color:var(--accent);font-weight:400}
+  form{display:grid;gap:10px;grid-template-columns:2fr 1.3fr 1fr 1fr auto;margin:16px 0}
+  input,select,button{min-width:0;border-radius:8px;border:1px solid #dfe1ec;background:white;color:var(--ink);padding:10px 12px;font-size:14px}
+  button{color:var(--accent);background:var(--accent-light);border-color:transparent}
+  button:hover{border-color:#ad9bd4}
+  h3{font-size:18px;margin:26px 0 14px}
+  h4{font-size:18px;margin:6px 0 8px;line-height:1.45}
+  small{color:var(--accent);font-size:12px;font-weight:550}
+  #total{margin-left:8px;letter-spacing:0}
+  article{display:flex;flex-direction:column}
+  article[hidden]{display:none}
+  article>a{flex:1;outline-offset:-4px}
+  .art{height:115px}
+  .readings{margin:0 20px;border-top:1px solid var(--line);padding:11px 0;display:flex;gap:4px 13px;flex-wrap:wrap;font-size:12px;color:#665095}
+  .readings a:hover,header a:hover{text-decoration:underline}
+  @media(max-width:930px){
+    .tiles{gap:10px}
+    #catalog .tiles{grid-template-columns:repeat(2,minmax(0,1fr))}
+    .tiles>a div{padding:14px}
+    .tiles h2{font-size:18px}
+  }
+  @media(max-width:760px){
+    .labs{padding-block:28px 42px}
+    header p{font-size:14px}
+    header a{display:block;margin:6px 0 0}
+    .tiles,#catalog .tiles{grid-template-columns:1fr}
+    #platforms{margin:18px 0 26px;grid-template-columns:1fr}
+    #platforms svg{height:100%}
+    #platforms h2{font-size:18px}
+    #platforms .case-entry{grid-template-columns:25% 1fr}
+    #platforms .case-entry h2{font-size:16px}
+    #platforms .case-entry h2 span{display:none}
+    .tiles>a{display:grid;grid-template-columns:25% 1fr}
+    .tiles>a svg{height:100%;min-height:100px}
+    .tiles>a p{font-size:13px}
+    form{grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}
+    input{grid-column:span 2}
+    select,button{padding:9px 4px;font-size:13px}
+    select[name=group]{grid-row:2}
+    button{grid-area:1/3}
+  }
+</style>

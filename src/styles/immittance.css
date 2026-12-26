@@ -1,0 +1,292 @@
+.imm .ear-select {
+  margin-top: 14px;
+}
+.imm .ear-select .band-row {
+  width: 53%;
+  margin: 0;
+}
+.imm .chip {
+  color: #61459e;
+  background: #f0edf9;
+  padding: 4px 10px;
+}
+.imm [data-ear='0'][aria-pressed='true'] {
+  background: #a83954;
+}
+.imm [data-ear='1'][aria-pressed='true'] {
+  background: #3664a4;
+}
+.imm .seal {
+  margin-top: 12px;
+  flex-wrap: nowrap;
+}
+.imm .seal select {
+  flex: 1;
+}
+.imm .tip {
+  margin: 12px 0;
+}
+.imm .knobs {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 5px 18px;
+}
+.imm .knobs .control {
+  margin: 3px 0;
+  min-width: 0;
+}
+.imm .knobs .between {
+  gap: 0 3px;
+}
+.imm .knobs output,
+.imm .knobs label {
+  font-size: 12px;
+}
+.imm .knobs output {
+  white-space: nowrap;
+}
+.imm .actions {
+  margin-top: 10px;
+}
+.imm .actions span,
+.imm .results span,
+.imm .results p,
+.imm .results li {
+  font-size: 13px;
+  color: var(--muted);
+}
+.imm .actions .solid {
+  margin-left: 0;
+}
+.imm .results p {
+  margin-top: 9px;
+}
+.imm .pair-table {
+  table-layout: fixed;
+  text-align: center;
+  border-collapse: collapse;
+  width: 100%;
+  margin-top: 10px;
+  font-size: 14px;
+}
+.imm .pair-table th {
+  font-weight: 550;
+  font-size: 13px;
+  padding-block: 6px;
+}
+.imm .pair-table thead {
+  color: var(--muted);
+}
+.imm .pair-table tbody {
+  border-block: 1px solid var(--line);
+}
+.imm .pair-table small {
+  display: inline-block;
+  margin-left: 6px;
+  font-weight: 400;
+}
+.imm .pair-table .selected {
+  background: #f5f3fb;
+}
+.imm .pair-table button {
+  padding: 4px 15px;
+  border-color: transparent;
+  background: transparent;
+}
+.imm .pair-table button[aria-pressed='true'] {
+  background: #eae5f8;
+}
+.imm .route {
+  margin: 15px 0;
+}
+.imm .route label {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 4px;
+  font-size: 13px;
+}
+.imm #side {
+  margin: 22px 5px 0;
+  font-size: 13px;
+  color: var(--accent);
+}
+.imm .settings h3 {
+  font-size: 14px;
+}
+.imm .nudge input {
+  flex: 1;
+  min-width: 70px;
+  width: auto;
+}
+.imm .matrix th:first-child {
+  width: 125px;
+}
+.imm .matrix span {
+  font-size: 12px;
+  font-weight: 400;
+}
+.imm .matrix button[aria-pressed='true'] {
+  background: #eeebf9;
+}
+.imm #trial-log {
+  max-height: 120px;
+  overflow-y: auto;
+}
+.imm #heat {
+  width: 100%;
+  height: 160px;
+  display: block;
+  margin-top: 8px;
+  cursor: crosshair;
+}
+.imm #heat-wrap .between {
+  font-size: 11px;
+  color: #c6d2e8;
+}
+.imm #heat-wrap i {
+  display: inline-block;
+  width: 80px;
+  height: 7px;
+  border-radius: 4px;
+  background: linear-gradient(90deg, #1b2443, #384586, #278aa9, #48d2bd, #ffd885);
+  margin: 0 5px;
+}
+.imm[data-view='wideband'] #rem-plot {
+  flex-basis: 172px;
+  height: 172px;
+}
+.imm[data-view='wideband'] .control {
+  margin-block: 20px;
+}
+.imm #answers {
+  margin-block: 21px;
+}
+.imm #answers button {
+  font-size: 16px;
+}
+.imm #reason button {
+  display: block;
+  width: 100%;
+  margin: 6px 0;
+  text-align: left;
+}
+.imm #reason button[aria-pressed='true'] {
+  background: #6652aa;
+  color: white;
+}
+.imm #reason button.correct,
+.imm #answers button.correct {
+  background: #d2f4ec;
+  color: #18564b;
+  border-color: #4d9f8b;
+  opacity: 1;
+}
+.imm #review-list {
+  padding-left: 20px;
+  line-height: 2;
+}
+.imm #readings b {
+  font-size: 16px;
+}
+.imm .scope {
+  min-height: 438px;
+}
+.imm .settings button:disabled {
+  cursor: default;
+}
+@media (max-width: 1080px) {
+  .imm #readings b {
+    font-size: 13px;
+  }
+  .imm .knobs {
+    gap: 5px 13px;
+  }
+  .imm .knobs label,
+  .imm .knobs output {
+    font-size: 11px;
+  }
+  .imm .actions button {
+    padding-inline: 8px;
+  }
+}
+@media (max-width: 900px) {
+  .imm .scope {
+    min-height: 0;
+  }
+  .imm .pair-table small {
+    display: block;
+    margin: 0;
+  }
+  .imm .knobs label,
+  .imm .knobs output {
+    font-size: 13px;
+  }
+}
+@media (max-width: 600px) {
+  .imm .knobs label,
+  .imm .knobs output {
+    font-size: 12px;
+  }
+  .imm .pair-table {
+    font-size: 12px;
+  }
+  .imm .pair-table th {
+    font-size: 11px;
+  }
+  .imm .pair-table button {
+    padding: 6px;
+    font-size: 12px;
+  }
+  .imm .results span {
+    font-size: 12px;
+  }
+  .imm .matrix th:first-child {
+    width: 65px;
+  }
+  .imm .matrix th span {
+    display: none;
+  }
+  .imm .matrix th,
+  .imm .matrix button {
+    font-size: 11px;
+  }
+  .imm .settings .actions button {
+    font-size: 12px;
+  }
+  .imm .settings .actions span {
+    font-size: 11px;
+  }
+  .imm .switches {
+    gap: 12px;
+  }
+  .imm .scope #readings b {
+    display: block;
+    margin: 2px 0 0;
+    font-size: 14px;
+  }
+}
+@media (max-width: 380px) {
+  .imm .seal label,
+  .imm .seal select,
+  .imm .seal button {
+    font-size: 12px;
+  }
+  .imm .seal button {
+    padding-inline: 6px;
+  }
+  .imm .knobs label,
+  .imm .knobs output {
+    font-size: 11px;
+  }
+  .imm .settings .actions button {
+    padding-inline: 6px;
+    font-size: 11px;
+  }
+  .imm .pair-table button {
+    padding-inline: 4px;
+  }
+  .imm .matrix th:first-child {
+    width: 52px;
+  }
+}

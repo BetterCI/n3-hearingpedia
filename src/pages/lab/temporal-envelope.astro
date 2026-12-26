@@ -1,0 +1,43 @@
+---
+import ExperimentLayout from '../../layouts/ExperimentLayout.astro';
+---
+<ExperimentLayout slug="temporal-envelope">
+  <Fragment slot="display">
+    <div class="plot-title">幅度包络与载波 <span>相对幅度 · 时间 / ms</span></div>
+    <canvas role="img" aria-label="上图是前 400 毫秒的正弦调幅包络，下图放大最初 8 毫秒的载波波形"></canvas>
+    <div class="stats" aria-live="polite">
+      <span>包络峰值<b id="peak"></b></span>
+      <span>包络谷值<b id="valley"></b></span>
+      <span>起伏周期<b id="period"></b></span>
+    </div>
+  </Fragment>
+  <Fragment slot="adjust">
+    <div class="control-title"><h2>正弦调幅</h2><button class="reset">复位</button></div>
+    <div>
+      <label for="depth">调制深度 <output id="depth-val" for="depth"></output></label>
+      <input id="depth" type="range" min="0" max="100" step="5" value="60" />
+    </div>
+    <div>
+      <label for="rate">调制频率 <output id="rate-val" for="rate"></output></label>
+      <input id="rate" type="range" min="1" max="50" value="5" />
+      <div class="choices"><button data-rate="5">慢速 · 5 Hz</button><button data-rate="40">快速 · 40 Hz</button></div>
+    </div>
+    <div>
+      <label for="carrier">载波频率 <output id="carrier-val" for="carrier"></output></label>
+      <input id="carrier" type="range" min="250" max="1500" step="50" value="1000" />
+    </div>
+    <div>
+      <button class="play">试听 4 秒</button>
+      <p role="status">请先调低音量。播放时也可以调节参数。</p>
+    </div>
+  </Fragment>
+  <p>保持载波在 1,000 Hz、深度为 60%，先听 5 Hz，再听 40 Hz。看上图的峰谷间距怎样改变。随后只调载波频率，数一数下图的紫色波形在两条橙色包络线之间振荡了几次。</p>
+  <details>
+    <summary>深度调到 0% 后，切换快慢还有效果吗？</summary>
+    <p>这时包络的峰和谷都为 1，幅度不再起伏，改变调制频率也不会改变声音。把深度调到 100%，包络的谷值刚好达到 0。</p>
+  </details>
+  <p class="hint">图中载波幅度取 1，包络为 1 + m cos(2πfₘt)，m 是调制深度。试听时按稳态均方根幅度调整增益，并淡入淡出。数字幅度相近并不保证主观响度相同。</p>
+</ExperimentLayout>
+<script>
+  import '../../scripts/envelope-lab';
+</script>

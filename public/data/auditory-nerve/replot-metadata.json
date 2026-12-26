@@ -1,0 +1,46 @@
+{
+  "slug": "auditory-nerve",
+  "file": "nerve-tuning-measured.svg",
+  "source": "Perez-Flores et al., eLife 2022, Figure 4 source data 1; replot of pre-NBQX measurements",
+  "doi": "10.7554/eLife.74948",
+  "source_url": "https://cdn.elifesciences.org/articles/74948/elife-74948-fig4-data1-v2.xlsx",
+  "source_sha256": "97bf04a8838bd2f4f80f7090da50f88ac22f4c18147cdf88c91614719fac9098",
+  "license": "CC BY 4.0",
+  "species": "chinchilla",
+  "selection": [
+    {
+      "sheet": "Fig.4A",
+      "start_column_1_based": 33,
+      "points": 50,
+      "CF_Hz_from_minimum_sample": 651.514306387268,
+      "minimum_dB_SPL": 0.007816003258355408,
+      "anchor_um": 658.976551990225
+    },
+    {
+      "sheet": "Fig.4E",
+      "start_column_1_based": 7,
+      "points": 58,
+      "CF_Hz_from_minimum_sample": 3378.21087403464,
+      "minimum_dB_SPL": 11.5,
+      "anchor_um": null
+    },
+    {
+      "sheet": "Fig.4A",
+      "start_column_1_based": 109,
+      "points": 67,
+      "CF_Hz_from_minimum_sample": 7564.63327554628,
+      "minimum_dB_SPL": 0.0022522689713468935,
+      "anchor_um": 6.49324319308596
+    }
+  ],
+  "waterfall_conversion": "threshold_dB_SPL=80+(TC_um-anchor_um)/3; per worksheet instruction",
+  "interpolation": "PCHIP in log2 frequency, passes through all measurements; no smoothing or extrapolation",
+  "bandwidth": {
+    "CF_Hz": 3378.21087403464,
+    "minimum_dB_SPL": 11.5,
+    "fL_Hz_interpolated": 3203.7610723965313,
+    "fH_Hz_interpolated": 4074.2881737393072,
+    "Q10_interpolated": 3.880649860094874,
+    "criterion_dB_above_sample_minimum": 10
+  }
+}

@@ -1,0 +1,219 @@
+.oae .label-row {
+  margin-top: 12px;
+  font-weight: 550;
+}
+.oae .label-row strong,
+.oae #decision {
+  color: #62479e;
+}
+.oae .equation,
+.oae .method-row,
+.oae #sides {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+.oae .equation {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  align-items: center;
+  gap: 2px;
+  padding: 9px 0;
+  background: #f6f7fb;
+  border-radius: 9px;
+  text-align: center;
+  font-size: 12px;
+  color: var(--muted);
+}
+.oae .equation span + span {
+  border-left: 1px solid var(--edge);
+}
+.oae .equation b {
+  display: block;
+  color: #373955;
+  font-size: 14px;
+}
+.oae .equation span:last-child b {
+  color: #12675c;
+}
+.oae .band-row {
+  margin: 6px 0 12px;
+}
+.oae .control {
+  margin: 9px 0;
+}
+.oae .settings .tip {
+  margin-bottom: 0;
+}
+.oae #cursor,
+.oae #topic,
+.oae #scan-status {
+  color: var(--mint);
+}
+.oae .method-row {
+  margin: 10px 0 2px;
+}
+.oae .fit select {
+  flex: none;
+  min-width: 110px;
+}
+.oae progress {
+  width: 100%;
+  height: 8px;
+  accent-color: #6750ab;
+}
+.oae .scan-buttons {
+  margin: 16px 0 6px;
+}
+.oae #collect {
+  flex: 1;
+}
+.oae .results p {
+  font-size: 13px;
+  line-height: 1.7;
+  margin: 4px 0;
+}
+.oae #sides {
+  margin: 12px 0;
+}
+.oae #sides button {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 4px;
+  text-align: left;
+  font-size: 15px;
+  padding: 10px 15px;
+}
+.oae #sides button[aria-pressed='true'] {
+  background: #f4f2fb;
+  border-color: #8777b6;
+}
+.oae #sides small {
+  grid-column: 1/-1;
+  color: var(--muted);
+  font-weight: 400;
+}
+.oae #table-wrap {
+  overflow-x: auto;
+}
+.oae #bands {
+  width: 100%;
+  border-collapse: collapse;
+  text-align: center;
+  font-size: 14px;
+  margin: 12px 0;
+}
+.oae #bands th,
+.oae #bands td {
+  font-weight: 500;
+  border-bottom: 1px solid var(--edge);
+  padding: 5px 6px;
+  white-space: nowrap;
+}
+.oae #bands thead th {
+  font-size: 13px;
+  color: var(--muted);
+  background: #f7f7fb;
+}
+.oae #bands button {
+  width: 64px;
+  padding: 4px;
+}
+.oae #bands tr:has([aria-pressed='true']) {
+  background: #f2f0fa;
+}
+.oae #bands [aria-pressed='true'] {
+  background: #6750ab;
+  color: white;
+}
+.oae #bands td:nth-child(4) {
+  font-weight: 600;
+}
+.oae #prompt {
+  font-size: 16px;
+  line-height: 1.75;
+  font-weight: 550;
+  margin: 18px 0;
+  color: var(--ink);
+}
+.oae #options {
+  display: grid;
+  gap: 9px;
+}
+.oae #options button {
+  padding: 11px 13px;
+  text-align: left;
+  font-size: 14px;
+  opacity: 1;
+}
+.oae #options button:disabled:not(.over, .ok) {
+  color: var(--muted);
+}
+.oae .chip {
+  color: #564485;
+  background: #f2f0f9;
+}
+.oae #explain {
+  margin: 16px 0;
+  min-height: 88px;
+}
+.oae #review-list {
+  padding-left: 1.6em;
+  font-size: 14px;
+}
+.oae #review-list li {
+  padding: 12px 0;
+  border-bottom: 1px solid var(--edge);
+}
+@media (max-width: 600px) {
+  .oae #sides {
+    grid-template-columns: 1fr;
+  }
+  .oae #bands td,
+  .oae #bands th,
+  .oae #bands thead th {
+    font-size: 12px;
+    padding: 6px 3px;
+  }
+  .oae #bands button {
+    width: 42px;
+  }
+  .oae #readings b {
+    font-size: 13px;
+    margin-left: 4px;
+  }
+  .oae .plot-head {
+    gap: 5px;
+  }
+  .oae .equation b {
+    font-size: 13px;
+  }
+  .oae .segments button {
+    padding-inline: 5px;
+  }
+  .oae .method-row .band-row button {
+    font-size: 12px;
+  }
+  .oae .settings .top {
+    padding-bottom: 10px;
+  }
+}
+.oae #tymp-reference {
+  display: grid;
+  grid-template-columns: minmax(230px, 32%) 1fr;
+  align-items: center;
+  gap: 18px;
+  padding-bottom: 15px;
+  border-bottom: 1px solid var(--edge);
+  margin-bottom: 14px;
+}
+.oae #tymp-preview {
+  width: 100%;
+  background: #f6f7fb;
+  border-radius: 10px;
+}
+@media (max-width: 600px) {
+  .oae #tymp-reference {
+    grid-template-columns: 1fr;
+    gap: 8px;
+  }
+}

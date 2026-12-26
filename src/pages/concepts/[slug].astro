@@ -22,6 +22,15 @@ import OtoacousticEmissionsFilm from '../../components/OtoacousticEmissionsFilm.
 import AuditoryBrainstemResponseFilm from '../../components/AuditoryBrainstemResponseFilm.astro';
 import ConceptShareDialog from '../../components/ConceptShareDialog.astro';
 import LearningContext from '../../components/LearningContext.astro';
+import { labs } from '../../data/labs';
+import { studies } from '../../data/studies';
+import { audiometry } from '../../data/audiometry';
+import { hearingAid } from '../../data/hearing-aid';
+import { realEar } from '../../data/real-ear';
+import { immittance } from '../../data/immittance';
+import { oae } from '../../data/oae';
+import { abr } from '../../data/abr';
+import { casebook } from '../../data/casebook';
 import { references, accessLabels } from '../../data/references';
 import { domainById } from '../../data/domains';
 import { knowledgeAreaById, kindLabels } from '../../data/knowledge';
@@ -54,6 +63,30 @@ const titles = Object.fromEntries(all.map(c=>[c.data.slug, c.data.title]));
 const statusLabels = {draft:'Draft · 待审阅',reviewed:'Reviewed · 已审阅',stable:'Stable · 稳定', 'needs-update':'Needs Update · 待更新'};
 const readingMinutes = Math.max(1, Math.ceil((concept.body?.match(/[\u3400-\u9fff]/g)?.length || 0) / 300));
 const links = relationshipsFor(data.slug);
+const experiments = labs.filter(lab => lab.readings.some(reading => reading.slug === data.slug));
+const remView = realEar.readings.find(r=>r.slug===data.slug)?.view;
+const immittanceView = immittance.readings.find(r=>r.slug===data.slug)?.view;
+const oaeView = oae.readings.find(r=>r.slug===data.slug)?.view;
+const abrView = abr.readings.find(r=>r.slug===data.slug)?.view;
+const caseId = casebook.readings.find(r=>r.slug===data.slug)?.caseId;
+const studyLinks = [
+  ...studies.filter(study=>study.concept===data.slug),
+  ...(audiometry.readings.some(r=>r.slug===data.slug)?[audiometry]:[]),
+  ...(immittanceView?[immittance]:[]),
+  ...(oaeView?[oae]:[]),
+  ...(abrView?[abr]:[]),
+  ...(caseId?[casebook]:[]),
+  ...(hearingAid.readings.some(r=>r.slug===data.slug)?[hearingAid]:[]),
+  ...(remView?[realEar]:[]),
+];
+const studyHref = (id:string) => url('lab/'+id) + (
+  id===immittance.id && immittanceView ? '#'+immittanceView :
+  id===oae.id && oaeView ? '#'+oaeView :
+  id===abr.id && abrView ? '#'+abrView :
+  id===casebook.id && caseId ? '#case-'+caseId :
+  id===realEar.id && remView ? '#'+remView :
+  id===audiometry.id && data.slug==='masking' ? '#masking' : ''
+);
 const area = knowledgeAreaById[data.knowledge_area];
 const sections = headings.filter(h=>h.depth===2).map(h=>({ ...h, children: headings.slice(headings.indexOf(h)+1,headings.findIndex((n,j)=>j>headings.indexOf(h)&&n.depth===2)<0?headings.length:headings.findIndex((n,j)=>j>headings.indexOf(h)&&n.depth===2)).filter(n=>n.depth===3) }));
 for (const id of data.references) { if (!references[id]) throw new Error(`Unknown reference ${id} in ${data.slug}`); }
@@ -95,7 +128,17 @@ if (['reviewed','stable'].includes(data.status) && (!data.reviewer || !data.revi
         {data.slug === 'otoacoustic-emissions' && <OtoacousticEmissionsFilm />}
         {data.slug === 'auditory-brainstem-response' && <AuditoryBrainstemResponseFilm />}
         <ListeningFilm concept={data.slug} />
-        <div class="wiki-content">
+        {experiments.map(lab => (
+          <a class="lab-invite" data-pagefind-ignore href={url(`lab/${lab.slug}`)}>
+            <span><strong>互动实验 · {lab.title}</strong>{lab.question}</span>
+            <b>动手试试 →</b>
+          </a>
+        ))}
+        {studyLinks.length>0 && <nav class="studio-links" aria-label="相关教学实验" data-pagefind-ignore>
+          <strong>Labs · 动手探索</strong>
+          {studyLinks.map(s=><a href={studyHref(s.id)}>{s.title} →</a>)}
+        </nav>}
+        <div class="wiki-content" id="explanation">
           <details class="wiki-infobox" aria-label={data.kind==='person'?'人物信息':'术语信息'} data-pagefind-ignore open>
             <summary class="infobox-heading">{data.title}<small>{data.english} · {data.kind==='person'?'人物与研究信息':'术语信息与图示'}</small></summary>
             {data.illustration && <figure class="infobox-figure"><a href={asset(data.illustration.src)} target="_blank" rel="noopener" aria-label="打开完整教学图"><img src={asset(data.illustration.src)} alt={data.illustration.alt} width="780" height="360" loading="lazy" /></a><figcaption>{data.illustration.caption}</figcaption></figure>}
@@ -146,4 +189,15 @@ if(box){box.open=wide.matches;wide.addEventListener('change',e=>{box.open=e.matc
 
 <style>
 .wiki-prose :global(.basilar-wave-figure){border:1px solid #d8e3e8;border-radius:10px;overflow:hidden;padding:16px}.wiki-prose :global(.wave-controls){display:flex;align-items:end;gap:12px;flex-wrap:wrap}.wiki-prose :global(.wave-controls label){display:flex;flex-direction:column;gap:7px;font-size:12px;color:#435e6d}.wiki-prose :global(.wave-controls .wave-range){flex:1;min-width:180px}.wiki-prose :global(.wave-controls input[type=number]){width:110px}.wiki-prose :global(.wave-controls input[type=number]),.wiki-prose :global(.wave-controls select),.wiki-prose :global(.wave-controls button),.wiki-prose :global(.wave-presets button){font:inherit;font-size:12px;padding:8px;border:1px solid #b6ccd4;border-radius:5px;background:#f4f9fa;color:#194e61}.wiki-prose :global(.wave-controls button),.wiki-prose :global(.wave-presets button){cursor:pointer}.wiki-prose :global(.wave-presets){display:flex;align-items:center;gap:8px;margin-top:12px;font-size:11px;color:#526370}.wiki-prose :global([data-basilar-wave] canvas){display:block;width:100%;height:430px;margin-top:10px}.wiki-prose :global(.wave-status){font-size:11px;line-height:1.9;color:#526370;margin:4px 0}.wiki-prose :global([data-basilar-wave] [hidden]){display:none!important}.wiki-prose :global([data-basilar-wave] :focus-visible){outline:2px solid #167d94;outline-offset:3px}@media(max-width:560px){.wiki-prose :global(.basilar-wave-figure){padding:10px}.wiki-prose :global(.wave-controls .wave-range){min-width:100%;order:3}.wiki-prose :global([data-basilar-wave] canvas){height:330px}}
+</style>
+
+<style>
+  .studio-links{display:flex;align-items:center;flex-wrap:wrap;gap:8px 16px;border-left:3px solid #9781d3;padding:13px 17px;background:#f0eef9;margin:16px 0 22px;font-size:13px}
+  .studio-links a{color:#594492}
+  .studio-links a:hover{text-decoration:underline}
+  .lab-invite{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px 22px;margin:20px 0 26px;padding:16px 20px;border:1px solid #dfd9ef;border-radius:10px;background:#f4f1fb;color:#54516b;font-size:14px}
+  .lab-invite:hover{background:#ebe6fa;border-color:#b8aad8}
+  .lab-invite span{flex:1 1 340px}
+  .lab-invite strong{display:block;color:#403565;margin-bottom:4px}
+  .lab-invite b{color:#634cac;font-size:13px}
 </style>

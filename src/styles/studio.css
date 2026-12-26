@@ -1,0 +1,251 @@
+.experiment.studio [hidden] {
+  display: none !important;
+}
+.experiment.studio .bench {
+  grid-template-columns: minmax(0, 1.72fr) minmax(326px, 1fr);
+  overflow: visible;
+  align-items: stretch;
+}
+.experiment.studio .display {
+  border-radius: 15px 0 0 15px;
+  justify-content: center;
+  min-width: 0;
+}
+.experiment.studio .adjust {
+  align-self: start;
+  position: sticky;
+  top: 80px;
+  min-width: 0;
+  gap: 15px;
+}
+.experiment.studio .plot-panel + .plot-panel {
+  padding-top: 14px;
+  margin-top: 14px;
+  border-top: 1px solid #ffffff20;
+}
+.experiment.studio .plot-panel canvas {
+  height: 186px;
+  margin: 10px 0;
+}
+.experiment.studio .plot-panel:only-child canvas {
+  height: 260px;
+}
+.experiment.studio .plot-panel canvas.direct {
+  cursor: crosshair;
+  touch-action: none;
+  height: 270px;
+}
+.experiment.studio [data-study='poles'] .direct {
+  max-width: 340px;
+  aspect-ratio: 1;
+  height: auto;
+  margin: 10px auto;
+}
+.experiment.studio .chart-key {
+  min-height: 16px;
+  display: flex;
+  gap: 4px 20px;
+  flex-wrap: wrap;
+  color: #c8cce0;
+  font-size: 12px;
+}
+.experiment.studio .adjust select,
+.experiment.studio input[type='number'] {
+  color: #373153;
+  background: #f8f7fc;
+  border: 1px solid #dcd9ea;
+  padding: 6px;
+  border-radius: 6px;
+  font-size: 13px;
+  max-width: 100%;
+  min-width: 0;
+}
+.experiment.studio input[type='number'] {
+  width: 100%;
+}
+.experiment.studio .adjust select {
+  font-weight: 400;
+  min-height: 37px;
+}
+.experiment.studio .adjust > label,
+.experiment.studio .adjust fieldset label {
+  font-size: 13px;
+}
+.experiment.studio .adjust fieldset label + label {
+  margin-top: 10px;
+}
+.experiment.studio .adjust .choices {
+  flex-wrap: wrap;
+}
+.experiment.studio .choices button {
+  flex: auto;
+  min-width: 3em;
+}
+.experiment.studio p {
+  overflow-wrap: anywhere;
+}
+.experiment.studio #tracks .choices {
+  margin: 0 0 7px;
+}
+.experiment.studio #tracks button {
+  background: #443573;
+  color: white;
+  border-color: #443573;
+}
+.experiment.studio #tracks button:hover,
+.experiment.studio #tracks button[data-playing] {
+  background: #6954ad;
+}
+.experiment.studio .file-picker {
+  font-size: 13px;
+}
+.experiment.studio .file-picker p {
+  color: #656379;
+  margin: 8px 0;
+}
+.experiment.studio input[type='file'] {
+  font-weight: 400;
+  width: 100%;
+  padding: 5px 0 12px;
+}
+.experiment.studio .pitch-anchors {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 6px;
+}
+.experiment.studio .pitch-anchors label {
+  min-width: 0;
+  justify-content: center;
+}
+.experiment.studio .counts {
+  table-layout: fixed;
+  width: 100%;
+  font-size: 12px;
+}
+.experiment.studio .counts input,
+.experiment.studio .pitch-anchors input {
+  appearance: textfield;
+  -moz-appearance: textfield;
+  padding: 6px 1px;
+  text-align: center;
+}
+.experiment.studio input[type='number']::-webkit-inner-spin-button {
+  appearance: none;
+}
+.experiment.studio .insight {
+  background: #efedf8;
+  border-left: 3px solid #9a83cf;
+  margin: 0 0 30px;
+  padding: 18px 24px;
+  border-radius: 0 10px 10px 0;
+}
+.experiment.studio .insight p {
+  font-size: 14px;
+  line-height: 1.85;
+  margin: 8px 0;
+}
+.experiment.studio .insight .hint {
+  font-size: 12px;
+}
+.experiment.studio .insight a,
+.experiment.studio .read-back {
+  color: #574293;
+}
+.experiment.studio .read-back {
+  display: inline-block;
+  margin-top: 12px;
+}
+.experiment.studio .downloads {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin-top: 12px;
+}
+.experiment.studio .downloads > * {
+  font-size: 12px;
+  flex: none;
+  min-height: 36px;
+  padding: 7px 12px;
+}
+.experiment.studio .notes + nav {
+  flex-wrap: wrap;
+}
+.experiment.studio #trial-result {
+  font-size: 14px;
+  color: #dce4f5;
+}
+.experiment.studio button:disabled {
+  cursor: default;
+}
+.experiment.studio .adjust [role='status']:empty {
+  display: none;
+}
+.experiment.studio #notice,
+.experiment.studio #trial-notice {
+  min-height: 20px;
+}
+@media (max-width: 900px) {
+  .experiment.studio .bench {
+    grid-template-columns: 1fr;
+    overflow: hidden;
+  }
+  .experiment.studio .display {
+    border-radius: 0;
+  }
+  .experiment.studio .adjust {
+    position: static;
+  }
+  .experiment.studio .plot-panel canvas {
+    height: 153px;
+  }
+  .experiment.studio .plot-panel canvas.direct,
+  .experiment.studio .plot-panel:only-child canvas {
+    height: 215px;
+  }
+  .experiment.studio .insight {
+    padding: 15px;
+  }
+  .experiment.studio .plot-title {
+    font-size: 13px;
+  }
+}
+@media (max-width: 500px) {
+  .experiment.studio header nav a:last-child {
+    text-align: right;
+  }
+  .experiment.studio .adjust {
+    padding: 18px;
+    gap: 12px;
+  }
+  .experiment.studio .display {
+    padding: 16px 12px;
+  }
+  .experiment.studio .chart-key {
+    gap: 5px 12px;
+  }
+}
+
+.plot-picker {
+  display: none;
+}
+@media (max-width: 900px) {
+  .experiment.studio .plot-picker {
+    display: block;
+    width: 100%;
+    border-radius: 7px;
+    background: #333957;
+    color: white;
+    border: 1px solid #666989;
+    font-size: 13px;
+    padding: 9px;
+  }
+  .experiment.studio .plot-picker ~ .plot-panel {
+    margin-top: 0;
+    padding-top: 0;
+    border-top: 0;
+  }
+  .experiment.studio #trial-plots canvas {
+    height: 138px;
+  }
+}

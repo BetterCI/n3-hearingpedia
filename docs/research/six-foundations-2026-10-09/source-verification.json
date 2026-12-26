@@ -1,0 +1,55 @@
+{
+  "articles": 6,
+  "figures": 25,
+  "reports": [
+    {
+      "slug": "otoacoustic-emissions",
+      "chineseCharacters": 14170,
+      "figures": 8,
+      "references": 28,
+      "depth": "in-depth",
+      "markdownAndMath": "passed"
+    },
+    {
+      "slug": "auditory-nerve",
+      "chineseCharacters": 9675,
+      "figures": 6,
+      "references": 29,
+      "depth": "in-depth",
+      "markdownAndMath": "passed"
+    },
+    {
+      "slug": "auditory-pathway",
+      "chineseCharacters": 8016,
+      "figures": 5,
+      "references": 25,
+      "depth": "in-depth",
+      "markdownAndMath": "passed"
+    },
+    {
+      "slug": "interaural-level-difference",
+      "chineseCharacters": 2739,
+      "figures": 2,
+      "references": 7,
+      "depth": "standard",
+      "markdownAndMath": "passed"
+    },
+    {
+      "slug": "phase-locking",
+      "chineseCharacters": 2729,
+      "figures": 2,
+      "references": 11,
+      "depth": "standard",
+      "markdownAndMath": "passed"
+    },
+    {
+      "slug": "sound-pressure-level",
+      "chineseCharacters": 2755,
+      "figures": 2,
+      "references": 8,
+      "depth": "standard",
+      "markdownAndMath": "passed"
+    }
+  ],
+  "localFullAstroBuild": "Native compiler blocked by Windows Application Control; Markdown and KaTeX checked. Full Astro build and built-site checks are pending user approval to publish and will run in GitHub Actions."
+}

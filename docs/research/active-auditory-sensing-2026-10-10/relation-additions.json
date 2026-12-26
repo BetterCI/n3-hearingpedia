@@ -1,0 +1,86 @@
+[
+  {
+    "source": "active-auditory-sensing",
+    "target": "spatial-hearing",
+    "type": "related",
+    "note": "转头与身体状态使空间判断成为连续的感知—行动过程。",
+    "strength": 3
+  },
+  {
+    "source": "active-auditory-sensing",
+    "target": "binaural-hearing",
+    "type": "mechanism",
+    "note": "头动改变双耳输入，听者可结合姿态解释动态差异。",
+    "strength": 3
+  },
+  {
+    "source": "active-auditory-sensing",
+    "target": "interaural-time-difference",
+    "type": "mechanism",
+    "note": "动态ITD可以区分静态头位下含糊的前后候选方向。",
+    "strength": 3
+  },
+  {
+    "source": "active-auditory-sensing",
+    "target": "sound-waves-and-propagation",
+    "type": "related",
+    "note": "身体动作改变接收几何，自生声音经传播与反射形成后续输入。",
+    "strength": 2
+  },
+  {
+    "source": "active-auditory-sensing",
+    "target": "auditory-attention",
+    "type": "related",
+    "note": "注意选择取样目标与内部处理，运动取样改变可获得的输入。",
+    "strength": 3
+  },
+  {
+    "source": "active-auditory-sensing",
+    "target": "auditory-scene-analysis",
+    "type": "related",
+    "note": "自运动可以暂时重置流组织，随后又提供新的空间分离信息。",
+    "strength": 3
+  },
+  {
+    "source": "active-auditory-sensing",
+    "target": "auditory-cortex",
+    "type": "mechanism",
+    "note": "运动相关预测可调制皮层响应，动物回路与人体行为需分别评价。",
+    "strength": 2
+  },
+  {
+    "source": "active-auditory-sensing",
+    "target": "comparative-hearing",
+    "type": "related",
+    "note": "人类与蝙蝠都可主动发声取样，具体参数和回路不能直接互换。",
+    "strength": 3
+  },
+  {
+    "source": "active-auditory-sensing",
+    "target": "auditory-plasticity",
+    "type": "related",
+    "note": "主动取样与反馈影响学习，训练进步和任务迁移分别验证。",
+    "strength": 2
+  },
+  {
+    "source": "active-auditory-sensing",
+    "target": "hearing-loss",
+    "type": "related",
+    "note": "残余双耳线索、耳间不对称与身体状态影响动态取样收益。",
+    "strength": 2
+  },
+  {
+    "source": "active-auditory-sensing",
+    "target": "hearing-aid",
+    "type": "application",
+    "note": "辅助听觉评估应检验处理后的动态线索及实际使用者收益。",
+    "strength": 2
+  },
+  {
+    "source": "active-auditory-sensing",
+    "target": "cochlear-implant",
+    "type": "application",
+    "note": "部分双侧植入者可用头动减少前后混淆，收益受设备配置限制。",
+    "strength": 2
+  }
+]
