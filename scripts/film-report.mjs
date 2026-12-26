@@ -1,4 +1,5 @@
-// Private, read-only summary. Do not use this from a page or write the output to public/.
+// Private, read-only summary. Only fetch-film-dashboard.mjs may project the approved
+// fields for publication. Never expose raw API results or the full CLI report.
 import { pathToFileURL } from 'node:url';
 import { setTimeout as delay } from 'node:timers/promises';
 import analytics from '../src/data/analytics.json' with { type: 'json' };

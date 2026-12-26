@@ -1,0 +1,103 @@
+---
+import { readFile } from 'node:fs/promises';
+import { getCollection } from 'astro:content';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { filmCatalog, filmAnchor } from '../data/film-catalog';
+import { dashboard, formatMetric, periodText, type Period } from '../lib/film-dashboard';
+import { asset, url } from '../lib/paths';
+import '../styles/film-dashboard.css';
+
+const topics = new Map((await getCollection('concepts')).map(({ data }) => [data.slug, data.title]));
+const periods: Period[] = await readFile('.cache/film-dashboard.json', 'utf8')
+  .then(data => JSON.parse(data)).catch(() => []);
+const period = periods[0];
+const { rows, total, max } = dashboard(filmCatalog, period);
+const metrics = [
+  { key: 'start', label: '播放量', icon: 'M6 4L19 12L6 20Z' },
+  { key: 'valid', label: '有效播放', icon: 'M21 12a9 9 0 1 1-5-8M8 11l4 4 9-10' },
+  { key: 'rate', label: '完播率', icon: 'M21 12a9 9 0 1 1-9-9v9ZM16 3.9a9 9 0 0 1 4.1 4.1H16Z' },
+  { key: 'replay', label: '重播次数', icon: 'M3 10a9 9 0 1 1 2 8M3 4v6h6' },
+] as const;
+---
+<BaseLayout title="视频播放看板" description="按期查看听觉科普短片的播放量、有效播放、完播率与重播次数，点击片名观看短片。">
+  <div class="container film-board" data-periods={JSON.stringify(periods)}>
+    <header class="board-head">
+      <div>
+        <div class="eyebrow">听觉科普短片 · 共 {rows.length} 期</div>
+        <h1>视频播放看板</h1>
+      </div>
+      <div class="ranges" role="group" aria-label="统计时段" data-controls hidden>
+        {[7, 30].map(days => <button type="button" data-days={days} aria-pressed={days === period?.days ? 'true' : 'false'}
+          disabled={!periods.some(p => p.days === days)}>近 {days} 天</button>)}
+      </div>
+    </header>
+    <div class="board-meta">
+      <span data-dates>{periodText(period)}</span>
+      <span>GoatCounter · 每 6 小时更新一次</span>
+    </div>
+    <dl class="totals" aria-label="全系列汇总">
+      {metrics.map(({ key, label, icon }) => <div>
+        <dt><svg viewBox="0 0 24 24" width="17" height="17" aria-hidden="true"><path d={icon} /></svg>{label}</dt>
+        <dd data-total={key}>{formatMetric(key, total[key])}</dd>
+      </div>)}
+    </dl>
+    <details class="method">
+      <summary>播放量和排名怎么算？</summary>
+      <p>站内播放器开始播放记一次，暂停后继续不重复计数。累计播放 10 秒计为有效播放，拖动跳过的时长不计。</p>
+      <p>实际看过全片至少 95% 计为完播。完播率用同期完播次数除以播放量，汇总按所有影片的总次数计算。无播放或跨时段导致完播多于开始时，显示“—”。看完后从头再播，同时计入重播和播放量。</p>
+      <p>热度按有效播放次数排名，同次数并列，零次不排名。切换排序不会改变热度名次。各片上线时间不同，统计从启用播放记录后开始。</p>
+      <p>仅统计 GoatCounter 收到的站内播放事件，不叠加百度统计。直接打开视频文件、网络受限或浏览器拦截统计时，部分播放无法记录。次数可能包含同一观众的多次观看。</p>
+    </details>
+    <section aria-labelledby="film-list-title" class="film-list">
+      <div class="list-toolbar">
+        <div><h2 id="film-list-title">短片热度榜</h2><span>按有效播放排名</span></div>
+        <div class="filters" data-controls hidden>
+          <label class="query">
+            <svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></svg>
+            <input type="search" aria-label="搜索片名、词条或期数" placeholder="搜索片名、词条或期数" />
+          </label>
+          <select aria-label="短片排序">
+            <option value="valid">热度排名</option>
+            <option value="episode">最新期数</option>
+            <option value="start">播放量最高</option>
+            <option value="rate">完播率最高</option>
+            <option value="replay">重播最多</option>
+          </select>
+        </div>
+      </div>
+      <p class="no-plays" hidden={!period || max > 0} data-empty>本时段尚未记录到有效播放，暂按最新期数排列。</p>
+      <span class="sr-only" aria-live="polite" data-status></span>
+      <table aria-labelledby="film-list-title">
+        <thead><tr><th scope="col">热度</th><th scope="col">短片 / 词条</th>
+          {metrics.map(m => <th scope="col">{m.label}</th>)}
+        </tr></thead>
+        <tbody>
+          {rows.map(row => (
+            <tr id={'stats-' + row.slug} data-slug={row.slug} data-episode={row.episode}>
+              <td class="rank"><span data-rank={row.rank || 0}>{row.rank ?? '—'}</span></td>
+              <th scope="row">
+                <a href={url('concepts/' + row.concept) + '#' + filmAnchor(row)}>
+                  <img width="88" height="50" loading="lazy" src={asset('video/' + row.slug + '/thumb.webp')} alt="" />
+                  <span><strong>{row.title}</strong><small>第 {row.episode} 期 · {topics.get(row.concept)}</small></span>
+                </a>
+              </th>
+              {metrics.map(({ key, label }) => <td class={key}>
+                <span class="metric-label">{label}</span>
+                <span data-value={key}>{formatMetric(key, row[key])}</span>
+                {key === 'valid' && <span class="bar" aria-hidden="true" hidden={!max}>
+                  <i style={{width: (max ? (row.valid ?? 0) / max * 100 : 0) + '%'}}></i>
+                </span>}
+              </td>)}
+            </tr>
+          ))}
+        </tbody>
+      </table>
+      <p class="no-results" hidden>没有找到匹配的短片，请换个片名、词条或期数。</p>
+    </section>
+  </div>
+</BaseLayout>
+<script>
+  import { initDashboard } from '../scripts/film-dashboard';
+  const board = document.querySelector<HTMLElement>('.film-board');
+  if (board) initDashboard(board);
+</script>

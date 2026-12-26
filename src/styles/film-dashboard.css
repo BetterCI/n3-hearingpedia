@@ -1,0 +1,106 @@
+.film-board {
+  --dim: #606479;
+  padding-block: 52px 80px;
+  font-variant-numeric: tabular-nums;
+}
+.film-board [hidden] { display: none !important; }
+.film-board svg { fill: none; stroke: currentColor; stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round; }
+.board-head, .board-meta, .list-toolbar, .list-toolbar > div, .ranges, .query, .totals dt {
+  display: flex; align-items: center; gap: 12px;
+}
+.board-head, .board-meta, .list-toolbar { justify-content: space-between; flex-wrap: wrap; }
+.board-head { align-items: end; }
+.board-head h1 { margin-top: 12px; font-size: clamp(30px,4vw,40px); }
+.board-meta, .list-toolbar span, .method, .film-board small, .no-results, .no-plays {
+  font-size: 13px; color: var(--dim);
+}
+.board-meta { margin-top: 14px; gap: 4px 18px; }
+.ranges { padding: 4px; gap: 2px; border: 1px solid var(--line); border-radius: 10px; background: white; }
+.ranges button { padding: 7px 18px; border: 0; border-radius: 7px; color: var(--dim); background: transparent; font-size: 14px; }
+.ranges button[aria-pressed=true] { color: white; background: var(--accent); }
+.ranges button:disabled { opacity: .55; cursor: default; }
+.totals, .film-list {
+  background: var(--surface); border: 1px solid var(--line); border-radius: 16px;
+  box-shadow: 0 5px 18px #34215e04;
+}
+.totals { margin: 22px 0 12px; display: grid; grid-template-columns: repeat(4,1fr); padding: 26px 0; }
+.totals > div { padding-inline: clamp(18px,3vw,38px); }
+.totals > div + div { border-left: 1px solid var(--line); }
+.totals dt { color: var(--dim); font-size: 14px; gap: 8px; }
+.totals svg { color: var(--accent); }
+.totals dd { margin: 10px 0 0; line-height: 1.2; font-size: clamp(26px,3vw,36px); letter-spacing: -.035em; font-weight: 650; }
+.totals [data-total=valid], .film-board .valid { color: var(--accent); }
+.method { margin: 0 0 26px; }
+.method summary { cursor: pointer; width: fit-content; padding: 3px 0; }
+.method summary:hover, .film-list a:hover { color: var(--accent); }
+.method p { margin-top: 6px; line-height: 1.85; }
+.list-toolbar { padding: 22px 26px; }
+.list-toolbar h2 { font-size: 21px; }
+.list-toolbar .filters { gap: 8px; }
+.query, .filters select {
+  background: white; color: var(--ink); border: 1px solid #dce0eb; border-radius: 8px; height: 39px;
+  padding: 0 10px; font-size: 13px; min-width: 0;
+}
+.query { gap: 8px; color: var(--dim); }
+.query svg { flex: none; }
+.query:focus-within { outline: 2px solid #b6a2ef; }
+.query input { padding: 0; color: var(--ink); border: 0; background: transparent; width: 172px; min-width: 0; outline: 0; }
+.filters select { cursor: pointer; }
+.no-plays { padding: 0 26px 16px; }
+.no-results { text-align: center; padding: 40px 12px; }
+.film-list table { width: 100%; border-collapse: collapse; }
+.film-list tr { border-top: 1px solid var(--line); scroll-margin-top: 16px; }
+.film-list td, .film-list th { text-align: right; padding: 14px 20px; }
+.film-list thead th { color: var(--dim); font-size: 13px; font-weight: 500; padding-block: 12px; background: #f7f8fc; }
+.film-list tr > :first-child { width: 8%; padding-right: 6px; text-align: center; }
+.film-list tr > :nth-child(2) { width: 38%; text-align: left; }
+.film-list tr > :last-child { padding-right: 34px; }
+.film-list tbody tr:hover { background: #faf9fe; }
+.film-list tr:target { background: #f2effc; box-shadow: inset 3px 0 var(--accent); }
+.film-list a { display: flex; gap: 16px; align-items: center; }
+.film-list img { object-fit: cover; border-radius: 6px; flex: none; background: #eeedf6; }
+.film-list strong { font-size: 15px; font-weight: 600; line-height: 1.4; }
+.film-list small { display: block; font-weight: 400; font-size: 12px; margin-top: 3px; }
+.film-list td { font-weight: 550; }
+.film-list .rank { font-size: 14px; color: var(--dim); }
+.film-list [data-rank] { display: inline-grid; place-items: center; width: 28px; height: 28px; border-radius: 50%; }
+.film-list [data-rank="1"] { color: white; background: var(--accent); }
+.film-list :is([data-rank="2"], [data-rank="3"]) { color: var(--accent); background: #eee9fc; }
+.film-list .bar { display: block; margin: 4px 0 0 auto; width: min(100%,82px); height: 5px; border-radius: 6px; background: #ece9f7; }
+.film-list .bar i { display: block; height: 100%; border-radius: inherit; background: #846ac8; }
+.metric-label { display: none; }
+@media (max-width: 940px) {
+  .film-list td, .film-list th { padding-inline: 10px; }
+  .film-list tr > :last-child { padding-right: 20px; }
+  .film-list a { gap: 10px; }
+}
+@media (max-width: 760px) {
+  .film-board { padding: 30px 16px 54px; }
+  .board-head { align-items: center; }
+  .board-head h1 { margin-top: 6px; font-size: 27px; }
+  .board-meta { font-size: 12px; margin-top: 12px; }
+  .ranges button { font-size: 13px; padding: 6px 10px; }
+  .totals { grid-template-columns: 1fr 1fr; gap: 20px 0; padding: 20px 0; margin: 16px 0 8px; }
+  .totals > div:nth-child(3) { border: 0; }
+  .totals dt { font-size: 13px; }
+  .totals dd { margin-top: 6px; }
+  .method { margin-bottom: 16px; }
+  .list-toolbar { padding: 18px 14px 14px; }
+  .list-toolbar h2 { font-size: 19px; }
+  .list-toolbar .filters, .query input { width: 100%; }
+  .query { flex: 1; padding-inline: 8px; gap: 6px; }
+  .filters select { padding: 0 5px; }
+  .no-plays { padding: 0 14px 14px; font-size: 12px; }
+  .film-list table, .film-list tbody { display: block; }
+  .film-list thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  .film-list tbody tr { display: grid; grid-template-columns: repeat(4, minmax(0,1fr)); padding: 16px 10px; position: relative; gap: 14px 0; }
+  .film-list tbody tr > *:nth-child(n) { padding: 0; width: auto; text-align: center; }
+  .film-list tbody tr > th:nth-child(2) { grid-column: 1/-1; text-align: left; padding: 0 34px 0 4px; }
+  .film-list .rank { position: absolute; top: 25px; right: 12px; }
+  .film-list [data-rank="0"] { visibility: hidden; }
+  .film-list img { width: 78px; height: 44px; }
+  .film-list strong { font-size: 14px; }
+  .film-list td { font-size: 14px; }
+  .metric-label { display: block; font-weight: 400; font-size: 11px; color: var(--dim); margin-bottom: 2px; }
+  .film-list .bar { width: 75%; margin: 2px auto 0; height: 4px; }
+}

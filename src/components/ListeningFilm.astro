@@ -1,6 +1,7 @@
 ---
 import ConceptFilm from './ConceptFilm.astro';
 import films from '../data/listening-films.json';
+import { filmAnchor } from '../data/film-catalog';
 import { url } from '../lib/paths';
 
 interface Props { concept: string }
@@ -9,12 +10,11 @@ const film = films[index];
 const next = films[index + 1];
 const previous = films[index - 1];
 // The original continuity illusion film keeps its existing #film link.
-const anchor = (f: typeof film) => f.slug === f.concept ? 'film' : 'film-' + f.slug;
-const watch = (f: typeof film) => url('concepts/' + f.concept) + '#' + anchor(f);
+const watch = (f: typeof film) => url('concepts/' + f.concept) + '#' + filmAnchor(f);
 ---
 {film && (
   <ConceptFilm
-    id={anchor(film)}
+    id={filmAnchor(film)}
     slug={film.slug}
     filename={film.filename}
     title={film.title}

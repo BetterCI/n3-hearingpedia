@@ -1,5 +1,5 @@
 ---
-import { asset } from '../lib/paths';
+import { asset, url } from '../lib/paths';
 
 interface Props {
   id?: string;
@@ -31,6 +31,7 @@ const film = media + '/' + filename + '.mp4';
   <div class="film-links">
     <a href={film} target="_blank" rel="noopener">单独播放 ↗</a>
     <a href={media + '/' + filename + '.zh-en.srt'} download data-film-subtitles>下载双语字幕（SRT）</a>
+    <a href={url('film-stats') + '#stats-' + slug}>视频播放看板</a>
   </div>
   <slot name="sequence" />
   <details>

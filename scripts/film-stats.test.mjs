@@ -2,6 +2,10 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { filmSender, initFilmStats, observeFilm } from '../src/scripts/film-stats.ts';
 import { filmReport, summarizeFilms } from './film-report.mjs';
+import { fetchFilmDashboard } from './fetch-film-dashboard.mjs';
+import { filmCatalog, filmAnchor } from '../src/data/film-catalog.ts';
+import { dashboard, formatMetric, periodText } from '../src/lib/film-dashboard.ts';
+import { access } from 'node:fs/promises';
 
 function player(duration = 100) {
   const events = [];
@@ -175,4 +179,69 @@ test('film report excludes page views, combines pages and uses all starts as the
   assert.equal(films[1].srt, 1);
   assert.deepEqual(summarizeFilms([]), []);
   await assert.rejects(filmReport({ token: 'fixture', site: 'https://example.org' }), /Invalid GoatCounter/);
+});
+
+test('film catalogue has contiguous episodes, unique players and local thumbnails', async () => {
+  assert.ok(filmCatalog.length >= 25);
+  assert.equal(new Set(filmCatalog.map(f => f.slug)).size, filmCatalog.length);
+  for (const [i, film] of filmCatalog.entries()) {
+    assert.equal(film.episode, i + 1);
+    await access(new URL('../public/video/' + film.slug + '/thumb.webp', import.meta.url));
+  }
+  const illusions = filmCatalog.filter(f => f.concept === 'auditory-illusion');
+  assert.deepEqual(illusions.map(filmAnchor), ['film', 'film-shepard-scale']);
+});
+
+test('only approved film metrics reach the two public windows', async () => {
+  const now = new Date('2026-12-26T07:33:00Z');
+  const hits = ['film.masking.start', 'film.masking.10s', 'film.masking.complete', 'film.masking.replay',
+    'film.masking.srt', 'film.masking.p90', 'film.unpublished.start', '/other'].map((path, i) =>
+    ({ path_id: i + 1, path, event: true, count: 10 - i, title: 'untrusted' }));
+  const dates = [];
+  const reports = await fetchFilmDashboard({ token: 'fixture', now, fetcher: async url => {
+    dates.push(url.searchParams.get('start'));
+    return { ok: true, json: async () => ({ hits, more: false }) };
+  } });
+  assert.deepEqual(dates, ['2026-11-26T07:00:00.000Z', '2026-12-19T07:00:00.000Z']);
+  assert.deepEqual(reports, [30, 7].map(days => ({ days, end: '2026-12-26T07:00:00.000Z',
+    counts: { masking: { start: 10, valid: 9, complete: 8, replay: 7 } } })));
+  assert.match(periodText(reports[1]), /2026\.12\.19 15:00 .*2026\.12\.26 15:00/);
+});
+
+test('unavailable periods are distinct from a complete report with no events', async () => {
+  const warnings = [];
+  let calls = 0;
+  const reports = await fetchFilmDashboard({ token: 'fixture', warn: warning => warnings.push(warning),
+    fetcher: async () => {
+      if (!calls++) throw new Error('do not publish this error');
+      return { ok: true, json: async () => ({ hits: [], more: false }) };
+    } });
+  assert.deepEqual(reports.map(p => p.days), [7]);
+  assert.equal(warnings.length, 1);
+  assert.doesNotMatch(warnings[0], /do not publish/);
+  assert.deepEqual(await fetchFilmDashboard({ token: '' }), []);
+  assert.equal(dashboard(filmCatalog).total.start, null);
+  const board = dashboard(filmCatalog, reports[0]);
+  assert.equal(board.total.start, 0);
+  assert.ok(board.rows.every(r => r.rate === null && r.rank === null));
+  assert.equal(formatMetric('rate', null), '—');
+});
+
+test('ranks use 10-second plays, rates use all starts and alternate sorts preserve rank', () => {
+  const period = { counts: {
+    masking: { start: 4, valid: 3, complete: 2, replay: 0 },
+    'listening-effort': { start: 12, valid: 3, complete: 1, replay: 1 },
+    'hearing-aid': { start: 2, valid: 2, complete: 2, replay: 1 },
+  } };
+  const board = dashboard(filmCatalog, period);
+  assert.equal(board.total.rate, 5 / 18);
+  assert.equal(formatMetric('rate', board.total.rate), '27.8%');
+  assert.equal(board.total.replay, 2);
+  assert.deepEqual(board.rows.slice(0, 4).map(r => r.rank), [1, 1, 3, null]);
+  assert.equal(dashboard(filmCatalog, period, 'start').rows[0].slug, 'listening-effort');
+  const top = dashboard(filmCatalog, period, 'rate').rows[0];
+  assert.equal(top.slug, 'hearing-aid');
+  assert.equal(top.rank, 3);
+  period.counts.masking.complete = 5;
+  assert.equal(dashboard(filmCatalog, period).rows.find(r => r.slug === 'masking').rate, null);
 });

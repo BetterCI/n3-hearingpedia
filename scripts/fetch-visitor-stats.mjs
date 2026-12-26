@@ -3,6 +3,7 @@ import { resolve, dirname } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import analytics from '../src/data/analytics.json' with { type: 'json' };
 import { collectBaiduVisitorStats, createBaiduSession } from './baidu-visitor-stats.mjs';
+import { fetchFilmDashboard } from './fetch-film-dashboard.mjs';
 
 function count(value) {
   if (!Number.isSafeInteger(value) || value < 0) throw new Error('Invalid statistics count');
@@ -97,4 +98,8 @@ if (process.argv[1] && import.meta.url === pathToFileURL(resolve(process.argv[1]
       console.log(`Updated ${provider} summary: ${summary.visits} visits, ${summary.countries.length} locations.`);
     }
   }
+  // Only aggregated film metrics go to the static page. Do not add film data to the global footer.
+  const dashboard = await fetchFilmDashboard({ site, token });
+  await mkdir('.cache', { recursive: true });
+  await writeFile('.cache/film-dashboard.json', JSON.stringify(dashboard));
 }

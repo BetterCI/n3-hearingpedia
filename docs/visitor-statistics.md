@@ -20,7 +20,15 @@
 
 完播率按同一影片、同一时段的 `complete ÷ start` 计算，分母包括重播。没有开始记录时显示“—”。跨统计时段的播放、拦截脚本或断网可能造成偏差。播放次数不代表独立人数。每次播放的区间只在当前页面内存中计算，网页刷新后重置。单独打开 MP4 或下载后观看不在统计范围内，上线前的历史播放无法补录。
 
-复用正式站点上的[百度事件接口](https://tongji.baidu.com/web/help/article?id=236&type=0)和 [GoatCounter 事件接口](https://www.goatcounter.com/help/events)。百度使用 `_trackEvent`，GoatCounter 采用 `event: true` 和 `no_session: true`。按短片和动作汇总，不新增访客标识，不上传播放区间。页脚现有的 GoatCounter 访问总数已扣除事件。短片报表不写入公开页面，开发预览和本地测试不发送事件。
+复用正式站点上的[百度事件接口](https://tongji.baidu.com/web/help/article?id=236&type=0)和 [GoatCounter 事件接口](https://www.goatcounter.com/help/events)。百度使用 `_trackEvent`，GoatCounter 采用 `event: true` 和 `no_session: true`。按短片和动作汇总，不新增访客标识，不上传播放区间。页脚现有的 GoatCounter 访问总数已扣除事件。开发预览和本地测试不发送事件。
+
+### 公开的视频播放看板
+
+从页脚或各片播放器下方进入[视频播放看板](https://betterci.github.io/n3-hearingpedia/film-stats/)。默认显示近 30 天，可切换至近 7 天。统计截止到采集时的整点，显示北京时间。热度按有效播放降序排列，同次数并列，零次不排名。切换排序或搜索只影响列表，汇总仍覆盖全系列。汇总完播率用总完播次数除以总播放量。没有播放记录或完播次数超过开始次数时，完播率显示“—”。
+
+发布工作流约每 6 小时及每次推送上线时运行 `scripts/fetch-visitor-stats.mjs`，通过 `scripts/fetch-film-dashboard.mjs` 读取 [GoatCounter 报告](https://www.goatcounter.com/api.html)，只将目录内短片的开始、有效、完播和重播次数及统计时段写入构建用的 `.cache/film-dashboard.json`。公开页面由这些汇总静态生成，不包含密钥、原始报告、访客记录、其他事件或未知片名。成功返回空报告时播放次数显示 0，接口不可用时相应时段不可选，两段均失败时仍可浏览片目。百度统计继续独立上报，其[事件分析接口](https://tongji.baidu.com/api/manual/Chapter1/analytics_event.html)要求开通分析云，未纳入公开看板。
+
+前 14 期由 `src/data/film-catalog.ts` 登记，此后自动从 `src/data/listening-films.json` 读取。新增短片时在原封面所在目录提供宽度 192 像素的 `thumb.webp`，运行 `node --test scripts/film-stats.test.mjs` 检查期数和缩略图。
 
 ### 本地查看 GoatCounter 完播率
 
