@@ -15,7 +15,7 @@ const { slug, filename, title, duration, intro, track, trackLabel } = Astro.prop
 const media = asset('video/' + slug);
 const film = media + '/' + filename + '.mp4';
 ---
-<section id="film" aria-labelledby="film-title" data-pagefind-ignore>
+<section id="film" aria-labelledby="film-title" data-pagefind-ignore data-film={slug}>
   <div class="film-heading">
     <h2 id="film-title">{title}</h2>
     <span>科普短片 · {duration} · 英语旁白 · 中英字幕</span>
@@ -29,7 +29,7 @@ const film = media + '/' + filename + '.mp4';
   </video>
   <div class="film-links">
     <a href={film} target="_blank" rel="noopener">单独播放 ↗</a>
-    <a href={media + '/' + filename + '.zh-en.srt'} download>下载双语字幕（SRT）</a>
+    <a href={media + '/' + filename + '.zh-en.srt'} download data-film-subtitles>下载双语字幕（SRT）</a>
   </div>
   <details>
     <summary>制作说明与素材署名</summary>
