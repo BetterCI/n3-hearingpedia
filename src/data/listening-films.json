@@ -712,5 +712,163 @@
         "href": "https://www.pexels.com/video/5593088/"
       }
     ]
+  },
+  {
+    "episode": 36,
+    "concept": "spatial-hearing",
+    "slug": "precedence-effect",
+    "filename": "one-click-or-two",
+    "title": "快门响了几次？",
+    "intro": "还记得上海街头的蓝色自行车和黄伞吗？艾米莉和林浩这回在广州躲雨。她只按了一次快门，他怎么听到了两声？",
+    "trackLabel": "快门声对照与重放（中英）",
+    "notes": "从第 6 期的快门声截取一段短脉冲，复制为偏左的直达声与偏右的反射声。两次演示分别延迟 4 毫秒和 125 毫秒，增益保持相同。两组延迟是为对照而选的示例。能否分成两声，还受声音本身和听音条件影响。长廊经过艺术化处理，演示没有使用实地测量数据。故事承接第 4、5 期。华南理工大学五山校区为虚构剧情的故事地点，长廊为 AI 情景示意。脚步拟音由 Sound 生成。",
+    "sources": [
+      {
+        "label": "The Precedence Effect in Sound Localization",
+        "href": "https://pmc.ncbi.nlm.nih.gov/articles/PMC4310855/"
+      },
+      {
+        "label": "ezwa · Rain (1) · 公有领域雨声",
+        "href": "https://commons.wikimedia.org/wiki/File:Rain_%281%29.ogg"
+      }
+    ],
+    "footage": [
+      {
+        "label": "Pexels 4181828",
+        "href": "https://www.pexels.com/video/4181828/"
+      }
+    ]
+  },
+  {
+    "episode": 37,
+    "concept": "room-acoustics",
+    "slug": "auditory-distance",
+    "filename": "how-far-away-is-she",
+    "title": "她离你有多远？",
+    "intro": "闭上眼，听两段脚步。平均声级相同，哪一段听起来离你更近？留心每一步之后，长廊里还剩下什么。",
+    "trackLabel": "长廊里的脚步声（中英）",
+    "notes": "同一组四步与模拟长廊的双声道脉冲响应卷积，保留相同的反射结构。A、B 两段的直达声与混响声能量比分别设为 +13 dB 和 −8 dB，再匹配整段的均方根电平。足迹和回声尾部是示意图。结尾单独演示走近时比例和声级一起变化。听感与房间有关，无法由此估算准确米数。脚步拟音由 Sound 生成。",
+    "sources": [
+      {
+        "label": "Auditory distance perception in humans",
+        "href": "https://pmc.ncbi.nlm.nih.gov/articles/PMC4744263/"
+      },
+      {
+        "label": "ezwa · Rain (1) · 公有领域雨声",
+        "href": "https://commons.wikimedia.org/wiki/File:Rain_%281%29.ogg"
+      }
+    ],
+    "footage": [
+      {
+        "label": "Pexels 6167245",
+        "href": "https://www.pexels.com/video/6167245/"
+      },
+      {
+        "label": "Pexels 7949070",
+        "href": "https://www.pexels.com/video/7949070/"
+      }
+    ]
+  },
+  {
+    "episode": 38,
+    "concept": "temporal-resolution",
+    "slug": "gap-detection",
+    "filename": "did-the-rain-stop",
+    "title": "雨声停过吗？",
+    "intro": "三段雨声里，有一段少了很短的一瞬。先听完选出 A、B 或 C，再看放大的波形。",
+    "trackLabel": "三段雨声与提示音（中英）",
+    "notes": "三段出自同一份 2.42 秒的雨声。第二段以 1.21 秒为中心，静音 32 毫秒，两侧各用 3 毫秒渐变。图中波形是从实际声音提取的幅度包络。32 毫秒是本次剪辑参数。声音、播放设备和环境都会影响听辨，这个小实验没有测量个人阈值。",
+    "sources": [
+      {
+        "label": "Comparing adaptive procedures for estimating the psychometric function for an auditory gap detection task",
+        "href": "https://pmc.ncbi.nlm.nih.gov/articles/PMC3634902/"
+      },
+      {
+        "label": "ezwa · Rain (1) · 公有领域雨声",
+        "href": "https://commons.wikimedia.org/wiki/File:Rain_%281%29.ogg"
+      }
+    ],
+    "footage": [
+      {
+        "label": "Pexels 4019397",
+        "href": "https://www.pexels.com/video/4019397/"
+      },
+      {
+        "label": "Pexels 10058884",
+        "href": "https://www.pexels.com/video/10058884/"
+      },
+      {
+        "label": "Pexels 7949070",
+        "href": "https://www.pexels.com/video/7949070/"
+      },
+      {
+        "label": "Pexels 6167245",
+        "href": "https://www.pexels.com/video/6167245/"
+      }
+    ]
+  },
+  {
+    "episode": 39,
+    "concept": "binaural-hearing",
+    "slug": "binaural-unmasking",
+    "filename": "a-beep-in-the-rain",
+    "title": "雨里藏着一声嘀",
+    "intro": "请戴立体声耳机，保持舒适音量。两遍雨声里，哪一遍更容易听见那声嘀？单声道播放会让第二遍的提示音相消。",
+    "trackLabel": "雨声与双耳提示音（中英）",
+    "notes": "雨声与带限噪声混合后，左右耳接收相同的背景。提示音为 500 Hz，持续 400 毫秒。第一遍两耳同相，第二遍只把右耳的提示音反相，左右单耳提示音能量保持不变。画面中的正弦波以慢速示意相位关系。听感会有差异，请勿为了找提示音调高音量。",
+    "sources": [
+      {
+        "label": "Neural Correlates of the Binaural Masking Level Difference in Human Frequency-Following Responses",
+        "href": "https://pmc.ncbi.nlm.nih.gov/articles/PMC5352611/"
+      },
+      {
+        "label": "ezwa · Rain (1) · 公有领域雨声",
+        "href": "https://commons.wikimedia.org/wiki/File:Rain_%281%29.ogg"
+      }
+    ],
+    "footage": [
+      {
+        "label": "Pexels 7949070",
+        "href": "https://www.pexels.com/video/7949070/"
+      },
+      {
+        "label": "Pexels 4019397",
+        "href": "https://www.pexels.com/video/4019397/"
+      }
+    ]
+  },
+  {
+    "episode": 40,
+    "concept": "microphone",
+    "slug": "microphone-array",
+    "filename": "the-fourth-photograph",
+    "title": "第四张照片",
+    "intro": "林浩隔着雨幕说了一句话。先听单支麦克风，再听阵列输出。那句话改变了第四张照片。",
+    "trackLabel": "雨中的说话声与相机倒计时（中英）",
+    "notes": "线性阵列由 14 支等间距麦克风组成，间距 3.5 厘米。以声速每秒 343 米模拟正前方人声和偏离正前方 60° 的单一侧向雨声。对齐正前方后取平均，正面声音无需额外延迟。比较用的是同一段原始对白，未单独提高第二次的人声音量。画面给出 1 kHz 下的正前方半平面指向图。真实雨声常来自多个方向，效果会有差别。脚步拟音由 Sound 生成。",
+    "sources": [
+      {
+        "label": "MathWorks · Acoustic Beamforming Using a Microphone Array",
+        "href": "https://www.mathworks.com/help/audio/ug/acoustic-beamforming-using-a-microphone-array.html"
+      },
+      {
+        "label": "ezwa · Rain (1) · 公有领域雨声",
+        "href": "https://commons.wikimedia.org/wiki/File:Rain_%281%29.ogg"
+      }
+    ],
+    "footage": [
+      {
+        "label": "Pexels 7949070",
+        "href": "https://www.pexels.com/video/7949070/"
+      },
+      {
+        "label": "Pexels 6167245",
+        "href": "https://www.pexels.com/video/6167245/"
+      },
+      {
+        "label": "Pexels 4181829",
+        "href": "https://www.pexels.com/video/4181829/"
+      }
+    ]
   }
 ]

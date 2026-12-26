@@ -40,6 +40,11 @@ const activities: Record<string, {lab?: string; task: string}> = {
   'air-column-resonance': { lab: 'spectrogram', task: '看第 56 秒开始的频谱，找出随水面上升的亮线。再用自己的声音从低音滑到高音，观察语谱图里的曲线。' },
   'doppler-effect': { task: '从第 23 秒和第 30 秒各听一次汽笛。哪一次音高在变？回看慢镜头，比较车头前方和车尾后方的波峰间距。' },
   'active-noise-cancellation': { task: '保持音量不变，对比第 47 秒和第 56 秒的低音。把反向声波稍微推迟后，两条波形相加还会得到一条水平线吗？' },
+  'precedence-effect': { lab: 'precedence', task: '从第 18 秒听两次快门。再到实验里逐渐拉长反射声的延迟，哪一次开始听出两声？' },
+  'auditory-distance': { lab: 'distance', task: '从第 18 秒比较两段脚步声。到实验里改变距离，再切换总电平补偿，听听远近感还在不在。' },
+  'gap-detection': { lab: 'gap', task: '从第 20 秒听三段雨声，先记下自己的选择。再到间隙检测实验，试着找出噪声里更短的停顿。' },
+  'binaural-unmasking': { lab: 'bmld', task: '戴上立体声耳机，从第 18 秒开始对比。做实验时保持舒适音量，只切换一侧提示音的相位，哪次更容易听见？' },
+  'microphone-array': { lab: 'beam', task: '对比第 15 秒和第 58 秒的那句话。再把阵列指向从正前方移向侧面，观察哪个方向的声音会变弱。' },
 };
 
 // The film title may be a question rather than the term used to find it.
@@ -49,6 +54,11 @@ const filmKeywords:Record<string,string[]>={
   'air-column-resonance':['空气柱','空气柱共振','气柱共鸣','倒水'],
   'doppler-effect':['多普勒效应','多普勒频移','汽笛'],
   'active-noise-cancellation':['主动降噪','主动噪声控制','ANC','降噪耳机'],
+  'precedence-effect':['优先效应','回声','快门','五山','precedence effect'],
+  'auditory-distance':['听觉距离','声源距离','直达声','混响','脚步','DRR'],
+  'gap-detection':['间隙检测','时间分辨力','雨声','gap detection'],
+  'binaural-unmasking':['双耳去掩蔽','双耳掩蔽级差','BMLD','反相','提示音'],
+  'microphone-array':['麦克风阵列','波束形成','beamforming','合影'],
 };
 
 export const lessons = filmCatalog.map(film => {
