@@ -23,9 +23,11 @@ const statsUrl = asset('visitor-stats.json');
   import { initVisitorStats } from '../scripts/visitor-stats';
   import { initFilmStats } from '../scripts/film-stats';
   initVisitorStats();
-  // Only the production visitor counter installs this script.
-  const tracker = document.getElementById('hearingpedia-goatcounter-tracker');
-  if (tracker) initFilmStats(tracker);
+  // Only the production visitor counters install these scripts.
+  initFilmStats(
+    document.getElementById('hearingpedia-goatcounter-tracker'),
+    document.getElementById('hearingpedia-baidu-tracker'),
+  );
 </script>
 <style>
   .visitor-stats-panel{max-width:1116px;margin:24px auto 0;padding:19px 0 0;border-top:1px solid var(--line);color:var(--muted);font-size:11px}

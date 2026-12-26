@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { filmSender, observeFilm } from '../src/scripts/film-stats.ts';
+import { filmSender, initFilmStats, observeFilm } from '../src/scripts/film-stats.ts';
 import { filmReport, summarizeFilms } from './film-report.mjs';
 
 function player(duration = 100) {
@@ -113,6 +113,48 @@ test('a delayed counter flushes once and a blocked or broken counter is harmless
   counter = { count: data => received.push(data) };
   blocked('p75');
   assert.deepEqual(received, ['start', '10s', 'p25']);
+});
+
+test('one listener set sends distinct event formats and either provider can work alone', () => {
+  const saved = { document: globalThis.document, window: globalThis.window };
+  try {
+    for (const mode of ['both', 'preview', 'baidu', 'goat', 'blocked-goat', 'blocked-baidu', 'throws-baidu']) {
+      const video = Object.assign(new EventTarget(), { duration: 100, currentTime: 0, paused: false });
+      const link = new EventTarget();
+      const section = {
+        dataset: { film: 'auditory-illusion' },
+        querySelector: selector => ({ video, h2: { textContent: '雨中长音' }, '[data-film-subtitles]': link })[selector],
+      };
+      const gc = [], bd = [];
+      globalThis.document = { querySelectorAll: () => [section] };
+      globalThis.window = {
+        goatcounter: { count: event => gc.push(event) },
+        _hmt: mode === 'throws-baidu' ? { push() { throw new Error('blocked'); } } : bd,
+      };
+      const goat = ['preview', 'baidu'].includes(mode) ? null : new EventTarget();
+      const baidu = ['preview', 'goat'].includes(mode) ? null : new EventTarget();
+      initFilmStats(goat, baidu);
+      initFilmStats(goat, baidu);
+      if (mode === 'blocked-goat') goat.dispatchEvent(new Event('error'));
+      if (mode === 'blocked-baidu') baidu.dispatchEvent(new Event('error'));
+      video.dispatchEvent(new Event('playing'));
+      video.currentTime = 95;
+      video.dispatchEvent(new Event('timeupdate'));
+      link.dispatchEvent(new Event('click'));
+      const actions = [...full, 'srt'];
+      const expectedGc = goat && mode !== 'blocked-goat' ? actions : [];
+      assert.deepEqual(gc.map(e => e.path), expectedGc.map(action => 'film.auditory-illusion.' + action), mode);
+      assert(gc.every(e => e.event && e.no_session && e.referrer === ''), mode);
+      const expectedBd = baidu && !['blocked-baidu', 'throws-baidu'].includes(mode)
+        ? ['开始播放', '有效播放 10 秒', '进度 25%', '进度 50%', '进度 75%', '进度 90%', '完播 95%', '字幕下载点击'] : [];
+      assert.deepEqual(bd, expectedBd.map(action => ['_trackEvent', '听觉科普短片', action, '雨中长音']), mode);
+    }
+  } finally {
+    for (const [key, value] of Object.entries(saved)) {
+      if (value === undefined) delete globalThis[key];
+      else globalThis[key] = value;
+    }
+  }
 });
 
 test('film report excludes page views, combines pages and uses all starts as the denominator', async () => {

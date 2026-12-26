@@ -109,18 +109,30 @@ export function filmSender(tracker: HTMLElement, getCounter: () => Counter | und
 }
 
 const bound = new WeakSet<HTMLVideoElement>();
-export function initFilmStats(tracker: HTMLElement) {
+export function initFilmStats(tracker: HTMLElement | null, baidu: HTMLElement | null) {
+  if (!tracker && !baidu) return;
+  const counters = window as Window & { goatcounter?: Counter; _hmt?: unknown[][] };
   for (const section of document.querySelectorAll<HTMLElement>('[data-film]')) {
     const slug = section.dataset.film;
     const video = section.querySelector('video');
     if (!slug || !/^[a-z0-9-]+$/.test(slug) || !video || bound.has(video)) continue;
     bound.add(video);
     const name = section.querySelector('h2')?.textContent?.trim() || slug;
-    const send = filmSender(tracker, () => (window as Window & { goatcounter?: Counter }).goatcounter);
-    const emit = (action: Action) => send({
-      path: `film.${slug}.${action}`, title: `${name} · ${labels[action]}`,
-      event: true, no_session: true, referrer: '',
-    });
+    const send = tracker ? filmSender(tracker, () => counters.goatcounter) : null;
+    // Baidu's existing _hmt queue already handles asynchronous loading.
+    let baiduEnabled = !!baidu;
+    baidu?.addEventListener('error', () => { baiduEnabled = false; }, { once: true });
+    const emit = (action: Action) => {
+      send?.({
+        path: `film.${slug}.${action}`, title: `${name} · ${labels[action]}`,
+        event: true, no_session: true, referrer: '',
+      });
+      if (baiduEnabled) {
+        try {
+          counters._hmt?.push(['_trackEvent', '听觉科普短片', labels[action], name]);
+        } catch { baiduEnabled = false; }
+      }
+    };
     observeFilm(video, emit);
     section.querySelector('[data-film-subtitles]')?.addEventListener('click', () => emit('srt'));
   }

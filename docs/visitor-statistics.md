@@ -4,7 +4,10 @@
 
 ## 短片播放统计
 
-在 [GoatCounter 后台](https://n3hearing.goatcounter.com/) 查看事件，在选定时间内按 `film.` 或词条标识查找。以《雨中长音》为例，`film.auditory-illusion.start` 的标题为“雨中长音 · 开始播放”。所有使用 `ConceptFilm` 的词条自动接入，无需为每部影片另配事件。
+所有使用 `ConceptFilm` 的词条自动接入。两套服务分别统计同一组行为，分析时只选其中一个来源计算比例，不能相加。
+
+- 在[百度统计](https://tongji.baidu.com/)的“事件跟踪”报告中，按事件类别“听觉科普短片”筛选。事件操作是“开始播放”“有效播放 10 秒”“进度 25%”等，事件标签是中文片名。按同一片名的“完播 95%”事件次数除以“开始播放”事件次数，得到该片完播率。
+- 在 [GoatCounter 后台](https://n3hearing.goatcounter.com/) 选定时间，按 `film.` 或词条标识查找。以《雨中长音》为例，`film.auditory-illusion.start` 的标题为“雨中长音 · 开始播放”。
 
 | 事件后缀 | 每一轮播放的统计口径 |
 | --- | --- |
@@ -17,9 +20,9 @@
 
 完播率按同一影片、同一时段的 `complete ÷ start` 计算，分母包括重播。没有开始记录时显示“—”。跨统计时段的播放、拦截脚本或断网可能造成偏差。播放次数不代表独立人数。每次播放的区间只在当前页面内存中计算，网页刷新后重置。单独打开 MP4 或下载后观看不在统计范围内，上线前的历史播放无法补录。
 
-只复用正式站点上的 [GoatCounter 事件接口](https://www.goatcounter.com/help/events)，采用 `event: true` 和 `no_session: true`。按短片和动作汇总，不新增访客标识，不上传播放区间，不向百度重复上报。页脚现有的 GoatCounter 访问总数已扣除事件。短片报表不写入公开页面，开发预览和本地测试不发送事件。
+复用正式站点上的[百度事件接口](https://tongji.baidu.com/web/help/article?id=236&type=0)和 [GoatCounter 事件接口](https://www.goatcounter.com/help/events)。百度使用 `_trackEvent`，GoatCounter 采用 `event: true` 和 `no_session: true`。按短片和动作汇总，不新增访客标识，不上传播放区间。页脚现有的 GoatCounter 访问总数已扣除事件。短片报表不写入公开页面，开发预览和本地测试不发送事件。
 
-### 本地查看完播率
+### 本地查看 GoatCounter 完播率
 
 如本地已通过环境变量配置只读 `GOATCOUNTER_API_TOKEN`，可在仓库根目录使用 Node.js 24 运行以下命令，读取最近 30 天截至上一整点的逐片汇总。末尾天数可改为 1 到 365，时间为 UTC。只显示收到事件的影片。不要将密钥放在命令行参数、网页或仓库中。
 
