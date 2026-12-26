@@ -7,7 +7,7 @@ categories: ["audiology", "hearing-loss", "neuroscience", "psychoacoustics"]
 tags: ["tinnitus"]
 aliases: []
 status: draft
-last_updated: "2026-10-12"
+last_updated: "2026-12-26"
 authors: ["AI 辅助编写"]
 references: ["tinnitus-definition-2021", "tinnitus-nice-2020", "tinnitus-primer-2026", "tinnitus-prevalence-2022", "tinnitus-plasticity-2016", "auerbach-gain-2014", "tinnitus-normal-2011", "tinnitus-guest-2017", "tinnitus-synchrony-2016", "tinnitus-gating-2010", "tinnitus-somatic-2018", "tinnitus-intracranial-2015", "tinnitus-thi-1996", "tinnitus-tfi-2012", "tinnitus-mcid-2025", "tinnitus-gap-2013", "tinnitus-cbt-2020", "tinnitus-cima-2012", "tinnitus-trt-2019", "tinnitus-vadod-2024", "tinnitus-bisensory-2023", "tinnitus-tenta3-2024", "tinnitus-uniti-2025", "tinnitus-sound-2026"]
 batch: 4

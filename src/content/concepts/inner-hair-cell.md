@@ -8,7 +8,7 @@ tags: ["inner-hair-cell","mechanotransduction","ribbon-synapse","otoferlin","CaV
 aliases: ["IHC","cochlear inner hair cell","内毛细胞受体"]
 status: draft
 depth: in-depth
-last_updated: "2026-10-09"
+last_updated: "2026-12-26"
 authors: ["AI 辅助编写"]
 reviewer: null
 reviewed_at: null

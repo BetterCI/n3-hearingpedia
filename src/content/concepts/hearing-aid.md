@@ -8,7 +8,7 @@ tags: ["助听器","宽动态范围压缩","真耳测量","方向性麦克风","
 aliases: ["hearing aids","声学助听器","数字助听器","HA"]
 status: draft
 depth: in-depth
-last_updated: "2026-11-24"
+last_updated: "2026-12-26"
 authors: ["AI 辅助编写"]
 reviewer: null
 reviewed_at: null

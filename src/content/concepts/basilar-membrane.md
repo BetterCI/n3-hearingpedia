@@ -8,7 +8,7 @@ tags: ["基底膜", "耳蜗力学", "行波", "频位映射关系", "主动放�
 aliases: ["BM", "basilar membrane", "基底膜振动"]
 status: draft
 depth: in-depth
-last_updated: "2026-10-30"
+last_updated: "2026-12-26"
 literature_checked_at: "2026-10-30"
 authors: ["AI 辅助编写"]
 reviewer: null

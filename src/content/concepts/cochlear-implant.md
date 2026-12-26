@@ -8,7 +8,7 @@ tags: [electric-hearing, speech-processor, electrode-array, electrode-neural-int
 aliases: [CI, cochlear implants, 电听觉, 耳蜗植入, 人工耳蜗系统]
 status: draft
 depth: in-depth
-last_updated: "2026-11-17"
+last_updated: "2026-12-26"
 literature_checked_at: "2026-10-05"
 authors: ["AI 辅助初稿"]
 references: ["zeng-2008","wilson-1991","friesen-2001","zhou-tle-2022","zhou-f0intfs-2023","fda-ci-overview-2023","nidcd-ci-2024","buchman-ci-2020","niparko-language-2010","fda-ssd-ahl-2019","ssd-localization-2026","roland-hybrid-2016","sladen-hp-2025","mo-maxima-2023","lien-eni-2025","anatomy-fitting-2026","mo-ci-adaptation-2026","carlyon-temporal-2025","zhou-consonants-2026","bance-bilateral-2025","kan-2013","ci-mixed-itd-2025","abf-rct-2026","guerit-focusing-2026","ci-deepace-2023","ci-speech-music-2026","kan-tle-2021"]

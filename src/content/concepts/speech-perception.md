@@ -9,7 +9,7 @@ aliases: ["言语感知", "语音知觉", "言语知觉", "speech perception"]
 level: ["undergraduate", "graduate"]
 status: "draft"
 depth: "in-depth"
-last_updated: "2026-10-10"
+last_updated: "2026-12-26"
 literature_checked_at: "2026-10-10"
 authors: ["AI 辅助编写"]
 reviewer: null

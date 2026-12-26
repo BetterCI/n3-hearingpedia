@@ -2,6 +2,7 @@
 import { asset } from '../lib/paths';
 
 interface Props {
+  id?: string;
   slug: string;
   filename: string;
   title: string;
@@ -11,18 +12,18 @@ interface Props {
   trackLabel: string;
 }
 
-const { slug, filename, title, duration, intro, track, trackLabel } = Astro.props;
+const { id = 'film', slug, filename, title, duration, intro, track, trackLabel } = Astro.props;
 const media = asset('video/' + slug);
 const film = media + '/' + filename + '.mp4';
 ---
-<section id="film" aria-labelledby="film-title" data-pagefind-ignore data-film={slug}>
+<section id={id} aria-labelledby={id + '-title'} data-pagefind-ignore data-film={slug}>
   <div class="film-heading">
-    <h2 id="film-title">{title}</h2>
+    <h2 id={id + '-title'}>{title}</h2>
     <span>科普短片 · {duration} · 英语旁白 · 中英字幕</span>
   </div>
-  <p id="film-intro">{intro}</p>
+  <p id={id + '-intro'}>{intro}</p>
   <video controls playsinline preload="none" width="1280" height="720"
-    poster={media + '/cover.jpg'} aria-labelledby="film-title" aria-describedby="film-intro">
+    poster={media + '/cover.jpg'} aria-labelledby={id + '-title'} aria-describedby={id + '-intro'}>
     <source src={film} type="video/mp4" />
     <track kind="captions" src={media + '/' + track} srclang="zh" label={trackLabel} />
     <a href={film}>打开 MP4 视频</a>
@@ -31,6 +32,7 @@ const film = media + '/' + filename + '.mp4';
     <a href={film} target="_blank" rel="noopener">单独播放 ↗</a>
     <a href={media + '/' + filename + '.zh-en.srt'} download data-film-subtitles>下载双语字幕（SRT）</a>
   </div>
+  <slot name="sequence" />
   <details>
     <summary>制作说明与素材署名</summary>
     <slot />
@@ -38,7 +40,7 @@ const film = media + '/' + filename + '.mp4';
 </section>
 
 <style>
-  #film { margin: 24px 0 32px; scroll-margin-top: 100px; }
+  section[data-film] { margin: 24px 0 32px; scroll-margin-top: 100px; }
   .film-heading, .film-links { display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px 18px; }
   h2 { font-size: 22px; margin: 0; }
   span, .film-links, details { font-size: 13px; line-height: 1.8; }

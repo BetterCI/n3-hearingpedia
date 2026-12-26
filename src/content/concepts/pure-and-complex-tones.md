@@ -9,7 +9,7 @@ aliases: ["纯音", "复合音", "正弦音", "复杂音", "pure tone", "complex
 level: ["undergraduate", "graduate"]
 status: "draft"
 depth: "in-depth"
-last_updated: "2026-10-10"
+last_updated: "2026-12-26"
 literature_checked_at: "2026-10-10"
 authors: ["AI 辅助编写"]
 reviewer: null

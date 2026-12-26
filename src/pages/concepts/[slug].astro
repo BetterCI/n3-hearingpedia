@@ -5,6 +5,7 @@ import DepthBadge from '../../components/DepthBadge.astro';
 import FeedbackPanel from '../../components/FeedbackPanel.astro';
 import SpectrogramLaunch from '../../components/SpectrogramLaunch.astro';
 import BasilarLaunch from '../../components/BasilarLaunch.astro';
+import ListeningFilm from '../../components/ListeningFilm.astro';
 import AuditorySceneFilm from '../../components/AuditorySceneFilm.astro';
 import AuditoryAttentionFilm from '../../components/AuditoryAttentionFilm.astro';
 import MaskingFilm from '../../components/MaskingFilm.astro';
@@ -93,6 +94,7 @@ if (['reviewed','stable'].includes(data.status) && (!data.reviewer || !data.revi
         {data.slug === 'comparative-hearing' && <ComparativeHearingFilm />}
         {data.slug === 'otoacoustic-emissions' && <OtoacousticEmissionsFilm />}
         {data.slug === 'auditory-brainstem-response' && <AuditoryBrainstemResponseFilm />}
+        <ListeningFilm concept={data.slug} />
         <div class="wiki-content">
           <details class="wiki-infobox" aria-label={data.kind==='person'?'人物信息':'术语信息'} data-pagefind-ignore open>
             <summary class="infobox-heading">{data.title}<small>{data.english} · {data.kind==='person'?'人物与研究信息':'术语信息与图示'}</small></summary>

@@ -1,0 +1,46 @@
+---
+import ConceptFilm from './ConceptFilm.astro';
+import films from '../data/listening-films.json';
+import { url } from '../lib/paths';
+
+interface Props { concept: string }
+const index = films.findIndex(f => f.concept === Astro.props.concept);
+const film = films[index];
+const next = films[index + 1];
+const previous = films[index - 1];
+// The original continuity illusion film keeps its existing #film link.
+const anchor = (f: typeof film) => f.slug === f.concept ? 'film' : 'film-' + f.slug;
+const watch = (f: typeof film) => url('concepts/' + f.concept) + '#' + anchor(f);
+---
+{film && (
+  <ConceptFilm
+    id={anchor(film)}
+    slug={film.slug}
+    filename={film.filename}
+    title={film.title}
+    duration="1 分 30 秒"
+    intro={film.intro}
+    track="sounds.zh-en.vtt"
+    trackLabel={film.trackLabel}
+  >
+    <nav slot="sequence" aria-label="短片连看">
+      {previous && <a href={watch(previous)}>上一期《{previous.title}》</a>}
+      <span>第 {film.episode} 期</span>
+      {next && <a href={watch(next)}>下一期《{next.title}》</a>}
+    </nav>
+    <p>{film.notes}</p>
+    <p>相关资料　{film.sources.map((source, i) => (
+      <>{i > 0 && '、'}<a href={source.href}>{source.label}</a></>
+    ))}</p>
+    {film.episode >= 23 && <p>人物照片用于资料介绍。片中旁白由本栏目制作，所介绍的专家未参与本片采访或配音。</p>}
+    <p>实拍素材　{film.footage.map((source, i) => (
+      <>{i > 0 && '、'}<a href={source.href}>{source.label}</a></>
+    ))}。按 <a href="https://www.pexels.com/license/">Pexels 许可</a>选段、裁切和配音，未使用原声。</p>
+    <p>情景示意图由 OpenAI ImageGen 辅助制作。英文旁白使用 <a href="https://huggingface.co/hexgrad/Kokoro-82M">Kokoro</a> 合成，图形和声音演示由本栏目制作。本片仅供科普，请在舒适的音量下收听。</p>
+  </ConceptFilm>
+)}
+<style>
+  nav { display: flex; align-items: baseline; justify-content: space-between; flex-wrap: wrap; gap: 8px 18px; margin: 14px 0; font-size: 14px; }
+  nav span { color: var(--muted); font-size: 13px; }
+  nav a { color: var(--accent); text-underline-offset: 3px; }
+</style>
