@@ -45,6 +45,11 @@ const activities: Record<string, {lab?: string; task: string}> = {
   'gap-detection': { lab: 'gap', task: '从第 20 秒听三段雨声，先记下自己的选择。再到间隙检测实验，试着找出噪声里更短的停顿。' },
   'binaural-unmasking': { lab: 'bmld', task: '戴上立体声耳机，从第 18 秒开始对比。做实验时保持舒适音量，只切换一侧提示音的相位，哪次更容易听见？' },
   'microphone-array': { lab: 'beam', task: '对比第 15 秒和第 58 秒的那句话。再把阵列指向从正前方移向侧面，观察哪个方向的声音会变弱。' },
+  'pure-tone-audiometry': { lab: 'virtual-audiometry', task: '暂停在第 54 秒，读出红圈对应的频率和听力级。再到虚拟测听室里记录一次听阈，看看新点落在哪里。' },
+  'hearing-loss': { lab: 'virtual-cases', task: '从第 46 秒看骨导标记加上后的两张图。哪张图里两排标记分得更开？再选一个虚拟病例，对比同一频率上的气导和骨导。' },
+  'auditory-filter': { lab: 'auditory-filter', task: '先听第 19 秒和第 23 秒的两段噪声，再看目标音附近的频谱。进入实验后改变凹口宽度，看看还有多少噪声通过这个听觉通道。' },
+  'cochlear-implant-coding-strategies': { lab: 'ci-coding', task: '暂停在第 36 秒，自己挑出最强的三个频带。再看第 56 秒的慢放，对比实验中 CIS 与 ACE 的电极刺激图。' },
+  'channel-interaction': { lab: 'spread', task: '从第 53 秒看两条曲线的重叠区域。进入实验后保持扩散宽度不变，增加电极间距，看看重叠部分怎样变化。' },
 };
 
 // The film title may be a question rather than the term used to find it.
@@ -59,6 +64,11 @@ const filmKeywords:Record<string,string[]>={
   'gap-detection':['间隙检测','时间分辨力','雨声','gap detection'],
   'binaural-unmasking':['双耳去掩蔽','双耳掩蔽级差','BMLD','反相','提示音'],
   'microphone-array':['麦克风阵列','波束形成','beamforming','合影'],
+  'pure-tone-audiometry':['纯音测听','听力图','听阈','dB HL','李娟娟'],
+  'hearing-loss':['听力损失','听力图','气骨导差','骨振子','李娟娟'],
+  'auditory-filter':['听觉滤波器','凹口噪声','频率选择性','掩蔽','鸟鸣'],
+  'cochlear-implant-coding-strategies':['人工耳蜗','编码策略','八选三','ACE','CIS','魏朝刚'],
+  'channel-interaction':['人工耳蜗','通道相互作用','电极','电流扩散','魏朝刚'],
 };
 
 export const lessons = filmCatalog.map(film => {
