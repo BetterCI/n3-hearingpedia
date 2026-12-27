@@ -2,6 +2,7 @@ import {readFile} from 'node:fs/promises';
 import assert from 'node:assert/strict';
 import {prepare, rank} from '../src/lib/resource-search.ts';
 import {comparisons} from '../src/data/comparisons.ts';
+import {topics,topicGroups} from '../src/data/topics.ts';
 import {cardCover,coverWidths} from '../src/lib/film-covers.ts';
 import {homeDemos, speechFile} from '../src/lib/home-demos.ts';
 import {comparisonFor} from '../src/lib/studio/listening-presets.ts';
@@ -40,7 +41,29 @@ for(const row of rows){
     if(hash)assert.ok(html.includes('id="'+decodeURIComponent(hash.slice(1))+'"'),link.href);
   }
 }
-assert.equal(rows.filter(r=>r.type==='专题').length,(await get('topics/')).match(/class="topic-section"/g).length);
+const topicPage=await get('topics/');
+const topicRows=rows.filter(row=>row.type==='专题');
+assert.equal(topicRows.length,topics.length);
+assert.equal((topicPage.match(/class="topic-section"/g)||[]).length,topics.length);
+assert.equal((topicPage.match(/class="topic-card"/g)||[]).length,topics.length);
+for(const group of topicGroups)assert.ok(topicPage.includes('data-filter="'+group.id+'"'));
+for(const topic of topics){
+  const page=topicPage.split('<article class="topic-section" id="'+topic.id+'"')[1]?.split('</article>')[0];
+  const resource=topicRows.find(row=>row.href===base+'/topics/#'+topic.id);
+  const film=filmCatalog.find(f=>f.slug===topic.film);
+  assert.equal(resource?.title,topic.title,topic.id);
+  assert.ok(page?.includes(topic.question)&&page.includes(topic.task)&&page.includes(topic.reflect),topic.id);
+  const filmPath=base+'/concepts/'+film.concept+'/#'+filmAnchor(film);
+  assert.ok(page.includes('href="'+filmPath+'"')&&page.includes(cardCover(film.slug,480)),topic.id+' film');
+  assert.deepEqual(resource.links.map(link=>link.href),[filmPath,base+'/lab/'+topic.labs[0]+'/']);
+  const reading=page.match(/<ol[^>]*>(.*?)<\/ol>/s)?.[1];
+  assert.ok(reading,topic.id+' reading order');
+  assert.deepEqual([...reading.matchAll(/href="([^"]+)"/g)].map(m=>m[1]),
+    topic.steps.map(([slug])=>base+'/concepts/'+slug+'/'),topic.id);
+  for(const [,focus] of topic.steps)assert.ok(reading.includes(focus),topic.id+' missing reading prompt');
+  for(const lab of topic.labs)assert.ok(page.includes('href="'+base+'/lab/'+lab+'/"'),topic.id+' missing '+lab);
+  if(topic.comparison)assert.ok(page.includes('href="'+base+'/compare/#'+topic.comparison+'"'),topic.id);
+}
 assert.equal(rank(items,'Ｏ．Ａ．Ｅ．')[0].title,'耳声发射');
 assert.equal(rank(items,'OAE').find(r=>r.type==='实验')?.href,base+'/lab/virtual-oae/');
 assert.equal(rank(items,'主动降噪').find(r=>r.type==='短片')?.title,'世界突然安静了');

@@ -5,7 +5,7 @@ import { lessons } from '../lib/film-lessons';
 import { labCatalog } from '../data/lab-catalog';
 import { introductoryPaths, fullLearningPaths } from '../data/paths';
 import { comparisons, comparisonTerms } from '../data/comparisons';
-import { topics } from '../data/topics';
+import { topicGuides } from './topic-guides';
 import type { Resource } from '../lib/resource-search';
 
 export async function searchCatalog() {
@@ -57,9 +57,12 @@ export async function searchCatalog() {
     const context=related('steps' in p?p.steps.map(s=>s.slug):p.slugs);
     resources.push({title:p.title,type:'路线',summary:p.description,...context,terms:[p.english,...context.terms],href:url('learn')+'#'+p.id});
   }
-  for(const topic of topics){
-    const context=related(topic.slugs);
-    resources.push({title:topic.title,type:'专题',summary:topic.note,...context,href:url('topics')+'#'+topic.id});
+  for(const {topic,group,film,labs,keywords} of topicGuides){
+    const context=related(topic.steps.map(([slug])=>slug));
+    resources.push({title:topic.title,type:'专题',summary:topic.question+' '+topic.note,
+      terms:[...new Set([...context.terms,group.title,...keywords])],domains:context.domains,
+      href:url('topics')+'#'+topic.id,
+      links:[{label:'看短片',href:film.watch},{label:'做实验',href:url('lab/'+labs[0].id)}]});
   }
   for(const pair of comparisons){
     const {left,right}=pair;

@@ -6,6 +6,12 @@
 
 网站地址：<https://betterci.github.io/n3-hearingpedia/>
 
+## v1.4.0 · 研究专题导读
+
+[研究专题](https://betterci.github.io/n3-hearingpedia/topics/)按听觉感知、语音与语言、听觉技术和研究方法组织 12 个专题。可以按方向筛选，用词条、短片或实验名称搜索，再从具体问题进入阅读和实验。例如在[音高与周期性编码](https://betterci.github.io/n3-hearingpedia/topics/#pitch-coding)中，先听去掉基频后的声音，再结合频谱和波形理解听感。
+
+目录的 `q` 和 `group` 参数保留搜索词与方向。专题链接使用固定锚点，调整标题或排序时请保留已有 ID。导读在 `src/data/topics.ts` 中维护，`src/lib/topic-guides.ts` 将其与短片、实验及概念对比关联。运行 `node --test scripts/topics.test.mjs` 检查专题配置，构建后运行 `pnpm verify` 核对阅读顺序、跳转目标和搜索索引。
+
 ## v1.3.1 · 首页试听与短片随机推荐
 
 [首页](https://betterci.github.io/n3-hearingpedia/)提供 12 个听觉演示。点击 A 或 B 试听，点「换一个」切换主题，正在播放的声音随即停止。声源定位适合用立体声耳机体验。声码器示例使用站内已有的两段语音，点击后才加载，其余示例在浏览器内合成。

@@ -96,7 +96,7 @@ const featured = homepageFeaturedSlugs.map(slug => {
     <section class="section" aria-labelledby="theme-entry-title">
       <div class="section-heading"><div><div class="eyebrow">Browse by theme</div><h2 id="theme-entry-title">按主题浏览</h2><p>从知识层面进入完整目录，也可以围绕研究任务阅读。</p></div><a class="text-link" href={url('map')}>知识地图 ↗</a></div>
       <div class="theme-entry-grid">{knowledgeAreas.map(area=><a class="theme-entry" href={url('explore')+'#'+area.id} style={'--area-color:'+area.color}><span>{area.english}</span><h3>{area.title}</h3><p>{area.note}</p><strong>{concepts.filter(c=>c.data.knowledge_area===area.id).length} 个词条 ↗</strong></a>)}</div>
-      <nav class="additional-entries" aria-label="其他知识入口"><a href={url('topics')}>研究专题 <span>围绕研究任务找词条 ↗</span></a><a href={url('people')}>听觉研究人物 <span>从代表工作了解学术沿革 ↗</span></a></nav>
+      <nav class="additional-entries" aria-label="其他知识入口"><a href={url('topics')}>研究专题 <span>从问题出发，读词条、做实验 ↗</span></a><a href={url('people')}>听觉研究人物 <span>从代表工作了解学术沿革 ↗</span></a></nav>
     </section>
     <RandomConceptFigure concepts={inDepth} />
     <section class="section"><div class="note-panel"><div><h3>有来源，也有状态。</h3><p><DepthBadge depth="standard" /> 系统介绍核心定义、机制和应用；<DepthBadge /> 提供更完整的研究证据、模型与专题讨论。专业审阅进度在各词条中单独标注；每次更新保留引用和变更记录。</p></div><a class="text-link" href={url('contribute')}>了解贡献流程 ↗</a></div></section>

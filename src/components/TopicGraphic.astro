@@ -1,0 +1,102 @@
+---
+interface Props{ id:string }
+const {id}=Astro.props;
+const series=(length:number)=>Array.from({length},(_,i)=>i);
+const curve=(fn:(x:number)=>number,n=144,left=32,right=328)=>series(n+1).map(i=>
+  (i?'L':'M')+Math.round(left+(right-left)*i/n)+' '+fn(i/n).toFixed(1)
+).join('');
+const sine=(cycles:number,x:number)=>Math.sin(Math.PI*2*cycles*x);
+const bell=(x:number,center:number,sigma:number)=>Math.exp(-.5*((x-center)/sigma)**2);
+const speech=(x:number)=>bell(x,.18,.065)+.55*bell(x,.34,.034)+.32*bell(x,.48,.04)+.9*bell(x,.67,.084)+.5*bell(x,.86,.035);
+const line=(x:number)=>64-21*(sine(5,x)+.6*sine(10,x)+.4*sine(15,x));
+const trace=(x:number)=>.45*sine(4,x)+.24*sine(8,x)+.18*sine(15,x)+.1*sine(21,x);
+---
+<div class="illustration" aria-hidden="true">
+  <svg viewBox="0 0 360 128" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linejoin="round" stroke-linecap="round">
+    {id==='pitch-coding'&&<>
+      <path d="M32 99H156M178 64H332" opacity=".25"/>
+      <path d="M51 98V26" stroke-dasharray="3 5" opacity=".65"/>
+      <circle cx="51" cy="26" r="4" stroke-dasharray="2 3"/>
+      {[54,42,31,19].map((h,i)=><g><path d={'M'+(75+i*23)+' 98v-'+h} stroke-width="3"/><circle cx={75+i*23} cy={98-h} r="4" fill="currentColor"/></g>)}
+      <path d={curve(line,112,180,330)} />
+    </>}
+    {id==='mandarin-perception'&&<>
+      {[0,1,2,3].map(i=><g transform={'translate('+(32+i*78)+' 0)'}>
+        {[29,64,99].map(y=><path d={'M0 '+y+'h58'} opacity=".15"/>)}
+        <path d={['M2 29H56','M2 69Q24 68 56 29','M2 73Q28 134 56 49','M2 29Q31 57 56 99'][i]} stroke-width="3.5"/>
+        <circle cx="2" cy={[29,69,73,29][i]} r="4" fill="currentColor"/>
+        <circle cx="56" cy={[29,29,49,99][i]} r="4" fill="currentColor"/>
+      </g>)}
+    </>}
+    {id==='sparse-speech'&&<>
+      {series(8).map(i=><g>
+        <path d={'M34 '+(25+i*11)+'H326'} opacity=".16" stroke-width="1"/>
+        {series(22).filter(k=>Math.cos(k*.57+i*2)+Math.sin(k*.41-i*1.4)>.12).map(k=>
+          <rect x={35+13.4*k} y={21+i*11} width="10.5" height="8" rx="2" opacity={.4+speech(k/22)*.6} fill="currentColor" stroke="none"/>)}
+      </g>)}
+    </>}
+    {id==='signal-detection'&&<>
+      {[.37,.63].map((center,i)=>{
+        const d=curve(x=>102-72*bell(x,center,.135),90);
+        return <g opacity={i?1:.6}><path d={d+'Z'} fill="currentColor" opacity=".17" stroke="none"/><path d={d}/></g>;
+      })}
+      <path d="M188 18V102" stroke-dasharray="4 5" stroke-width="1.5"/><circle cx="188" cy="18" r="4" fill="currentColor"/>
+    </>}
+    {id==='frequency-analysis'&&<>
+      <path d="M26 102H334" opacity=".36"/>
+      {series(7).map(i=>{
+        const d=curve(x=>102-(56+2*i)*bell(x,.1+.134*i,.05+i*.004),80,26,334);
+        return <g opacity={i===3?1:.46}><path d={d+'Z'} fill="currentColor" opacity={i===3?.28:.09} stroke="none"/><path d={d}/></g>;
+      })}
+      <path d="M181 19V98" stroke-dasharray="3 5"/><circle cx="181" cy="40" r="4" fill="currentColor"/>
+    </>}
+    {id==='speech-in-noise'&&<>
+      {series(80).map(i=>{
+        const noise=(.55+.4*sine(29,i/80)+.18*sine(7,i/80))*24;
+        const h=2+speech(i/80)*(20+14*Math.abs(sine(23,i/80)));
+        return <g transform={'translate('+(34+i*3.7)+' 64)'}><path d={'M0 -'+Math.abs(noise+4)+'V'+Math.abs(noise+4)} opacity=".19" stroke-width="3.1"/><path d={'M0 -'+h+'V'+h}/></g>;
+      })}
+    </>}
+    {id==='hearing-aid-outcomes'&&<>
+      <path d="M40 22V103H324M40 61H324" opacity=".22" stroke-width="1.5"/>
+      <path d="M41 88Q84 60 123 71T211 52T287 38L324 57" stroke-dasharray="5 6" opacity=".65"/>
+      <path d="M41 97Q87 77 123 81T211 63T287 50L324 67"/>
+      {[[41,97],[123,81],[211,63],[287,50],[324,67]].map(([x,y])=><circle cx={x} cy={y} r="4" fill="var(--wash)"/>)}
+    </>}
+    {id==='attention-decoding'&&<>
+      {series(3).map(i=><path d={curve(x=>32+i*32-21*trace(x-.055*i)-4*sine(17+i,x),170)} opacity={1-.2*i}/>)}
+      <path d="M123 16L156 111M231 16L264 111" stroke-dasharray="3 6" opacity=".6"/>
+    </>}
+    {id==='binaural-hearing'&&<>
+      {[0,1].map(i=><g transform={'translate(0 '+(39+51*i)+')'}>
+        <path d="M32 0H328" opacity=".23"/>
+        <path d={curve(x=>-21*sine(18,x-.09*i)*bell(x,.46+.09*i,.124),198)}/>
+        <path d={'M'+(168+27*i)+' -22v44'} stroke-dasharray="2 4" opacity=".55"/>
+      </g>)}
+    </>}
+    {id==='mandarin-basics'&&<>
+      <path d="M28 67H332M64 27V104M154 27V104" opacity=".32" stroke-width="1.4"/>
+      <path d="M64 25H154M69 21L64 25L69 29M149 21L154 25L149 29" stroke-width="1.6"/>
+      <path d="M64 67L68 36L71 91L74 60L77 67"/>
+      <path d={curve(x=>67+8*sine(18,x)+6*sine(31,x),85,77,154)} opacity=".73"/>
+      <path d={curve(x=>67-25*(sine(7,x)+.35*sine(14,x)),134,154,329)}/>
+    </>}
+    {id==='ci-coding'&&<>
+      <path d="M40 104H320" opacity=".25"/>
+      {[34,68,47,76,24,44,62,32].map((h,i)=><g>
+        <rect x={52+i*34} y={101-h} width="18" height={h} rx="4" stroke="none" fill="currentColor" opacity={h>50?.92:.24}/>
+        {h>50&&<circle cx={61+i*34} cy={92-h} r="2.5" fill="currentColor"/>}
+      </g>)}
+    </>}
+    {id==='remote-screening'&&<>
+      {series(7).map(i=><path d={'M'+(45+i*45)+' 22v84'} opacity=".18" stroke-width="1"/>)}
+      {series(4).map(i=><path d={'M45 '+(22+i*28)+'h270'} opacity=".18" stroke-width="1"/>)}
+      <path d="M45 42L90 50L135 39L180 56L225 60L270 81L315 87"/>
+      {[42,50,39,56,60,81,87].map((y,i)=><circle cx={45+45*i} cy={y} r="4" fill="var(--wash)"/>)}
+    </>}
+  </svg>
+</div>
+<style>
+  .illustration{display:grid;place-items:center;background-color:var(--wash);color:var(--tone);background-image:linear-gradient(90deg,#ffffff61,transparent 60%),linear-gradient(#ffffff6b 1px,transparent 1px),linear-gradient(90deg,#ffffff6b 1px,transparent 1px);background-size:auto,21px 21px,21px 21px;background-position:center}
+  svg{width:100%;max-width:396px;height:auto}
+</style>

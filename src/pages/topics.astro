@@ -1,27 +1,141 @@
 ---
-import { getCollection } from 'astro:content';
+import {getCollection} from 'astro:content';
 import BaseLayout from '../layouts/BaseLayout.astro';
-import { topics } from '../data/topics';
-import { url } from '../lib/paths';
-const concepts = await getCollection('concepts');
-const bySlug = Object.fromEntries(concepts.map(c=>[c.data.slug,c]));
+import NavIcon from '../components/NavIcon.astro';
+import TopicGraphic from '../components/TopicGraphic.astro';
+import {topicGroups} from '../data/topics';
+import {topicGuides} from '../lib/topic-guides';
+import {filmCard} from '../lib/film-card';
+import {toFilmPick} from '../lib/film-lessons';
+import {normalize} from '../lib/resource-search';
+import {url} from '../lib/paths';
+import '../styles/topics.css';
+
+const entries=new Map((await getCollection('concepts')).map(c=>[c.data.slug,c.data]));
+const guides=topicGuides.map(guide=>{
+  const {topic,group,film,keywords}=guide;
+  const steps=topic.steps.map(([slug,focus])=>{
+    const entry=entries.get(slug);
+    if(!entry)throw new Error('Unknown topic reading: '+slug);
+    return {entry,focus};
+  });
+  const terms=[topic.title,topic.question,topic.note,group.title,...keywords,
+    ...steps.flatMap(({entry})=>[entry.title,entry.english,entry.slug,...entry.aliases])];
+  const search=[...new Set(terms.map(normalize))].join(' ');
+  const cover=filmCard(toFilmPick(film,entries.get(film.concept)!.title),url());
+  return {...guide,steps,search,cover};
+});
+const filters=[{id:'all',title:'全部',short:'全部'},...topicGroups];
+const searchIcon='M18 10.5A7.5 7.5 0 1 1 3 10.5A7.5 7.5 0 1 1 18 10.5M16 16L21 21';
+const bookIcon='M3 4Q8 3 12 6Q16 3 21 4V19Q16 18 12 21Q8 18 3 19ZM12 6V21';
+const labIcon='M2 12H5L8 4L12 20L16 8L19 12H22';
+const arrow='M4 12H20M14 6L20 12L14 18';
 ---
-<BaseLayout title="Topics · 研究专题" description="围绕听觉研究任务串联百科词条，探索频率分析、音高编码、声码器与稀疏语音、普通话语音学、双耳信息利用及可校准的远程听力筛查。">
-  <div class="container">
-    <div class="page-intro">
-      <div class="eyebrow">Topics</div>
-      <h1>从研究任务组织知识。</h1>
-      <p>围绕具体的研究问题，找到可以一起阅读的词条。</p>
-    </div>
-    <section class="section">
-      {topics.map(topic=><article id={topic.id} class="topic-section">
-        <h2>{topic.title}</h2>
-        <p>{topic.note}</p>
-        <div class="topic-links">
-          {topic.slugs.map(slug=><a href={url('concepts/'+slug)}>{bySlug[slug].data.title} ↗</a>)}
+<BaseLayout title="研究专题" description="从具体的研究问题出发，串联听觉感知、语音与语言、听觉技术和研究方法的阅读提示、科普短片与互动实验。">
+  <div class="container topics">
+    <div id="topic-index">
+      <header class="topic-head">
+        <div>
+          <div class="eyebrow">Research topics</div>
+          <h1>研究专题</h1>
+          <p>从问题出发，读词条、看短片、做实验。</p>
         </div>
-      </article>)}
-    </section>
+        <form role="search" aria-label="查找研究专题" hidden>
+          <NavIcon path={searchIcon}/>
+          <input type="search" aria-label="搜索专题" placeholder="搜专题、词条、短片或实验" name="q" autocomplete="off"/>
+          <button type="reset" aria-label="清空关键词" hidden><NavIcon path="M6 6L18 18M6 18L18 6"/></button>
+        </form>
+      </header>
+      <div class="topic-tools" hidden>
+        <div role="group" aria-label="按方向筛选">
+          {filters.map(({id,title,short})=><button type="button" data-filter={id} aria-label={title} aria-pressed={id==='all'}>
+            <span class="full">{title}</span><span class="short">{short}</span>
+          </button>)}
+        </div>
+        <span role="status" aria-live="polite" id="topic-count">共 {guides.length} 个专题</span>
+      </div>
+      <div class="topic-shelf">
+        {guides.map(({topic,group,steps,search})=>
+          <a class="topic-card" href={'#'+topic.id} data-group={group.id} data-terms={search}>
+            <TopicGraphic id={topic.id}/>
+            <div class="topic-copy">
+              <div class="topic-meta"><span>{group.title}</span><span>{steps.length} 篇词条</span></div>
+              <div class="topic-title"><h2>{topic.title}</h2><NavIcon path={arrow}/></div>
+              <p>{topic.question}</p>
+            </div>
+          </a>
+        )}
+      </div>
+      <div class="topic-empty" hidden>
+        <h2>没有找到匹配的专题</h2>
+        <p>可以换个关键词，或查看所有研究方向。</p>
+        <button type="button">查看全部专题</button>
+      </div>
+    </div>
+    {guides.map(({topic,group,steps,film,cover,labs,comparison},i)=>{
+      const next=guides[(i+1)%guides.length].topic;
+      const previous=guides[(i+guides.length-1)%guides.length].topic;
+      return <article class="topic-section" id={topic.id} data-group={group.id} tabindex="-1" aria-labelledby={'title-'+topic.id}>
+        <nav class="topic-nav" aria-label="专题导航">
+          <a href="#topic-index" class="return"><span aria-hidden="true">←</span> 专题目录</a>
+          <div>
+            <a href={'#'+previous.id} title={previous.title}><span aria-hidden="true">‹</span> 上一个</a>
+            <a href={'#'+next.id} title={next.title}>下一个 <span aria-hidden="true">›</span></a>
+          </div>
+        </nav>
+        <div class="topic-detail">
+          <header class="topic-intro">
+            <div class="eyebrow">{group.title} · 研究专题</div>
+            <h1 id={'title-'+topic.id}>{topic.title}</h1>
+            <h2>{topic.question}</h2>
+            <p>{topic.note}</p>
+          </header>
+          <div class="topic-resources">
+            <a class="topic-film" href={film.watch} aria-label={'看短片《'+film.title+'》'}>
+              <div class="topic-poster">
+                <picture>
+                  <source type="image/webp" srcset={cover.sources} sizes="(max-width:780px) 90vw, 380px"/>
+                  <img src={cover.cover} loading="lazy" decoding="async" width="480" height="270" alt=""/>
+                </picture>
+                <span><svg width="14" height="14" viewBox="0 0 16 16" aria-hidden="true"><path d="M4 2L14 8L4 14Z" fill="currentColor"/></svg>
+                  <time datetime={cover.time}>{cover.duration}</time>
+                </span>
+              </div>
+              <div class="caption">看短片《{film.title}》<span aria-hidden="true">↗</span></div>
+            </a>
+            <section class="topic-lab">
+              <h2><NavIcon path={labIcon}/>动手实验</h2>
+              <p>{topic.task}</p>
+              <a class="primary" href={url('lab/'+labs[0].id)}>{labs[0].title} <span aria-hidden="true">→</span></a>
+              <a class="further" href={url('lab/'+labs[1].id)}>延伸实验 · {labs[1].title} ↗</a>
+            </section>
+          </div>
+          <div class="topic-body">
+            <section class="topic-reading">
+              <h2><NavIcon path={bookIcon}/>阅读顺序 <small>{steps.length} 篇词条</small></h2>
+              <ol>{steps.map(({entry,focus},j)=>
+                <li><a href={url('concepts/'+entry.slug)}>
+                  <span class="sequence" aria-hidden="true">{String(j+1).padStart(2,'0')}</span>
+                  <span><strong>{entry.title}</strong><span class="focus">{focus}</span></span>
+                  <span aria-hidden="true">↗</span>
+                </a></li>
+              )}</ol>
+            </section>
+            <section class="reflection">
+              <h2>想一想</h2>
+              <p>{topic.reflect}</p>
+              {comparison&&<a href={url('compare')+'#'+comparison.id}>概念对比 · {comparison.title} ↗</a>}
+            </section>
+          </div>
+        </div>
+        <footer>
+          <a href="#topic-index">← 返回专题目录</a>
+          <a href={'#'+next.id}>下一个专题 · {next.title} →</a>
+        </footer>
+      </article>
+    })}
   </div>
 </BaseLayout>
-<style>.topic-section{scroll-margin-top:98px}</style>
+<script>
+  import '../scripts/topics';
+</script>
