@@ -11,106 +11,508 @@ for (const model of models) for (const slug of model.slugs) {
 }
 const gaps = models.filter(m => m.coverage === 'gap');
 const first = models.filter(m => m.priority === 'first');
+
+// Layered traces are a decorative illustration, independent of the catalog data.
+const traces = Array.from({ length: 17 }, (_, i) => {
+  const t = i / 16;
+  return `M0 91 C55 91 60 ${86 - 18*t} 104 ${96 + 19*t}
+    S160 ${136 - 168*t} 212 ${80 - 54*t}
+    S279 ${6 + 212*t} 346 ${78 + 36*t}
+    S413 ${102 - 70*t} 457 ${86 - 5*t} S510 91 540 91`;
+});
 ---
 <BaseLayout title="Models · 计算模型" description="按研究任务整理听觉计算模型，连接已有词条、模型文档与待补充方向。">
   <div class="container model-page">
-    <header class="page-intro">
-      <div class="eyebrow">Computational auditory models</div>
-      <h1>听觉计算模型</h1>
-      <p>从声音输入到神经响应与感知预测，按研究问题选择模型，沿着已有词条理解它的假设、输出与边界。</p>
-      <p class="audit-date">本次目录覆盖 {models.length} 组模型和指标。 模型家族按任务归组，卡片数不代表独立算法数量。</p>
+    <header class="model-intro" id="models-top">
+      <div>
+        <div class="eyebrow">Computational auditory models</div>
+        <h1>听觉计算模型</h1>
+        <p>按研究任务比较模型的输入、输出和解释边界。</p>
+        <div class="model-stats">
+          <span><strong>{modelGroups.length}</strong> 组任务</span>
+          <span><strong>{models.length - gaps.length}</strong> 已有内容</span>
+          <span><strong>{gaps.length}</strong> 待补充</span>
+          <a href="#sources">收录说明</a>
+        </div>
+      </div>
+      <svg class="traces" viewBox="0 0 540 180" aria-hidden="true" fill="none">
+        <defs>
+          <linearGradient id="trace-color">
+            <stop stop-color="#8463c7" stop-opacity="0"/>
+            <stop offset=".24" stop-color="#8463c7"/>
+            <stop offset=".49" stop-color="#6952b4"/>
+            <stop offset=".8" stop-color="#398d9e"/>
+            <stop offset="1" stop-color="#398d9e" stop-opacity="0"/>
+          </linearGradient>
+        </defs>
+        <path d="M90 34V146 M180 8V172 M270 8V172 M360 8V172 M450 34V146 M30 91H510" stroke="#d7d8e9" stroke-dasharray="3 5"/>
+        {traces.map(d => <path d={d} stroke="url(#trace-color)" stroke-width="1.5" opacity=".76"/>)}
+      </svg>
     </header>
-    <div class="model-stats" aria-label="模块覆盖情况">
-      <div><strong>{modelGroups.length}</strong><span>研究任务分组</span></div>
-      <div><strong>{models.filter(m => m.coverage !== 'gap').length}</strong><span>已有内容的模型条目</span></div>
-      <div><strong>{gaps.length}</strong><span>待补充的模型条目</span></div>
+
+    <div class="model-filters" role="search" aria-label="筛选模型" hidden>
+      <label class="search-field">
+        <span class="sr-only">查找模型</span>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="7"/><path d="m16 16 5 5"/></svg>
+        <input type="search" id="model-query" placeholder="搜索模型、任务、输入或输出" />
+      </label>
+      <label class="coverage-field">
+        <span class="sr-only">内容覆盖</span>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7h10m5 0h3M3 17h3m5 0h10"/><circle cx="15.5" cy="7" r="2.5"/><circle cx="8.5" cy="17" r="2.5"/></svg>
+        <select id="model-coverage">
+          <option value="all">全部模型</option>
+          <option value="covered">已有内容</option>
+          <option value="gap">待补充</option>
+          <option value="first">建议优先整理</option>
+        </select>
+      </label>
+      <div class="results">
+        <p id="model-count" role="status" aria-live="polite">共 {models.length} 个条目</p>
+        <button type="button" id="model-reset" hidden>重置</button>
+      </div>
     </div>
-    <aside class="scope-note">
-      <p>这里同时收录生理机制模型、感知功能模型、数据拟合模型，以及相关预测指标和声学模拟。它们回答的问题不同：滤波器输出、神经放电、响度、定位概率和言语阈值需要各自的验证。</p>
-      <p>“已有”指网站正文已有介绍，不代表完成专业审阅或运行复现；“待补充”是本次盘点中未找到相应模型介绍。相关概念链接提供背景阅读，不表示该概念已介绍此模型。选型建议为编辑判断，本页不是完整模型目录。</p>
-    </aside>
-    <nav class="group-links" aria-label="按研究任务跳转">
-      {modelGroups.map(g => <a href={`#${g.id}`}>{g.title}</a>)}
-      <a href="#gaps">缺口与补充顺序 ↓</a>
-    </nav>
-    <div class="model-filters" hidden>
-      <label>查找模型<input type="search" id="model-query" placeholder="名称、任务、输入或输出…" /></label>
-      <label>内容覆盖<select id="model-coverage"><option value="all">全部模型</option><option value="covered">已有内容</option><option value="gap">待补充</option><option value="first">建议优先整理</option></select></label>
-      <p id="model-count" role="status" aria-live="polite">显示 {models.length} 个条目</p>
+
+    <div class="catalog-layout">
+      <nav class="task-nav" aria-label="按研究任务跳转">
+        <details open>
+          <summary>
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5h13M8 12h13M8 19h13M3 5h.5M3 12h.5M3 19h.5"/></svg>
+            研究任务
+          </summary>
+          <div class="task-links">
+            {modelGroups.map((g, i) => (
+              <a href={`#${g.id}`}>
+                <span aria-hidden="true">{String(i + 1).padStart(2,'0')}</span>
+                {g.title}
+                <span class="task-count">{g.models.length}</span>
+              </a>
+            ))}
+            <a href="#gaps">缺口与补充顺序</a>
+            <a href="#sources">收录说明与来源</a>
+          </div>
+        </details>
+        <div class="reading-links">
+          <a href={url('concepts/auditory-computational-models')}>模型导读 <span aria-hidden="true">↗</span></a>
+          <a href={url('lab/virtual-auditory-models')}>模型实验室 <span aria-hidden="true">↗</span></a>
+        </div>
+      </nav>
+
+      <div id="model-catalog">
+        {modelGroups.map((group, index) => (
+          <section class="model-group" id={group.id} aria-labelledby={`${group.id}-title`}>
+            {index > 0 && <a class="back-link" href="#models-top">返回目录 ↑</a>}
+            <h2 id={`${group.id}-title`}>{group.title}</h2>
+            <p class="question">{group.question}</p>
+            <div class="model-grid">
+              {group.models.map(model => (
+                <article class="model-card" id={`model-${model.id}`} data-coverage={model.coverage} data-priority={model.priority}>
+                  <div class="card-top">
+                    <span class:list={['coverage', { gap: model.coverage === 'gap' }]}>{coverageLabels[model.coverage]}</span>
+                    {model.source && <a href={model.source} target="_blank" rel="noopener noreferrer">模型来源 ↗</a>}
+                  </div>
+                  <h3>{model.name}</h3>
+                  <p class="purpose">{model.purpose}</p>
+                  <dl>
+                    <dt>输入</dt><dd>{model.input}</dd>
+                    <dt>输出</dt><dd>{model.output}</dd>
+                    <dt>解释边界</dt><dd>{model.boundary}</dd>
+                  </dl>
+                  <div class="card-footer">
+                    <div class="related-links" aria-label="相关词条">
+                      {model.slugs.map(slug => <a href={url(`concepts/${slug}`)}>{bySlug[slug].data.title}</a>)}
+                    </div>
+                    <details class="next-step">
+                      <summary>后续整理</summary>
+                      <p>{model.next}</p>
+                    </details>
+                  </div>
+                </article>
+              ))}
+            </div>
+          </section>
+        ))}
+        <div id="model-empty" hidden>
+          <h2>没有匹配的模型</h2>
+          <p>换个关键词，或重置筛选条件。</p>
+        </div>
+
+        <section class="gap-section" id="gaps" aria-labelledby="gaps-title">
+          <a class="back-link" href="#models-top">返回目录 ↑</a>
+          <div class="eyebrow">Coverage & next steps</div>
+          <h2 id="gaps-title">缺口与补充顺序</h2>
+          <p>先把已有核心模型的分散内容组织起来，同时补齐从调制表征到言语预测、从皮层编码到电刺激接口的断点。以下顺序基于现有词条的衔接程度和研究任务覆盖。</p>
+          <ol class="work-order">
+            <li><strong>建立外周与感知基线：</strong>Zilany、Verhulst、Dau、EC 和响度模型已有章节，优先形成独立模型词条，统一输入、输出、参数与验证范围。</li>
+            <li><strong>补齐关键计算环节：</strong>串联 CARFAC、sEPSM、STRF 与电刺激听神经模型，再整合 Jelfs 双耳言语模型，连接空间去掩蔽与言语任务。</li>
+            <li><strong>扩展比较路线：</strong>补 CASP、Relaño-Iborra 和 AIM，之后进一步核查皮层深度编码、听觉场景分组、传出反馈及耳蜗电场—多纤维模型。</li>
+          </ol>
+          <h3>待补充的模型（{gaps.length} 项）</h3>
+          <ul class="gap-list">
+            {gaps.map(m => (
+              <li>
+                <a href={`#model-${m.id}`}>{m.name}</a>
+                <span>{m.priority === 'first' ? '优先补充' : '后续扩展'}</span>
+                <p>{m.next}</p>
+              </li>
+            ))}
+          </ul>
+          <details class="priority">
+            <summary>建议优先整理的完整清单（{first.length} 项，含已有章节）</summary>
+            <ul>{first.map(m => <li><a href={`#model-${m.id}`}>{m.name}</a> · {coverageLabels[m.coverage]}</li>)}</ul>
+          </details>
+        </section>
+        <section class="source-section" id="sources" aria-labelledby="sources-title">
+          <a class="back-link" href="#models-top">返回目录 ↑</a>
+          <h2 id="sources-title">收录说明与来源</h2>
+          <p class="scope-summary">本次目录覆盖 {models.length} 组模型和指标。模型家族按任务归组，卡片数不代表独立算法数量。</p>
+          <p>这里同时收录生理机制模型、感知功能模型、数据拟合模型，以及相关预测指标和声学模拟。滤波器输出、神经放电、响度、定位概率和言语阈值需要各自的验证。</p>
+          <p>“已有”指网站正文已有介绍，不代表完成专业审阅或运行复现。“待补充”指本次盘点中未找到相应模型介绍。相关概念链接提供背景阅读，不表示该概念已介绍此模型。选型建议为编辑判断，本页不是完整模型目录。</p>
+          <p>现有覆盖以各卡片链接的词条正文为准。新增方向参考 <a href="https://www.amtoolbox.org/amt-1.6.0/doc/models/index.php" target="_blank" rel="noopener noreferrer">AMT 1.6.0 模型目录</a>及各卡片所列模型文档、作者仓库和原始研究。目录用于发现模型，具体功能以对应版本说明为准。</p>
+          <p>正式使用时记录刺激校准、单位、模型版本、参数来源、随机过程、决策读出和验证数据。工具箱可调用、教学演示已生成与原论文已复现是不同状态。本次完成内容盘点和入口整理，未执行第三方完整听觉模型。</p>
+          <p>线性代数、信号与系统、概率统计等前置知识可从<a href={url('learn') + '#foundations'}>基础课程</a>进入。基底膜和语谱图的教学演示见<a href={url('lab')}>互动实验</a>。</p>
+        </section>
+      </div>
     </div>
-    <div id="model-catalog">
-      {modelGroups.map(group => <section class="model-group section" id={group.id} aria-labelledby={`${group.id}-title`}>
-        <div class="section-heading"><div><h2 id={`${group.id}-title`}>{group.title}</h2><p>{group.question}</p></div></div>
-        <div class="model-grid">{group.models.map(model => <article class="model-card" id={`model-${model.id}`} data-coverage={model.coverage} data-priority={model.priority || ''}>
-          <span class:list={['coverage', { gap: model.coverage === 'gap' }]}>{coverageLabels[model.coverage]}</span>
-          <h3>{model.name}</h3><p class="purpose">{model.purpose}</p>
-          <dl><dt>输入</dt><dd>{model.input}</dd><dt>输出</dt><dd>{model.output}</dd></dl>
-          <p class="boundary"><strong>解释边界</strong> {model.boundary}</p>
-          <div class="related-links" aria-label="相关词条">{model.slugs.map(slug => <a href={url(`concepts/${slug}`)}>{bySlug[slug].data.title} ↗</a>)}</div>
-          {model.source && <a class="model-source" href={model.source} target="_blank" rel="noopener noreferrer">模型文档／原始来源 ↗</a>}
-          <p class="next-step"><strong>后续整理</strong> {model.next}</p>
-        </article>)}</div>
-      </section>)}
-    </div>
-    <p id="model-empty" hidden>没有匹配的条目。请调整搜索词或覆盖条件。</p>
-    <section class="section gap-section" id="gaps" aria-labelledby="gaps-title">
-      <div class="eyebrow">Coverage & next steps</div><h2 id="gaps-title">还缺什么，先整理什么？</h2>
-      <p>先把已有核心模型的分散内容组织起来，同时补齐从调制表征到言语预测、从皮层编码到电刺激接口的断点。以下顺序基于现有词条的衔接程度和研究任务覆盖。</p>
-      <ol class="work-order">
-        <li><strong>建立外周与感知基线：</strong>Zilany、Verhulst、Dau、EC 和响度模型已有章节，优先形成独立模型词条，统一输入、输出、参数与验证范围。</li>
-        <li><strong>补齐关键计算环节：</strong>串联 CARFAC、sEPSM、STRF 与电刺激听神经模型，再整合 Jelfs 双耳言语模型，连接空间去掩蔽与言语任务。</li>
-        <li><strong>扩展比较路线：</strong>补 CASP、Relaño-Iborra 和 AIM；之后进一步核查皮层深度编码、听觉场景分组、传出反馈及耳蜗电场—多纤维模型。</li>
-      </ol>
-      <h3>尚需补充模型介绍的 {gaps.length} 个条目</h3>
-      <ul class="gap-list">{gaps.map(m => <li><a href={`#model-${m.id}`}>{m.name}</a><span>{m.priority === 'first' ? '优先补充' : '后续扩展'}</span><p>{m.next}</p></li>)}</ul>
-      <details><summary>查看建议优先整理的完整清单（{first.length} 项，含已有章节）</summary><ul>{first.map(m => <li><a href={`#model-${m.id}`}>{m.name}</a> · {coverageLabels[m.coverage]}</li>)}</ul></details>
-    </section>
-    <section class="section source-section" aria-labelledby="sources-title">
-      <h2 id="sources-title">来源与使用方式</h2>
-      <p>现有覆盖以各卡片链接的词条正文为准；新增方向参考 <a href="https://www.amtoolbox.org/amt-1.6.0/doc/models/index.php" target="_blank" rel="noopener noreferrer">AMT 1.6.0 模型目录</a>及各卡片所列模型文档、作者仓库和原始研究。目录用于发现模型，具体功能以对应版本说明为准。</p>
-      <p>正式使用时记录刺激校准、单位、模型版本、参数来源、随机过程、决策读出和验证数据。工具箱可调用、教学演示已生成与原论文已复现是不同状态。本次完成内容盘点和入口整理，未执行第三方完整听觉模型。</p>
-      <p>线性代数、信号与系统、概率统计等前置知识可从<a href={url('learn') + '#foundations'}>基础课程</a>进入；基底膜和语谱图的教学演示见<a href={url('lab')}>互动实验</a>。</p>
-    </section>
   </div>
 </BaseLayout>
+
 <script>
-  const query = document.querySelector<HTMLInputElement>('#model-query');
-  const coverage = document.querySelector<HTMLSelectElement>('#model-coverage');
-  const groups = [...document.querySelectorAll<HTMLElement>('.model-group')];
-  const cards = [...document.querySelectorAll<HTMLElement>('.model-card')];
-  const count = document.querySelector('#model-count');
-  const empty = document.querySelector<HTMLElement>('#model-empty');
-  const filters = document.querySelector<HTMLElement>('.model-filters');
-  if (filters) filters.hidden = false;
-  function filterModels() {
-    const words = (query?.value || '').toLocaleLowerCase().trim().split(/\s+/).filter(Boolean);
-    const mode = coverage?.value || 'all';
-    let visible = 0;
-    for (const card of cards) {
-      const text = card.textContent?.toLocaleLowerCase() || '';
-      const matches = mode === 'all' || (mode === 'covered' && card.dataset.coverage !== 'gap') || (mode === 'gap' && card.dataset.coverage === 'gap') || (mode === 'first' && card.dataset.priority === 'first');
-      card.hidden = !matches || !words.every(word => text.includes(word));
-      if (!card.hidden) visible++;
-    }
-    for (const group of groups) group.hidden = ![...group.querySelectorAll<HTMLElement>('.model-card')].some(card => !card.hidden);
-    if (count) count.textContent = `显示 ${visible} / ${cards.length} 个条目`;
-    if (empty) empty.hidden = visible > 0;
+  const query = document.querySelector<HTMLInputElement>('#model-query')!;
+  const coverage = document.querySelector<HTMLSelectElement>('#model-coverage')!;
+  const reset = document.querySelector<HTMLButtonElement>('#model-reset')!;
+  const count = document.querySelector('#model-count')!;
+  const empty = document.querySelector<HTMLElement>('#model-empty')!;
+  const tasks = document.querySelector<HTMLDetailsElement>('.task-nav details')!;
+  const sections = [...tasks.querySelectorAll<HTMLAnchorElement>('a')].map(link => {
+    const section = document.getElementById(link.hash.slice(1))!;
+    const task = section.querySelector('h2')!.textContent + ' ' + (section.querySelector('.question')?.textContent ?? '');
+    const cards = [...section.querySelectorAll<HTMLElement>('.model-card')].map(card => ({
+      card,
+      text: `${task} ${card.textContent}`.toLowerCase(),
+    }));
+    return { link, section, cards };
+  });
+  const total = sections.reduce((sum, group) => sum + group.cards.length, 0);
+  const narrow = window.matchMedia('(max-width: 1000px)');
+  const setMenu = () => { tasks.open = !narrow.matches; };
+  setMenu();
+  narrow.addEventListener('change', setMenu);
+  tasks.addEventListener('click', event => {
+    if (narrow.matches && (event.target as Element).closest('a')) tasks.open = false;
+  });
+
+  let activeLink: HTMLAnchorElement | undefined;
+  function markCurrent() {
+    const visible = sections.filter(({ section }) => !section.hidden);
+    const atEnd = window.scrollY + window.innerHeight >= document.documentElement.scrollHeight - 1;
+    const current = atEnd ? visible.at(-1) : visible.findLast(({ section }) => section.getBoundingClientRect().top <= 120);
+    const link = current?.link ?? (empty.hidden ? visible[0]?.link : undefined);
+    if (link === activeLink) return;
+    activeLink?.removeAttribute('aria-current');
+    link?.setAttribute('aria-current', 'location');
+    activeLink = link;
   }
-  query?.addEventListener('input', filterModels);
-  coverage?.addEventListener('change', filterModels);
-  // Keep links from the gap list and task navigation usable while filtering.
-  document.querySelectorAll<HTMLAnchorElement>('.model-page a[href^="#"]').forEach(link => link.addEventListener('click', () => {
-    if (query) query.value = '';
-    if (coverage) coverage.value = 'all';
+
+  function filterModels() {
+    const words = query.value.toLowerCase().trim().split(/\s+/).filter(Boolean);
+    const mode = coverage.value;
+    let visible = 0;
+    for (const { link, section, cards } of sections) {
+      if (!cards.length) continue;
+      let matches = 0;
+      for (const { card, text } of cards) {
+        const gap = card.dataset.coverage === 'gap';
+        const included = mode === 'all' || (mode === 'covered' && !gap) ||
+          (mode === 'gap' && gap) || (mode === 'first' && card.dataset.priority === 'first');
+        card.hidden = !included || !words.every(word => text.includes(word));
+        if (!card.hidden) matches++;
+      }
+      link.querySelector('.task-count')!.textContent = String(matches);
+      link.hidden = section.hidden = matches === 0;
+      visible += matches;
+    }
+    reset.hidden = !query.value && mode === 'all';
+    count.textContent = reset.hidden ? `共 ${total} 个条目` : `显示 ${visible} / ${total} 项`;
+    empty.hidden = visible > 0;
+    markCurrent();
+  }
+
+  function clearFilters() {
+    query.value = '';
+    coverage.value = 'all';
     filterModels();
-  }));
+  }
+
+  reset.addEventListener('click', () => {
+    clearFilters();
+    query.focus();
+  });
+  query.addEventListener('input', filterModels);
+  coverage.addEventListener('change', filterModels);
+  // Make a filtered-out destination visible before the browser follows its anchor.
+  document.querySelectorAll<HTMLAnchorElement>('.gap-section a[href^="#model-"]').forEach(link => {
+    link.addEventListener('click', () => {
+      if (document.getElementById(link.hash.slice(1))?.hidden) clearFilters();
+    });
+  });
+  document.querySelector<HTMLElement>('.model-filters')!.hidden = false;
+  filterModels();
+  window.addEventListener('scroll', markCurrent, { passive: true });
 </script>
+
 <style>
-  .model-page{padding-bottom:40px}.audit-date{font-size:12px!important;margin-top:15px!important;color:var(--muted)}
-  .model-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:20px;border-block:1px solid var(--line);padding:22px 0;margin-bottom:26px}.model-stats div{display:flex;align-items:baseline;gap:12px}.model-stats strong{font-size:30px;color:var(--accent)}.model-stats span{font-size:13px;color:var(--muted)}
-  .scope-note{background:var(--accent-light);border-radius:12px;padding:22px 26px;font-size:13px}.scope-note p+p{margin-top:10px}.group-links{display:flex;flex-wrap:wrap;gap:10px;margin:26px 0}.group-links a{font-size:13px;border:1px solid var(--line);border-radius:30px;padding:7px 14px;background:white}.group-links a:hover{border-color:var(--accent);color:var(--accent)}
-  .model-filters{display:flex;align-items:end;gap:20px;padding:22px;background:white;border:1px solid var(--line);border-radius:12px}.model-filters label{display:grid;gap:7px;font-size:12px;color:var(--muted)}.model-filters label:first-child{flex:1}.model-filters input,.model-filters select{border:1px solid var(--line);border-radius:6px;padding:10px;background:var(--bg);color:var(--ink);min-width:0;max-width:100%}.model-filters p{font-size:12px;color:var(--muted);padding-bottom:12px}
-  .model-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px}.model-card{background:white;border:1px solid var(--line);border-radius:12px;padding:25px;scroll-margin-top:100px}.model-card:target{outline:2px solid var(--accent);outline-offset:3px}.coverage{display:inline-block;font-size:11px;color:#216658;background:#edf8f3;padding:3px 9px;border-radius:5px;margin-bottom:15px}.coverage.gap{background:#fff2df;color:#805512}.model-card h3{font-size:19px;line-height:1.5}.purpose{font-size:14px;margin:12px 0 18px;color:var(--muted)}dl{display:grid;grid-template-columns:36px 1fr;font-size:13px;gap:7px 12px;margin:0 0 16px}dt{color:var(--muted)}dd{margin:0}.boundary{font-size:12px;line-height:1.8;border-left:2px solid #d8cfee;padding-left:12px}.boundary strong,.next-step strong{font-weight:550}.related-links{display:flex;flex-wrap:wrap;gap:7px 14px;margin-top:18px}.related-links a,.model-source{font-size:12px;color:var(--accent)}.model-source{display:inline-block;margin-top:12px}.next-step{font-size:12px;border-top:1px solid var(--line);padding-top:14px;margin-top:17px;color:var(--muted)}
-  .gap-section h2,.source-section h2{margin:12px 0 20px}.gap-section>p,.source-section p{color:var(--muted);line-height:1.9}.work-order{padding-left:24px}.work-order li{padding:8px 0}.gap-section h3{margin-top:28px}.gap-list{list-style:none;padding:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}.gap-list li{border:1px solid var(--line);padding:18px;border-radius:8px;background:white}.gap-list a,.source-section a,details a{color:var(--accent)}.gap-list span{display:block;font-size:11px;color:#805512;margin-top:5px}.gap-list p{font-size:13px;color:var(--muted);margin-top:7px}.source-section p+p{margin-top:14px}details{padding:18px;background:var(--accent-light);border-radius:8px}summary{cursor:pointer}#model-empty{padding:30px 0;color:var(--muted)}[hidden]{display:none!important}
-  @media(max-width:760px){.model-grid,.gap-list{grid-template-columns:1fr}.model-stats{gap:12px}.model-stats div{display:block}.model-stats span{display:block;font-size:11px}.model-filters{flex-direction:column;align-items:stretch;gap:12px}.model-filters p{padding-bottom:0}.model-card{padding:20px}.scope-note{padding:18px}.group-links a{font-size:12px}}
+  .model-page { padding-bottom: 42px; --secondary: #595d74; }
+  [hidden] { display: none !important; }
+  .model-page a:focus-visible, summary:focus-visible { outline: 3px solid #b6a2ef; outline-offset: 2px; }
+  .model-page a:hover, summary:hover { color: var(--accent); }
+  .model-intro {
+    display: grid;
+    grid-template-columns: 1.15fr 1fr;
+    align-items: center;
+    gap: 20px;
+    padding: 42px 0 28px;
+  }
+  h1 { margin: 11px 0 10px; font-size: clamp(32px, 3.5vw, 40px); }
+  .model-intro p, .purpose, .question { color: var(--secondary); text-wrap: balance; }
+  .model-stats { display: flex; flex-wrap: wrap; align-items: baseline; margin-top: 14px; color: var(--muted); font-size: 13px; }
+  .model-stats a { margin-left: 20px; font-size: 12px; text-decoration: underline dotted; text-underline-offset: 4px; }
+  .model-stats span { display: flex; align-items: baseline; gap: 6px; }
+  .model-stats span + span::before { content: ''; height: 12px; width: 1px; background: #d9d9e6; margin: 0 12px 0 18px; }
+  .model-stats strong { color: var(--accent); font-size: 19px; font-weight: 600; }
+  .traces { width: 100%; }
+  .model-filters {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto auto;
+    align-items: center;
+    background: var(--surface);
+    border: 1px solid #dedfeb;
+    border-radius: 12px;
+    box-shadow: 0 4px 14px #29264705;
+    padding: 7px 18px 7px 8px;
+    margin-bottom: 32px;
+  }
+  .model-filters label { display: flex; align-items: center; padding-inline: 10px; gap: 10px; }
+  .model-filters svg, summary svg {
+    flex: none; width: 19px; height: 19px;
+    fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round;
+  }
+  .model-filters svg { color: var(--muted); }
+  .model-filters input, .model-filters select {
+    background: transparent;
+    color: var(--ink);
+    border: 0;
+    font-size: 14px;
+    padding: 7px 0;
+    min-width: 0;
+  }
+  .model-filters input { width: 100%; }
+  .model-filters input::placeholder { color: var(--muted); }
+  .model-filters select { cursor: pointer; padding-right: 8px; }
+  .model-filters label:focus-within { border-radius: 6px; box-shadow: 0 0 0 2px #b6a2ef; }
+  .model-filters :is(input,select):focus { outline: none; }
+  .coverage-field { margin: 0 18px; position: relative; }
+  .coverage-field::before, .coverage-field::after {
+    content: ''; position: absolute; inset-block: 7px; width: 1px; background: var(--line);
+  }
+  .coverage-field::before { left: -9px; }
+  .coverage-field::after { right: -9px; }
+  .results {
+    display: flex; align-items: center; justify-content: center; gap: 10px;
+    min-width: 112px; font-size: 13px; color: var(--secondary); font-variant-numeric: tabular-nums;
+  }
+  #model-reset { background: none; border: 0; color: var(--accent); padding: 6px 0; }
+  #model-reset:hover, .model-card a:hover, .gap-section a:hover, .source-section a:hover {
+    text-decoration: underline; text-underline-offset: 3px;
+  }
+
+  .catalog-layout {
+    display: grid;
+    grid-template-columns: 228px minmax(0, 1fr);
+    align-items: start;
+    gap: 36px;
+  }
+  .task-nav {
+    position: sticky;
+    top: 100px;
+    max-height: calc(100vh - 120px);
+    overflow-y: auto;
+    scrollbar-width: thin;
+    font-size: 13px;
+    color: var(--secondary);
+  }
+  summary { cursor: pointer; }
+  .task-nav summary {
+    list-style: none;
+    display: flex; align-items: center; gap: 9px;
+    padding: 4px 12px;
+    color: var(--ink);
+    font-size: 15px; font-weight: 600;
+  }
+  .task-nav summary::-webkit-details-marker { display: none; }
+  .task-nav summary::after {
+    content: '';
+    width: 6px; height: 6px; margin-left: auto;
+    border-right: 1.5px solid currentColor; border-bottom: 1.5px solid currentColor;
+    transform: rotate(45deg);
+  }
+  .task-nav details[open] summary::after { transform: rotate(225deg); }
+  .task-links { margin-top: 14px; }
+  .task-links a {
+    display: flex; align-items: center; gap: 10px;
+    padding: 10px 12px;
+    margin-bottom: 2px;
+    border-radius: 8px;
+  }
+  .task-links span { color: var(--muted); font-size: 11px; font-variant-numeric: tabular-nums; }
+  .task-links .task-count { margin-left: auto; font-size: 12px; }
+  .task-links a:hover { background: #efeff7; }
+  .task-links a[aria-current] { color: var(--accent); background: #ece8fa; font-weight: 600; }
+  .task-links a[aria-current] span { color: inherit; }
+  .task-links a[href="#gaps"] { margin-top: 14px; }
+  .task-nav :is(summary,a):focus-visible { outline-offset: -3px; }
+  .reading-links {
+    display: flex; flex-wrap: wrap; gap: 12px 20px;
+    margin-top: 14px; padding: 16px 12px 4px;
+    color: var(--accent); border-top: 1px solid var(--line);
+  }
+
+  #model-catalog { overflow-wrap: anywhere; }
+  #model-catalog section { padding-bottom: 44px; scroll-margin-top: 12px; }
+  .back-link { float: right; padding: 4px 0 4px 8px; color: var(--muted); font-size: 12px; }
+  h2 { font-size: 24px; line-height: 1.4; letter-spacing: -.02em; }
+  .question { font-size: 14px; margin: 5px 0 18px; }
+  .model-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+  .model-card {
+    display: flex;
+    flex-direction: column;
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    padding: 19px 21px 16px;
+    scroll-margin-top: 16px;
+  }
+  .model-card:hover, .model-card:focus-within { border-color: #c7bde3; }
+  .model-card:target { outline: 2px solid var(--accent); outline-offset: 3px; }
+  .card-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 12px; }
+  .coverage {
+    display: flex; align-items: center; gap: 6px;
+    font-size: 11px; color: #246956; background: #edf7f3;
+    padding: 3px 8px; border-radius: 5px;
+  }
+  .coverage::before { content: ''; width: 5px; height: 5px; background: currentColor; border-radius: 50%; }
+  .coverage.gap { color: #875709; background: #fff4e2; }
+  .card-top a { font-size: 12px; color: var(--muted); }
+  h3 { font-size: 18px; line-height: 1.5; letter-spacing: -.015em; text-wrap: balance; }
+  .purpose { margin-top: 5px; font-size: 14px; }
+  dl {
+    display: grid;
+    grid-template-columns: 4em 1fr;
+    gap: 6px 14px;
+    margin: 15px 0;
+    font-size: 13px;
+    line-height: 1.75;
+  }
+  dt { color: var(--muted); }
+  dd { margin: 0; text-wrap: pretty; }
+  .card-footer {
+    position: relative;
+    margin-top: auto;
+    padding-top: 12px;
+    border-top: 1px solid var(--line);
+    font-size: 12px;
+  }
+  .related-links { display: flex; flex-wrap: wrap; gap: 6px 14px; padding-right: 78px; color: var(--accent); }
+  .next-step { color: var(--muted); }
+  .next-step summary { position: absolute; right: 0; top: 6px; padding-block: 6px; }
+  .next-step p { padding-top: 9px; font-size: 13px; color: var(--secondary); }
+
+  /* A lone card in the last row can use both columns, including after filtering. */
+  @media (min-width: 761px) {
+    .model-card:nth-child(odd of :not([hidden])):nth-last-child(1 of :not([hidden])) {
+      display: grid;
+      grid-column: 1 / -1;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      column-gap: 54px;
+      align-items: start;
+
+      & dl { grid-area: 1 / 2 / 4 / 3; align-self: center; margin: 0; }
+      & .card-footer { grid-column: 1 / -1; margin-top: 16px; }
+    }
+  }
+
+  #model-empty { text-align: center; padding: 44px 12px 60px; color: var(--muted); }
+  #model-empty h2 { font-size: 18px; color: var(--ink); margin-bottom: 8px; }
+  .gap-section, .source-section { border-top: 1px solid var(--line); padding-top: 26px; font-size: 14px; line-height: 1.9; }
+  .gap-section h2 { margin-top: 10px; }
+  .gap-section p, .source-section p { margin-top: 12px; color: var(--secondary); }
+  .work-order { padding-left: 22px; margin: 16px 0 28px; }
+  .work-order li { margin-bottom: 10px; }
+  .work-order li::marker { color: var(--accent); font-weight: bold; }
+  .gap-list {
+    padding: 4px 20px;
+    list-style: none;
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: 12px;
+  }
+  .gap-list li { display: grid; grid-template-columns: 1fr auto; gap: 3px 8px; padding: 12px 0; }
+  .gap-list li + li { border-top: 1px solid var(--line); }
+  .gap-section a, .source-section a { color: var(--accent); }
+  .gap-list span { font-size: 12px; color: #805512; }
+  .gap-list p { grid-column: 1 / -1; font-size: 13px; margin: 0; }
+  .priority { padding: 14px 18px; background: var(--accent-light); border-radius: 8px; }
+  .priority ul { padding-left: 18px; margin-bottom: 0; }
+  .scope-summary { font-size: 13px; }
+
+  @media (max-width: 1000px) {
+    .model-intro { grid-template-columns: 1.5fr 1fr; }
+    .model-filters { margin-bottom: 16px; }
+    .catalog-layout { grid-template-columns: minmax(0, 1fr); gap: 22px; }
+    .task-nav { position: static; max-height: none; overflow: visible; }
+    .task-nav summary { width: fit-content; gap: 10px; padding: 5px 10px 5px 0; }
+    .task-nav summary::after { margin-left: 5px; }
+    .task-links { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 2px 12px; margin-top: 6px; }
+    .task-links a[href="#gaps"] { margin-top: 0; }
+    .reading-links { margin: 0; padding: 6px 0; border: 0; }
+    .task-nav:has(details:not([open])) { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; }
+    .task-nav details[open] + .reading-links { padding-left: 12px; }
+  }
+  @media (max-width: 760px) {
+    .model-intro { display: block; padding: 28px 0 20px; }
+    .traces { display: none; }
+    .model-intro p { font-size: 14px; }
+    .model-stats { font-size: 12px; margin-top: 10px; }
+    .model-stats a { margin-left: 12px; font-size: 11px; }
+    .model-stats strong { font-size: 17px; }
+    .model-stats span + span::before { margin: 0 6px 0 12px; }
+    .model-filters { grid-template-columns: 1fr auto; gap: 4px; padding: 5px 10px; margin-bottom: 10px; }
+    .model-filters label { gap: 8px; padding-inline: 4px; }
+    .model-filters .search-field { grid-column: 1 / -1; border-bottom: 1px solid var(--line); }
+    .model-filters input { font-size: 16px; }
+    .model-filters input::placeholder { font-size: 13px; }
+    .coverage-field { margin: 0; justify-self: start; }
+    .coverage-field::before, .coverage-field::after { display: none; }
+    .results { min-width: 0; font-size: 12px; padding-right: 4px; }
+    .reading-links { gap: 12px; }
+    .task-nav summary { font-size: 14px; }
+    .catalog-layout { gap: 19px; }
+    #model-catalog section { padding-bottom: 32px; }
+    .model-grid { grid-template-columns: minmax(0, 1fr); gap: 12px; }
+    h2 { font-size: 21px; }
+    .question { font-size: 13px; margin-bottom: 14px; }
+    .model-card { padding: 16px 18px; }
+    .gap-list { padding-inline: 14px; }
+  }
+  @media (max-width: 520px) {
+    .task-links { grid-template-columns: 1fr; }
+  }
+  @media (max-width: 380px) {
+    .model-page { padding-inline: 16px; }
+    .model-stats span { gap: 4px; }
+    .model-stats span + span::before { margin: 0 3px 0 7px; }
+    .model-stats a { margin-left: 8px; }
+    .model-filters select { font-size: 13px; padding-right: 0; }
+    .results { gap: 6px; }
+    .reading-links { font-size: 12px; }
+  }
 </style>
