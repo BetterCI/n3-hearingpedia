@@ -105,6 +105,8 @@ async function explore() {
   btn('play').disabled = false;
   if (scene.id === 'cocktail' && !speech) {
     demo = undefined;
+    btn('play').disabled = true;
+    put('play', '语音载入中…');
     canvas.getContext('2d')!.clearRect(0, 0, canvas.width, canvas.height);
     put('readings', '正在载入站内语音…');
     try {
@@ -115,8 +117,11 @@ async function explore() {
         put('play', '重试载入');
       }
       return;
+    } finally {
+      if (ticket === revision) btn('play').disabled = false;
     }
     if (ticket !== revision) return;
+    reflectPlay();
   }
   demo = renderScene(scene.id, values, 1971, true, speech);
   put('chart-title', demo.tones.length ? '频率 × 时间' : '两路波形');
