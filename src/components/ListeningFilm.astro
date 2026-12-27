@@ -31,10 +31,10 @@ const watch = (f: typeof films[number]) => url('concepts/' + f.concept) + '#' + 
       <>{i > 0 && '、'}<a href={source.href}>{source.label}</a></>
     ))}</p>
     {film.hasPortrait && <p>人物照片用于资料介绍。片中旁白由本栏目制作，所介绍的专家未参与本片采访或配音。</p>}
-    <p>实拍素材　{film.footage.map((source, i) => (
+    {film.footage.length > 0 && <p>实拍素材　{film.footage.map((source, i) => (
       <>{i > 0 && '、'}<a href={source.href}>{source.label}</a></>
-    ))}。按 <a href="https://www.pexels.com/license/">Pexels 许可</a>选段、裁切和配音，未使用原声。</p>
-    <p>情景示意图由 OpenAI ImageGen 辅助制作。英文旁白使用 <a href="https://huggingface.co/hexgrad/Kokoro-82M">Kokoro</a> 合成，图形和声音演示由本栏目制作。本片仅供科普，请在舒适的音量下收听。</p>
+    ))}。按 <a href="https://www.pexels.com/license/">Pexels 许可</a>选段、裁切和配音，未使用原声。</p>}
+    <p>{film.footage.length > 0 ? '情景示意图由 OpenAI ImageGen 辅助制作。' : '本片采用原创矢量动画与合成音效。'}英文旁白使用 <a href="https://huggingface.co/hexgrad/Kokoro-82M">Kokoro</a> 合成，图形和声音演示由本栏目制作。本片仅供科普，请在舒适的音量下收听。</p>
   </ConceptFilm>
 ))}
 <style>

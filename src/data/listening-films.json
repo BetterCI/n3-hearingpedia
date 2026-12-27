@@ -1150,5 +1150,179 @@
         "href": "https://www.pexels.com/video/4872859/"
       }
     ]
+  },
+  {
+    "episode": 51,
+    "concept": "adaptive-psychophysical-measurement",
+    "slug": "adaptive-psychophysical-measurement",
+    "filename": "which-bird-sang-first",
+    "title": "哪只小鸟先开口？",
+    "intro": "从检票口的两声鸟鸣开始。帮小米认出谁先唱，再看看她脚下的台阶怎么变。",
+    "trackLabel": "鸟鸣、六轮听辨和检票声（中英）",
+    "notes": "开头是红鸟先唱。六轮游戏的先后答案依次是黄、红、红、黄、红、黄。两声的起始时间差依次为 320、320、210、210、145、210 毫秒。小米在第五轮猜了黄鸟，下一轮两声又拉开了。游戏按角色的回答演示连对两次提高难度、答错一次降低难度的阶梯规则，六轮不足以估计听阈。",
+    "sources": [
+      {
+        "label": "自适应阶梯法与心理物理测量",
+        "href": "https://pmc.ncbi.nlm.nih.gov/articles/PMC4104800/"
+      }
+    ],
+    "footage": []
+  },
+  {
+    "episode": 52,
+    "concept": "amplitude-modulation",
+    "slug": "amplitude-modulation",
+    "filename": "louder-or-higher",
+    "title": "声音变大了，还是变高了？",
+    "intro": "红气球忽大忽小，蓝气球忽上忽下。先闭眼听两段声音，再给气球配音。",
+    "trackLabel": "两种调制与混合示例（中英）",
+    "notes": "A 配蓝气球，频率围绕 520 Hz 上下变化，最大偏移 58 Hz。B 配红气球，载波频率为 520 Hz，幅度调制深度为 86%。两段均每秒变化两次，均方根电平已匹配。慢放的波形图只用来说明间距和高度的区别。",
+    "sources": [
+      {
+        "label": "调幅与调频的声音示例",
+        "href": "https://engineering.purdue.edu/~malcolm/apple/tr25/"
+      }
+    ],
+    "footage": []
+  },
+  {
+    "episode": 53,
+    "concept": "sound-pressure-level",
+    "slug": "sound-pressure-level",
+    "filename": "what-do-two-sixties-make",
+    "title": "两个60分贝，合起来是多少？",
+    "intro": "喷泉广场上，小红鸟举起了「120」的牌子。站在同一个黄点，听一听一个、两个和十个喷头。",
+    "trackLabel": "喷泉水声与集合号（中英）",
+    "notes": "假设各个喷头的水声互不相关，在同一个测量点单独开启时都是 60 dB SPL。将均方声压相加，两个喷头约为 63 dB SPL，十个为 70 dB SPL。片中合成水声只演示相对变化，实际回放声级取决于设备和音量。",
+    "sources": [
+      {
+        "label": "加州大学圣迭戈分校 · 多声源叠加",
+        "href": "https://musicweb.ucsd.edu/~trsmyth/funAudio/Multiple_sound_sources.html"
+      }
+    ],
+    "footage": []
+  },
+  {
+    "episode": 54,
+    "concept": "nonlinearity-and-distortion",
+    "slug": "nonlinearity-and-distortion",
+    "filename": "why-is-it-still-distorted",
+    "title": "音量都调小了，怎么还破音？",
+    "intro": "小黄鸟录下的集合号带着毛刺。先把录音放轻，再放大波形，看看消失的山尖去了哪里。",
+    "trackLabel": "原录音、降低回放音量和削顶对比（中英）",
+    "notes": "第一次对比将同一份削顶录音的回放电平降低约 6.2 dB，削平的峰值仍在。最后一组对比将两版整体电平匹配，A 为正常录音，B 为削顶录音。示例展示录音环节的数字削顶，其他原因也可能造成破音。",
+    "sources": [
+      {
+        "label": "Audacity 手册 · 数字音频与削顶",
+        "href": "https://manual.audacityteam.org/man/digital_audio.html"
+      }
+    ],
+    "footage": []
+  },
+  {
+    "episode": 55,
+    "concept": "wide-dynamic-range-compression",
+    "slug": "wide-dynamic-range-compression",
+    "filename": "after-the-applause",
+    "title": "掌声停了，小鸟怎么变小声了？",
+    "intro": "外婆和外孙女来听谢幕。掌声前后用了同一声鸟鸣，第二声怎么听起来轻了？",
+    "trackLabel": "原声与两种增益恢复速度（中英）",
+    "notes": "原声中的两声鸟鸣完全相同。演示使用简化的单通道压缩模型，保持压缩曲线和起效时间相同，只改变增益恢复的速度。快恢复示例中两声电平接近，慢恢复示例中第二声约低 7.2 dB。这个结果只描述片中的声音和参数，实际验配还需要考虑佩戴者的体验。陈雪清老师以所提供的卡通形象出镜，讲解由系列旁白完成。",
+    "sources": [
+      {
+        "label": "助听器压缩速度与听觉表现",
+        "href": "https://pmc.ncbi.nlm.nih.gov/articles/PMC4111434/"
+      }
+    ],
+    "footage": []
+  },
+  {
+    "episode": 56,
+    "concept": "interaural-time-difference",
+    "slug": "interaural-time-difference",
+    "filename": "which-side-is-the-horn-on",
+    "title": "船笛从哪边来？",
+    "intro": "请戴立体声耳机，保持舒适音量。码头上，三声船笛接连响起。先核对耳机左右，再替小黄鸟在海图上标出三个位置。",
+    "trackLabel": "左右声道核对与船笛听辨（中英）",
+    "notes": "三次船笛由同一段低沉的合成声生成，两边电平保持相同。第一声左声道提前 24 个采样点，第二声两路同时开始，第三声右声道提前 24 个采样点。采样率为 48 kHz，因此 24 个采样点等于 0.5 毫秒。头内的偏向感也算一种听感，无须听到远处真实的船。",
+    "sources": [
+      {
+        "label": "声音定位的线索与测量方法",
+        "href": "https://pmc.ncbi.nlm.nih.gov/articles/PMC11267622/"
+      }
+    ],
+    "footage": []
+  },
+  {
+    "episode": 57,
+    "concept": "interaural-level-difference",
+    "slug": "interaural-level-difference",
+    "filename": "same-time-different-sides",
+    "title": "同时响，也能听出左右？",
+    "intro": "请戴立体声耳机，保持舒适音量。沙滩上的小螃蟹只用一只沙筒，就让声音换了边。三次摇动，哪次最靠中间？",
+    "trackLabel": "沙筒声与声级差对比（中英）",
+    "notes": "三次都用同一段高频沙筒声，左右起点相同，两路合计能量保持不变。A 右侧高 8 dB，B 左侧高 8 dB，C 两侧相同。波形在同一幅图内共用一把幅度刻度。头部声影图只示意高频与低频的一般差异，8 dB 是示例参数。",
+    "sources": [
+      {
+        "label": "方向、频率与头部声影",
+        "href": "https://pmc.ncbi.nlm.nih.gov/articles/PMC4172152/"
+      }
+    ],
+    "footage": []
+  },
+  {
+    "episode": 58,
+    "concept": "active-auditory-sensing",
+    "slug": "active-auditory-sensing",
+    "filename": "in-front-or-behind",
+    "title": "铃声在前，还是在后？",
+    "intro": "请戴立体声耳机，保持舒适音量。一前一后两只浮标，只靠一次铃响还不好判断。试试跟着俯视图，看看左转以后发生了什么。",
+    "trackLabel": "浮标铃声与模拟转头（中英）",
+    "notes": "甲乙两组的第一声都同时到达两耳。模拟向左转头后，原先正前方的甲变到头部的右侧，第二声右声道提前 0.375 毫秒。乙原本位于正后方，转头后第二声左声道提前同样的时间。这里只演示两耳时间差的变化，未使用个人头部传递函数或实时头部跟踪。请保持头部不动听这段录音。录音不会随观看者转头而改变。",
+    "sources": [
+      {
+        "label": "听者运动如何帮助区分前后",
+        "href": "https://pubmed.ncbi.nlm.nih.gov/10335634/"
+      }
+    ],
+    "footage": []
+  },
+  {
+    "episode": 59,
+    "concept": "coherence-and-correlation",
+    "slug": "coherence-and-correlation",
+    "filename": "how-wide-is-a-wave",
+    "title": "海浪怎么变宽了？",
+    "intro": "请戴立体声耳机，保持舒适音量。同一片海，一阵浪仿佛聚在一点，另一阵却铺向两侧。先闭眼挑一阵更宽的，再看放大的左右波形。",
+    "trackLabel": "相同与不同的双声道浪声（中英）",
+    "notes": "A 将同一份合成浪声送到左右声道，B 使用两路各自生成的细节，保留相似的潮起潮落。每路的均方根电平一致。对约 3.9 秒整段波形计算零时差皮尔逊相关系数，A 为 1，B 约为 −0.006。散点图取局部样本。这里演示的是相关，并未计算频域相干函数。听到的宽窄因人而异。",
+    "sources": [
+      {
+        "label": "耳间相干与感知声源宽度",
+        "href": "https://pmc.ncbi.nlm.nih.gov/articles/PMC3566657/"
+      }
+    ],
+    "footage": []
+  },
+  {
+    "episode": 60,
+    "concept": "binaural-integration",
+    "slug": "binaural-integration",
+    "filename": "which-boat-gran",
+    "title": "外婆，我们上哪条船？",
+    "intro": "请戴立体声耳机，保持舒适音量。码头广播把一句话分给了两只耳朵。和外婆、外孙女一起听听，哪条船才是她们要找的？",
+    "trackLabel": "分耳语音、交替语音与完整广播（中英）",
+    "notes": "线索是船身上的绿色星星。将广播按 135 毫秒分片，交替分给左右耳，切换点用平滑且互补的淡变衔接。先分别播放，再按原时间线双耳播放，最后用完整原句核对。重复和语境都可能帮助听懂。单声道会提前合并片段，无法按设计体验左右耳接力。",
+    "sources": [
+      {
+        "label": "交替言语与跨耳整合研究",
+        "href": "https://pmc.ncbi.nlm.nih.gov/articles/PMC11410267/"
+      },
+      {
+        "label": "交替速度与言语识别",
+        "href": "https://pmc.ncbi.nlm.nih.gov/articles/PMC2637455/"
+      }
+    ],
+    "footage": []
   }
 ]

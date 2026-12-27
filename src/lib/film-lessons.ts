@@ -56,6 +56,16 @@ const activities: Record<string, {lab?: string; task: string}> = {
   'speech-redundancy': { lab: 'restoration', task: '从第 11 秒听三遍广播，留意 passengers 这个词在哪里断开。再在实验里切换静默和噪声填充，比较两种缺口。' },
   'speech-enhancement-and-noise-reduction': { lab: 'denoise', task: '从第 15 秒听三个版本，分别记下站台号和背景最安静的一版。再到实验里固定噪声，比较降噪前后哪些字音发生了变化。' },
   'hearing-aid-benefit-and-outcomes': { lab: 'virtual-real-ear', task: '从第 35 秒看耳道里的测量曲线，再听外婆说出她的目标。到虚拟真耳测量室看看，曲线可以验证什么？哪些变化还需要问外婆？' },
+  'adaptive-psychophysical-measurement': { lab: 'staircase', task: '先听第 24 秒起的六轮鸟鸣，记下两声靠近或拉开的时刻。去阶梯模拟里换一条规则，看台阶怎么走。' },
+  'amplitude-modulation': { lab: 'am-detection', task: '听第 18 秒和第 22 秒的两个声音，再去调制检测实验，试着从音高不变的声音中找出强弱起伏。' },
+  'sound-pressure-level': { task: '保持音量不变，从第 16 秒比较三组水声。如果换一个测量位置，每个喷头还都能单独测到 60 分贝吗？' },
+  'nonlinearity-and-distortion': { task: '回到第 65 秒，比较电平匹配的 A 和 B。哪一声有毛刺？再看波形，试着区分录音时的输入增益和回放时的音量。' },
+  'wide-dynamic-range-compression': { lab: 'compression', task: '从第 57 秒比较两种恢复速度。再到实验里改变释放时间，留意第二声鸟鸣到来时的增益。' },
+  'interaural-time-difference': { lab: 'spatial-hearing', task: '戴立体声耳机，从第 10 秒核对左右。再去实验里把两边的声级调成一样，换一换先到的是哪只耳朵。' },
+  'interaural-level-difference': { lab: 'spatial-hearing', task: '先听第 16 秒的三次沙筒声。实验中保持两耳同时开始，只改变声级差，比较声音偏向哪边。' },
+  'active-auditory-sensing': { lab: 'hrtf', task: '从第 36 秒听甲和乙，观察俯视图里的鼻尖和浮标。再去虚拟声源实验里，对比不同方向的声音。' },
+  'coherence-and-correlation': { task: '戴立体声耳机，从第 12 秒听两阵海浪。先画出各自听起来有多宽，再对照左右波形和散点图。' },
+  'binaural-integration': { task: '分别记下第 14 秒、第 21 秒和第 32 秒听清的词。等到完整广播响起再核对，你是在哪一次确定答案的？' },
 };
 
 // The film title may be a question rather than the term used to find it.
@@ -80,6 +90,16 @@ const filmKeywords:Record<string,string[]>={
   'speech-redundancy':['语音冗余性','音位恢复','音素恢复','passengers','外婆的那张车票'],
   'speech-enhancement-and-noise-reduction':['语音增强','降噪','言语可懂度','站台号','外婆的那张车票'],
   'hearing-aid-benefit-and-outcomes':['助听器获益与效果评估','真耳测量','复诊','陈雪清','外婆的那张车票'],
+  'adaptive-psychophysical-measurement':['自适应阶梯法','心理物理测量','黄鸟','红鸟','声音游乐园'],
+  'amplitude-modulation':['幅度调制','频率调制','调幅','调频','气球','声音游乐园'],
+  'sound-pressure-level':['声压级','分贝叠加','均方声压','喷泉','声音游乐园'],
+  'nonlinearity-and-distortion':['数字削顶','非线性与失真','输入增益','破音','声音游乐园'],
+  'wide-dynamic-range-compression':['宽动态范围压缩','WDRC','释放时间','增益恢复','陈雪清','外婆','声音游乐园'],
+  'interaural-time-difference':['双耳时间差','ITD','半毫秒','船笛','海边听音记'],
+  'interaural-level-difference':['双耳强度差','双耳声级差','ILD','头部声影','沙筒','海边听音记'],
+  'active-auditory-sensing':['听觉主动感知','转头定位','前后混淆','浮标','海边听音记'],
+  'coherence-and-correlation':['相干与相关','耳间相关','相关系数','声源宽度','海浪','海边听音记'],
+  'binaural-integration':['双耳整合','交替语音','跨耳整合','码头广播','外婆','海边听音记'],
 };
 
 export const lessons = filmCatalog.map(film => {
