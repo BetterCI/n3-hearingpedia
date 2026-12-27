@@ -50,6 +50,8 @@ import { references, accessLabels } from '../../data/references';
 import { domainById } from '../../data/domains';
 import { knowledgeAreaById, kindLabels } from '../../data/knowledge';
 import { relationshipsFor } from '../../data/relations';
+import { clinicFor } from '../../data/clinic-links';
+import { people } from '../../data/hospital';
 import { mergedConceptRedirects, type MergedConceptRedirect } from '../../data/merged-concepts';
 import { url, asset } from '../../lib/paths';
 /**
@@ -82,6 +84,7 @@ const titles = Object.fromEntries(all.map(c=>[c.data.slug, c.data.title]));
 const statusLabels = {draft:'Draft · 待审阅',reviewed:'Reviewed · 已审阅',stable:'Stable · 稳定', 'needs-update':'Needs Update · 待更新'};
 const readingMinutes = Math.max(1, Math.ceil((concept.body?.match(/[\u3400-\u9fff]/g)?.length || 0) / 300));
 const links = relationshipsFor(data.slug);
+const stations = clinicFor(data.slug);
 const experiments = labs.filter(lab => lab.readings.some(reading => reading.slug === data.slug));
 const remView = realEar.readings.find(r=>r.slug===data.slug)?.view;
 const immittanceView = immittance.readings.find(r=>r.slug===data.slug)?.view;
@@ -188,6 +191,10 @@ if (['reviewed','stable'].includes(data.status) && (!data.reviewer || !data.revi
         {pairs.length>0&&<nav class="pair-links" aria-label="易混概念对比" data-pagefind-ignore>
           <strong>概念对比</strong>
           {pairs.map(pair=><a href={url('compare')+'#'+pair.id}>{pair.title} ↗</a>)}
+        </nav>}
+        {stations.length>0 && <nav class="studio-links" aria-label="虚拟医院见习" data-pagefind-ignore>
+          <strong>听力中心 · 见习</strong>
+          {stations.map(({key}) => <a href={url('hospital')+'?at='+key+'&topic='+data.slug}>{people[key].room} · 找{people[key].name} →</a>)}
         </nav>}
         <div class="wiki-content" id="explanation">
           <details class="wiki-infobox" aria-label={data.kind==='person'?'人物信息':'术语信息'} data-pagefind-ignore open>

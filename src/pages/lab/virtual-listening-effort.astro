@@ -1,0 +1,151 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { effortLab as lab } from '../../data/research-labs';
+import { conditions, lessons } from '../../lib/listening-effort';
+import { noises } from '../../lib/speech-in-noise';
+import { asset, url } from '../../lib/paths';
+import '../../styles/scene.css';
+import '../../styles/listening-effort.css';
+
+const folder=asset('audio/speech-in-noise/');
+const sliders=[
+  ['offset','B 基线与 A 的差值',-.6,.6,.05,.35,'mm'],
+  ['amplitude','B 扩张幅度',.05,.5,.05,.15,'mm'],
+  ['peak','B 峰值时间',1,4,.1,2.8,'s'],
+] as const;
+const instructions={
+  rating:['听完一组三个数字，按顺序输入。','回想刚才听清它们有多费力，选 0 至 10 分。','两种信噪比交错出现，答完再对照正确率和评分。'],
+  dual:['只看箭头时没有声音。箭头一出现，就点左或右，也可按方向键。','只听数字时不出箭头。听完再按顺序输入三个数字。','两项同时做时优先听清数字。播放中判断箭头，播完再输入数字。'],
+  recall:['每组听三个数字，按顺序输入，并记住最后一位。','连续听完三组，再按先后顺序写出三个末位数字。','例如听到 128、907、341，最后应回忆出 8、7、1。'],
+};
+---
+<BaseLayout title={lab.title+' · Labs'} description={lab.intro}>
+<div class="container asa" id="effort" data-bank={folder+'mandarin.wav'}>
+  <header>
+    <nav aria-label="实验导航"><a href={url('lab')+'#basic-research'}>← 基础听觉研究</a><span>/</span><a href={url('concepts/listening-effort')}>听觉努力 ↗</a></nav>
+    <div class="as-line"><h1>{lab.title}</h1><span class="as-caution">请先调低音量，戴上耳机，实验中保持音量不变</span></div>
+  </header>
+  <noscript>请启用 JavaScript 以试听和记录作答。</noscript>
+  <nav class="le-tabs" aria-label="实验模块">
+    {Object.entries(lessons).map(([id,[name]],i)=><a id={id} href={'#'+id} data-tab={id} aria-current={i===0?'page':undefined}><small>0{i+1}</small>{name}</a>)}
+  </nav>
+  <div class="as-line le-head"><h2 id="le-question">{lessons.listen[1]}</h2>
+    <div class="as-toggle"><button id="le-setup" aria-pressed="true">实验设置</button><button id="le-records" hidden>实验记录</button><button id="le-method">方法说明</button></div>
+  </div>
+  <p id="as-status" role="alert" hidden></p>
+  <div id="le-lab" class="as-work">
+    <section id="le-listen" class="as-monitor">
+      <div class="as-line"><strong>同一组普通话数字</strong><div class="le-legend"><span>语音</span><span>背景声</span></div></div>
+      <div class="le-waves">
+        {conditions.map(c=><div class="le-track">
+          <button class="le-play" data-play={c} disabled aria-pressed="false"><b>{c}</b><span id={'le-db'+c}></span><span class="le-icon">▶ 试听</span></button>
+          <div class="le-wave"><canvas id={'le-wave'+c} aria-label={'条件 '+c+' 的语音和背景波形'}></canvas><i hidden></i></div>
+        </div>)}
+      </div>
+      <div class="as-line"><div class="le-words" id="le-words" aria-live="polite">• • •</div>
+        <div class="as-toggle"><button id="le-reveal">显示数字</button><button id="le-next">换一组 ↻</button></div>
+      </div>
+    </section>
+    <section id="le-instructions" class="as-monitor" hidden>
+      <div class="as-line"><strong id="le-intro"></strong><span>操作步骤</span></div>
+      {Object.entries(instructions).map(([key,steps])=><ol data-how={key}>{steps.map(s=><li>{s}</li>)}</ol>)}
+      <div class="as-toggle"><button id="le-practice">先练习一次</button><span>练习用条件 A，不计入记录</span></div>
+    </section>
+    <section class="as-controls">
+      <div class="as-line"><h3>听音条件</h3><button class="as-link" id="le-reset">恢复默认</button></div>
+      {conditions.map((c,i)=><div class="le-knob"><div class="as-line"><label for={'le-'+c}>条件 {c} · 信噪比</label><output id={'le-label'+c} for={'le-'+c}></output></div>
+        <input id={'le-'+c} type="range" min="-16" max="6" value={i?-10:-2} />
+      </div>)}
+      <label class="le-select">背景声<select id="le-noise">{Object.entries(noises).map(([key,v])=><option value={key}>{v}</option>)}</select></label>
+      <div id="le-start-listen"><button id="le-go" class="as-primary">给费力感打分 →</button><small>当前设置会带入后续任务</small></div>
+      <div id="le-design" hidden>
+        <div class="le-design"><label>重复轮数<select id="le-repeats">{[1,2,4,6,10].map(n=><option selected={n===2}>{n}</option>)}</select></label>
+          <label>随机种子<input id="le-seed" type="number" value="2026" min="1" max="999999" step="1" required /></label></div>
+        <p id="le-count"></p><p id="le-existing" hidden></p>
+        <button class="as-primary" id="le-resume" hidden>继续上轮</button>
+        <div class="le-design"><button class="as-primary" id="le-start">开始本人实验</button><button id="le-demo">生成模拟数据</button></div>
+      </div>
+    </section>
+    <div class="as-note"><h3>试一试</h3><span id="le-guide"></span></div>
+  </div>
+  <section id="le-trial" class="as-panel" hidden>
+    <div class="as-line"><h3 id="le-step"></h3><button id="le-pause">暂停</button></div>
+    <progress id="le-progress" aria-label="答题进度"></progress>
+    <div id="le-stage" class="as-monitor">
+      <div id="le-rule"></div>
+      <div id="le-symbol"></div>
+      <div id="le-arrows"><button data-side="left" aria-label="左箭头">← 左</button><button data-side="right" aria-label="右箭头">右 →</button></div>
+      <div id="le-hint" role="status"></div>
+      <button id="le-play">准备好，开始</button>
+    </div>
+    <div id="le-response" hidden>
+      <div class="le-numbers">{'1234567890'.split('').map(n=><button data-key={n}>{n}</button>)}<button data-key="?">不确定</button><button id="le-undo">退格</button></div>
+      <div id="le-scale" hidden><h3>刚才听清这三个数字有多费力？</h3>
+        <div>{Array.from({length:11},(_,i)=><button data-rate={i} aria-pressed="false">{i}</button>)}</div>
+        <div class="as-line"><span>0 · 毫不费力</span><span>10 · 极其费力</span></div>
+      </div>
+      <button id="le-submit" class="as-primary" disabled>提交</button>
+    </div>
+  </section>
+  <section id="le-report" class="as-panel" hidden>
+    <div class="as-line"><h3 id="le-source"></h3><div class="as-toggle"><button data-source="real">本人作答</button><button data-source="demo">模拟数据</button></div></div>
+    <p id="le-summary"></p>
+    <div id="le-output"></div>
+    <div class="as-actions"><button class="as-primary" id="le-export">导出逐组 CSV ↓</button><button id="le-back">回到设置</button>
+      <a href={asset('code/labs/analyse_effort.py')} download>Python 复算脚本 ↓</a>
+    </div>
+  </section>
+  <section id="le-pupil" class="as-work" hidden>
+    <div class="as-monitor">
+      <div class="as-line"><strong>合成数据 · 未采集眼部图像</strong><div class="le-legend"><span>A 参照</span><span>B 可调</span></div></div>
+      <canvas id="le-plot" aria-label="模拟瞳孔直径及基线校正后曲线，统计值见下表"></canvas>
+      <div class="as-line"><span>灰色为基线窗，紫色为分析窗</span><span>竖线标出声音起点</span></div>
+    </div>
+    <div class="as-controls">
+      <div class="as-line"><h3>调整模拟曲线</h3><button class="as-link" id="le-defaults">恢复默认</button></div>
+      {sliders.map(([id,title,min,max,step,value,unit])=><div class="le-knob">
+        <div class="as-line"><label for={'le-'+id}>{title}</label><output id={'le-out-'+id} data-unit={unit}></output></div>
+        <input id={'le-'+id} type="range" {min} {max} {step} {value} /></div>)}
+      <label class="le-select">分析窗<select id="le-window"><option value="early">0 至 2.5 秒</option><option value="late">2.5 至 5 秒</option></select></label>
+      <label><input type="checkbox" id="le-blink"/> 模拟 B 峰值附近眨眼</label>
+      <div class="as-actions"><button id="le-save-pupil">导出模拟轨迹 CSV ↓</button></div>
+    </div>
+    <div id="le-pupil-output" class="as-panel"></div>
+  </section>
+  <section id="le-methods" class="as-panel" hidden>
+    <h3>如何读这些结果</h3>
+    <p>实验中每组有三个普通话数字，可以重复。两种信噪比的录音和背景声在试听页一一对应，作答时则随机抽取新组合。每轮内随机排列各条件，回忆任务按三组一串排列。漏听可选“不确定”，按错误计。不同任务分别保留记录。</p>
+    <details open><summary>识别与主观评分</summary>
+      <p>按位置分别算逐字正确率，三个位置都对才算整组正确。0–10 分只问刚才听清数字有多费力，不问疲劳或噪声烦扰。均值仅用于描述本人在两个条件下的回答，不能当作临床量表或跨人比较的单位。</p>
+    </details>
+    <details open><summary>视觉基线与双任务成本</summary>
+      <p>每轮包含一次无声箭头判断、A 和 B 各一次单独听数字、各一次双任务。双任务优先听数字。三种箭头条件分别打乱同一批方向和计划延迟（850–2000 ms）。呈现后 100–1200 ms 内第一次按对方向才计入反应时，提前按键、答错、漏答均计入视觉正确率的分母。</p>
+      <p>相对成本 =（双任务正确反应时中位数 − 单独看箭头的正确反应时中位数）÷ 后者 × 100%。缺少任一中位数则留空。正值表示变慢。结合两项正确率判断速度与准确率之间的取舍。浏览器采用画面更新时刻和本机输入事件计时，结果也受设备、协调和练习影响。</p>
+      <a href="https://pubmed.ncbi.nlm.nih.gov/34491779/">Colby 与 McMurray（2021）· 双任务与瞳孔测量 ↗</a>
+    </details>
+    <details><summary>末位回忆</summary>
+      <p>每串回忆三个末位数字，按原顺序计分。另仅在最初末位识别正确的组中计算回忆正确率，分母为零时留空。可分别观察没听清和听对后没记住的情况。这里使用数字和顺序回忆，和研究中的句末词与自由回忆有区别。</p>
+      <a href="https://pubmed.ncbi.nlm.nih.gov/23550584/">Ng 等（2013）· 噪声与言语记忆 ↗</a>
+    </details>
+    <details><summary>瞳孔曲线与缺失值</summary>
+      <p>两条独立合成曲线按 20 Hz 取样，用声音开始前一秒的平均直径做减法校正。声音开始后，变化量 = 幅度 × [x × exp(1 − x)]⁴，x 为时间与预设峰值时间之比。分析窗含左端，不含右端。模拟眨眼移除峰值前后 0.28 秒内样本，不插值。峰值和均值仅计算窗内留存点。</p>
+      <p>调整 B 的起始直径，再观察校正后的曲线。这里的 A、B 是独立教学示例，与本页听辨成绩无关。不能据此推断个人瞳孔变化或努力程度。</p>
+      <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC6166306/">Winn 等（2018）· 瞳孔测量方法 ↗</a>
+    </details>
+    <details><summary>声音和模拟作答的生成</summary>
+      <p>信噪比按三个数字时段（含停顿）的数字信号有效值设定。语音和背景共同缩放，未校准实际声压或响度。左右耳同相，背景声可选稳态、调幅或多人语声。</p>
+      <p>模拟难度 d = 1 / [1 + exp((信噪比 + 8) / 3)]。单听与双任务分别以 0.9d 和 d 的概率随机猜数字。评分围绕 1 + 8d 波动。回忆以 0.1 + 0.5d 的概率猜测，否则沿用最初回答。视觉基线设为 310–460 ms，双任务增加 35 + 180d ms，并模拟漏答和错误。背景种类不参与模拟评分。所有参数均为教学假设。</p>
+    </details>
+    <div class="as-actions"><button id="le-close">返回实验</button></div>
+  </section>
+  <div class="as-links"><div>
+    {lab.readings.map(r=><a href={url('concepts/'+r.slug)}>{r.title} ↗</a>)}
+    <a href={url('lab/virtual-speech-in-noise')+'#srt'}>噪声下言语感知实验室 →</a>
+    <a href={url('lab/virtual-attention-memory')+'#switch'}>听觉注意与记忆实验室 →</a>
+  </div></div>
+  <p class="as-foot">仅供教学，不能用于诊断。每个任务只在本页保留最新一轮本人作答和一轮模拟数据，重做或刷新前请先导出。</p>
+  <p id="as-license">录音改编自 <a href="https://github.com/hugolpz/audio-cmn">Audio-CMN</a>（2015），Chen Wang、Yue Tan、Nicolas Vion、Hugo Pierre Lopez。
+    <a href={folder+'LICENSE.txt'}>CC BY-SA 4.0 署名与处理说明 ↗</a></p>
+</div>
+<script>import '../../scripts/listening-effort';</script>
+</BaseLayout>

@@ -1,0 +1,257 @@
+#hospital #clinic-stage [hidden],
+#hospital #clinic-inside [hidden] {
+  display: none !important;
+}
+#clinic-interior,
+#clinic-machines {
+  position: absolute;
+  inset: 0;
+}
+#clinic-interior img {
+  position: absolute;
+  display: block;
+  width: 200%;
+  max-width: none;
+  height: 200%;
+  pointer-events: none;
+}
+#clinic-machines {
+  pointer-events: none;
+}
+#hospital #clinic-machines button {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  top: 16%;
+  color: white;
+  background: #193b3df2;
+  box-shadow: 0 3px 10px #40291925;
+  font-weight: 650;
+  font-size: clamp(11px, 1.75cqw, 15px);
+  border: 2px solid white;
+  padding: 6px 14px;
+  border-radius: 24px;
+  pointer-events: auto;
+  white-space: nowrap;
+}
+#clinic-machines [data-machine]:after {
+  content: '';
+  position: absolute;
+  top: 100%;
+  left: 50%;
+  border: 7px solid transparent;
+  border-top-color: white;
+  transform: translateX(-50%);
+}
+#hospital #clinic-machines button:hover,
+#hospital #clinic-machines button[data-here] {
+  background: #a55317;
+}
+#hospital #clinic-machines #clinic-door {
+  top: 95%;
+  left: 50%;
+  background: white;
+  border: 1px solid #e4d2bb;
+  color: var(--sea);
+  padding: 3px 14px;
+}
+#hospital #clinic-enter {
+  flex: 1.35;
+  white-space: nowrap;
+  background: #e9f6f1;
+  border-color: #bdded3;
+}
+#hospital #clinic-enter:hover {
+  background: #cae8db;
+}
+#clinic-inside {
+  display: flex;
+  align-items: stretch;
+  gap: 14px;
+}
+#clinic-suite {
+  color: var(--deep);
+  font-size: 19px;
+}
+#clinic-prompt {
+  font-size: 15px;
+}
+.suite-devices {
+  display: grid;
+  gap: 12px;
+}
+#hospital [data-device] {
+  text-align: left;
+  border: 1px solid #d2e2dd;
+  background: #f4faf8;
+  color: var(--sea);
+  border-radius: 13px;
+  padding: 16px;
+}
+#hospital [data-device]:hover {
+  border-color: #6ea994;
+}
+#hospital [data-device][data-here] {
+  border-color: #ca8540;
+  background: #fff7ec;
+  color: #88410f;
+}
+#hospital [data-device] strong::after {
+  content: ' ↗';
+}
+#hospital [data-device] span,
+.suite-tip {
+  display: block;
+  color: var(--dim);
+  font-size: 13px;
+  line-height: 1.7;
+  margin-top: 6px;
+}
+.suite-links {
+  display: flex;
+  gap: 7px;
+  flex-wrap: wrap;
+}
+.suite-tip {
+  margin-top: auto;
+}
+#clinic-lab-view {
+  width: min(1500px, 98vw);
+  height: 96dvh;
+  max-width: none;
+  max-height: none;
+  padding: 0;
+  border: none;
+  border-radius: 18px;
+  overflow: hidden;
+  color: var(--deep);
+  background: var(--bg);
+}
+#clinic-lab-view[open] {
+  display: flex;
+  flex-direction: column;
+}
+#clinic-lab-view::backdrop {
+  background: #13272dc9;
+}
+#clinic-lab-view header {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  flex: none;
+  padding: 12px 22px;
+  background: white;
+  border-bottom: 1px solid var(--edge);
+}
+#clinic-lab-view header div {
+  margin-right: auto;
+}
+#clinic-device-title {
+  font-size: 19px;
+}
+#clinic-device-task {
+  display: block;
+  color: var(--dim);
+  font-size: 13px;
+}
+#clinic-lab-view header button {
+  flex: none;
+}
+#hospital #clinic-device-topic {
+  font-size: 14px;
+  padding: 8px;
+  color: var(--sea);
+  font-weight: 600;
+}
+#clinic-monitor {
+  flex: auto;
+  min-height: 0;
+}
+#clinic-monitor iframe {
+  border: none;
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+body:has(#clinic-lab-view[open]) {
+  overflow: hidden;
+}
+@media (max-width: 1100px) {
+  #hospital .walk-controls button {
+    padding: 7px 6px;
+    gap: 4px;
+    white-space: nowrap;
+  }
+  #hospital .walk-controls {
+    gap: 6px;
+  }
+  #hospital .walk-controls #clinic-interact {
+    white-space: normal;
+  }
+}
+@media (max-width: 750px) {
+  #clinic-lab-view {
+    width: 100%;
+    height: 100dvh;
+    border-radius: 0;
+  }
+  #clinic-lab-view header {
+    padding: 9px;
+    gap: 6px;
+  }
+  #clinic-device-title {
+    font-size: 16px;
+  }
+  #clinic-device-task {
+    display: none;
+  }
+  #hospital #clinic-lab-close {
+    padding: 7px 8px;
+    font-size: 13px;
+  }
+  #hospital #clinic-machines button {
+    padding: 3px 8px;
+  }
+  #hospital #clinic-machines #clinic-door {
+    top: 93%;
+    padding: 2px 10px;
+  }
+  #hospital .walk-controls button {
+    font-size: 12px;
+    padding: 4px;
+  }
+  #hospital .walk-controls {
+    gap: 4px;
+  }
+  #hospital .walk-controls .walk-stick {
+    width: 62px;
+    height: 62px;
+  }
+  #hospital .walk-controls #clinic-interact {
+    flex: 2.3;
+  }
+  #hospital #clinic-enter {
+    min-width: 49px;
+  }
+  #hospital [data-device] {
+    padding: 10px 12px;
+  }
+  #hospital [data-device] span {
+    margin-top: 2px;
+  }
+  #clinic-inside {
+    gap: 10px;
+  }
+}
+@media (max-width: 365px) {
+  #hospital .walk-controls .walk-stick {
+    width: 48px;
+    height: 48px;
+  }
+  #hospital .walk-controls .walk-stick span {
+    width: 25px;
+    height: 25px;
+  }
+  #hospital .walk-controls button {
+    min-width: 31px;
+  }
+}

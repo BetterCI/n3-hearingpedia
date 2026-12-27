@@ -8,6 +8,8 @@ type VisitorStats = {
 type VisitorSnapshot = VisitorStats & { sources?: { baidu?: VisitorStats; goatcounter?: VisitorStats } };
 
 export function initVisitorStats() {
+  // The clinic already has its own page view. Its embedded instruments have no footer.
+  if (window.parent !== window && window.name === 'clinic-instrument') return;
   // Only production project visits enter the analytics account.
   if (location.hostname === 'betterci.github.io'
       && location.pathname.startsWith('/n3-hearingpedia/')

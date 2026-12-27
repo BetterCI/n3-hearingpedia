@@ -1,0 +1,140 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { spatialLab as lab } from '../../data/research-labs';
+import { lessons, methods, routes, names, directions } from '../../lib/spatial-hearing';
+import { url, asset } from '../../lib/paths';
+import '../../styles/scene.css';
+import '../../styles/spatial-hearing.css';
+const stimuli = {noise:'宽带噪声', low:'500 Hz 纯音', high:'4 kHz 纯音'};
+const ranges = [
+  ['az','声源方位',-180,180,1,55],['elevation','仰角',-45,60,5,15],['distance','距离',1,3,.1,2.2],
+  ['yaw','头部朝向',-90,90,1,0],['snr','输入信噪比',-16,6,1,-6],['split','分频点',500,3000,100,1400],
+] as const;
+const folder=asset('audio/speech-in-noise/');
+---
+<BaseLayout title={lab.title+' · Labs'} description={lab.intro}>
+<div class="container asa" id="spatial" data-bank={folder+'mandarin.wav'}>
+  <header>
+    <nav aria-label="实验导航"><a href={url('lab')+'#basic-research'}>← 基础听觉研究</a><span>/</span><a href={url('concepts/spatial-hearing')}>空间听觉 ↗</a></nav>
+    <div class="as-line"><h1>{lab.title}</h1>
+      <div class="as-toggle hp-check"><span>先调低音量，戴立体声耳机</span>
+        <button data-ear="0">左耳试听</button><button data-ear="1">右耳试听</button>
+      </div>
+    </div>
+  </header>
+  <noscript>请启用 JavaScript 以播放声音并操作三维声场。</noscript>
+  <nav class="hp-tabs" aria-label="实验任务">
+    {Object.entries(lessons).map(([id,[name]],i)=><a href={'#'+id} id={id} data-task={id} aria-current={i===0?'page':undefined}><small>0{i+1}</small>{name}</a>)}
+  </nav>
+  <div class="as-line hp-heading"><h2 id="hp-question">{lessons.field[1]}</h2>
+    <div class="as-toggle"><button id="hp-lesson">参数探索</button><button id="hp-results">实验记录</button><button id="hp-notes">方法说明</button></div>
+  </div>
+  <p id="as-status" role="alert" hidden></p>
+  <div id="hp-explore">
+    <div class="hp-work">
+      <section class="as-monitor">
+        <div class="as-line">
+          <div class="as-legend"><span id="hp-source-label">声源</span><span id="hp-other" hidden>干扰声</span></div>
+          <div class="as-toggle" id="hp-views"><button data-view="side" aria-pressed="true">斜视</button><button data-view="top" aria-pressed="false">俯视</button></div>
+        </div>
+        <canvas id="hp-space" role="img" aria-label="可拖动声源的空间示意图，正前方为零度。也可使用旁边的参数滑块。"></canvas>
+        <div class="hp-values" id="hp-values"></div>
+        <div class="as-transport">
+          <button class="as-primary" id="as-play" aria-pressed="false">播放声音</button>
+          <span id="hp-tip"></span>
+        </div>
+      </section>
+      <section class="as-controls" aria-label="试听设置">
+        <div class="as-line"><h3 id="hp-settings">声场参数</h3><button class="as-link" id="hp-reset">复位</button></div>
+        <div id="hp-controls">
+          <label data-control="stim">声音<select id="hp-stim">{Object.entries(stimuli).map(([v,name])=><option value={v}>{name}</option>)}</select></label>
+          <label data-control="method">双耳条件<select id="hp-method">{Object.entries(methods).map(([v,name])=><option value={v}>{name}</option>)}</select></label>
+          <label data-control="route">分配方式<select id="hp-route">{Object.entries(routes).map(([v,name])=><option value={v}>{name}</option>)}</select></label>
+          <label data-control="layer">试听内容<select id="hp-layer"><option value="mix">数字与背景声</option><option value="speech">只听目标数字</option><option value="masker">只听背景声</option></select></label>
+          {ranges.map(([id,name,min,max,step,value])=><div data-control={id}>
+            <div class="as-line"><label for={'hp-'+id} id={'hp-label-'+id}>{name}</label><output for={'hp-'+id} id={'hp-read-'+id}></output></div>
+            <input type="range" id={'hp-'+id} {min} {max} {step} {value} />
+          </div>)}
+        </div>
+        <div id="hp-presets" class="as-toggle"></div>
+        <button class="as-primary" id="hp-action">试试隐藏声源定位 →</button>
+      </section>
+    </div>
+    <div class="as-note"><h3>试一试</h3><p id="hp-guide"></p></div>
+  </div>
+  <section class="as-panel" id="hp-design" hidden>
+    <h3 id="hp-plan-title"></h3>
+    <p id="hp-plan-text"></p>
+    <div class="as-form">
+      <label id="hp-compare-label">对照条件<select id="hp-compare">{Object.entries(methods).map(([v,title])=><option value={v}>{v==='hrtf'?'仅做 HRTF 双耳':title}</option>)}</select></label>
+      <label id="hp-kind-label">声音<select id="hp-kind">{Object.entries(stimuli).map(([v,name])=><option value={v}>{name}</option>)}</select></label>
+      <label id="hp-angle-label">干扰分开方位<select id="hp-angle">{[-90,-60,-30,30,60,90].map(v=><option value={v} selected={v===60}>{v}°</option>)}</select></label>
+      <label id="hp-snr-label">输入信噪比<select id="hp-level">{Array.from({length:23},(_,i)=><option value={i-16} selected={i===10}>{i-16} dB</option>)}</select></label>
+      <label>重复轮数<select id="hp-reps">{[1,2,3,5,10].map(v=><option>{v}</option>)}</select></label>
+      <label>随机种子<input type="number" id="hp-seed" value="2026" required min="1" max="999999" step="1"/></label>
+      <button class="as-link" id="hp-random">更换种子</button>
+    </div>
+    <div class="as-note"><h3 id="hp-count"></h3><p id="hp-rule"></p></div>
+    <label class="hp-confirm"><input type="checkbox" id="hp-confirm"/> 已用上方按钮确认左右耳方向，设备未开启单声道混音</label>
+    <p id="hp-existing" hidden></p>
+    <div class="as-actions">
+      <button id="hp-resume" class="as-primary" hidden>继续上轮</button><button id="hp-start" class="as-primary">开始本人实验</button>
+      <button id="hp-demo">生成模拟数据</button>
+      <button id="hp-back" class="as-link">返回试听</button>
+    </div>
+    <p class="as-foot">模拟数据只用于练习读图。每个任务分别保留本页最近一轮本人作答和模拟数据，重做前请先导出。</p>
+  </section>
+  <section class="as-panel" id="hp-trial" hidden>
+    <div class="as-line"><h3 id="hp-progress"></h3><button id="hp-pause" class="as-link">暂停并查看记录</button></div>
+    <progress id="hp-bar" aria-label="已答数量" max="8" value="0"></progress>
+    <div class="hp-blind">
+      <div class="as-monitor" id="hp-plate">
+        <canvas id="hp-dial" role="img" aria-label="隐藏声源方位盘，听完后点选方向，也可用方向按钮作答"></canvas>
+        <div class="hp-digital" id="hp-digits" hidden></div>
+        <div class="as-legend" id="hp-key"><span>真实方向</span><span>你的选择</span></div>
+      </div>
+      <div class="hp-choices"><h3 id="hp-prompt" role="status"></h3>
+        <div id="hp-arrows">{[7,0,1,6,-1,2,5,4,3].map(i=>i<0?<span aria-hidden="true">＋</span>:<button data-dir={directions[i]}>{names[i]}</button>)}</div>
+        <div id="hp-pad">{'0123456789'.split('').map(v=><button data-num={v}>{v}</button>)}</div>
+        <div class="as-actions"><button id="hp-undo">退一格</button><button id="hp-replay">重播</button><button class="as-primary" id="hp-submit">提交</button></div>
+        <p id="hp-feedback"></p>
+      </div>
+    </div>
+  </section>
+  <section class="as-panel" id="hp-report" hidden>
+    <div class="as-line"><h3 id="hp-report-title">实验记录</h3><div class="as-toggle"><button data-source="real">本人作答</button><button data-source="demo">模拟数据</button></div></div>
+    <div id="hp-summary"></div>
+    <div class="as-actions"><button id="hp-again" class="as-primary">设计实验</button><button id="hp-export">导出逐次 CSV ↓</button>
+      <a href={asset('code/labs/analyse_spatial.py')} download>下载 Python 分析脚本 ↓</a>
+    </div>
+  </section>
+  <section class="as-panel" id="hp-methods" hidden>
+    <h3>角度、距离与听音条件</h3>
+    <p>正前方为 0°，正右为 +90°，正后为 180°。头部相对方位取声源方位减去头部朝向，再折回 −180° 到 180°。距离从 1 m 增到 2 m 时，直达声数字幅度减半。未模拟反射、混响或传播时间。俯视图显示水平投影。</p>
+    <p>三维声场、转头和空间去掩蔽使用浏览器的 <a href="https://www.w3.org/TR/webaudio/#pannernode">Web Audio HRTF ↗</a>。这套方向滤波没有为听者定制。虚拟转头只改变相对方向，不读取摄像头或姿态传感器。单耳条件保留同侧 HRTF 输出，另一耳静音。</p>
+    <details open><summary>双耳线索与频带分配</summary>
+      <p>简化条件不使用 HRTF。以相对方位 θ 为输入，时间差（右耳减左耳）设为 −650 sin θ 微秒，声级差（左耳减右耳）设为 −12 sin θ 分贝。两耳总功率固定。冲突条件只反转声级差。参数用于拆分线索，不能换算个人真实方位。</p>
+      <p>双耳整合用 97 点 Hann 窗低通滤波器分离低频，高频由原语音减低频得到。两路沿用相同缩放，未经等响匹配。图示为频带分配，滤波器有过渡带。</p>
+    </details>
+    <details><summary>隐藏定位与前后混淆</summary>
+      <p>每轮每个条件等量呈现八个方向，声源在耳平面、头部朝前，距离固定为 1 m。可与单耳或简化条件交错比较，配对方向使用相同声样。正解为场景设定的方向，简化线索可能对应多个方向。</p>
+      <p>有符号误差为作答角减目标角，按最短圆弧折回。报告平均绝对角误差。前后混淆按前后半平面相反计数，目标或答案恰为正左、正右时排除。每次提交后提供反馈，适合课堂练习。</p>
+    </details>
+    <details><summary>空间去掩蔽与模拟数据</summary>
+      <p>目标普通话数字在正前方，背景为低通高斯噪声。各组按空间滤波前、含词间停顿的三段录音有效值设置信噪比。比较同向和分开条件，按顺序全对记一组。只报告整组正确率之差（分开减同向，百分点），不能当作阈值差或单一的双耳效应。</p>
+      <p>模拟定位给设定方向加均匀随机偏差，再取最近的方向。HRTF、单耳、双线索、单线索和冲突条件的偏差半宽分别假设为 40°、105°、55°、65° 和 115°，无差异时随机选方向。模拟语音的单项识别概率按 Logistic 函数生成，中心为同向 −8 dB、分开 −11 dB，尺度 3 dB，未识别时随机猜数字。全部参数仅作演示。</p>
+    </details>
+  </section>
+  <div class="as-links"><div>
+    {lab.readings.map(item=><a data-read={item.view} href={url('concepts/'+item.slug)}>{item.title} ↗</a>)}
+    <a href={url('lab/spatial-hearing')}>独立调节 ITD 和 ILD →</a>
+    <a href={url('lab/virtual-speech-in-noise')}>噪声下言语感知实验室 →</a>
+    <a href={url('lab/virtual-listening-effort')+'#dual'}>边听数字边判断箭头方向 →</a>
+    <a href={url('lab/virtual-bimodal-bilateral-ci')+'#shadow'}>观察头影对两侧输入的影响 →</a>
+  </div></div>
+  <p class="as-foot">本页仅供教学。浏览器、耳机和系统音效会改变听感，结果不能用于听力评估。刷新页面会清空实验记录。</p>
+  <p id="as-license">普通话录音改编自 <a href="https://github.com/hugolpz/audio-cmn">Audio-CMN</a>（2015），Chen Wang、Yue Tan、Nicolas Vion、Hugo Pierre Lopez。
+    <a href={folder+'LICENSE.txt'}>CC BY-SA 4.0 署名与处理说明 ↗</a></p>
+</div>
+<script>import '../../scripts/spatial-hearing';</script>
+</BaseLayout>

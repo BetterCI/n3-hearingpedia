@@ -137,8 +137,9 @@ export function vocode(
   lo: number,
   hi: number,
   shift: number,
+  carrierSeed = 7,
 ) {
-  const rng = random(7),
+  const rng = random(carrierSeed),
     y = new Float32Array(x.length),
     envelopes: Float32Array[] = [];
   for (const { env, l, h } of bank(x, m, hz, lo, hi)) {

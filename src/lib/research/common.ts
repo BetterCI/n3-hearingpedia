@@ -12,6 +12,7 @@ export type Params = number[];
 export interface Series {
   name: string;
   data: ArrayLike<number>;
+  points?: boolean;
 }
 export interface Chart {
   title: string;

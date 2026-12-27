@@ -1,0 +1,34 @@
+---
+import { getCollection } from 'astro:content';
+import { clinicLinks } from '../data/clinic-links';
+import { learningPaths } from '../data/paths';
+import { knowledgeRelations, relationTypes } from '../data/relations';
+const articles = (await getCollection('concepts')).map(({data})=>({
+  slug:data.slug, title:data.title, english:data.english, aliases:data.aliases, summary:data.summary, references:data.references.length,
+  reviewed:['reviewed','stable'].includes(data.status)
+}));
+const slugs=new Set(articles.map(a=>a.slug));
+for(const station of clinicLinks) for(const topic of station.topics) {
+  if(!slugs.has(topic.slug))throw new Error('Unknown clinic topic '+topic.slug);
+}
+const book = {
+  articles, clinicLinks, relations:knowledgeRelations, types:relationTypes,
+  paths:learningPaths.map(({id,title,slugs})=>({id,title,slugs}))
+};
+---
+<script is:inline id="clinic-catalog" type="application/json" set:html={JSON.stringify(book).replaceAll('<','\\u003c')}></script>
+<dialog id="clinic-book" aria-label="见习手册">
+  <header>
+    <button data-book-tab="knowledge" aria-pressed="true">随身知识库</button>
+    <button data-book-tab="tasks" aria-pressed="false">任务与笔记</button>
+    <button id="clinic-close" aria-label="关闭见习手册">×</button>
+  </header>
+  <div id="clinic-book-body">
+    <div id="clinic-knowledge">
+      <input type="search" id="clinic-search" autocomplete="off" placeholder={'搜索 '+articles.length+' 个词条，支持英文和别名'} aria-label="搜索听力知识库" />
+      <div id="clinic-results"></div>
+      <section id="clinic-entry"></section>
+    </div>
+    <section id="clinic-journal" hidden></section>
+  </div>
+</dialog>

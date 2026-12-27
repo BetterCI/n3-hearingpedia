@@ -1,0 +1,148 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { speechInNoise as lab } from '../../data/research-labs';
+import { noises, phases, protocols } from '../../lib/speech-in-noise';
+import { url, asset } from '../../lib/paths';
+import '../../styles/scene.css';
+import '../../styles/speech-in-noise.css';
+const folder = asset('audio/speech-in-noise/');
+const modes = [['listen','试听设置'], ['real','本人实验'], ['demo','模拟被试'], ['report','数据分析'], ['method','实验方法']];
+const icons = [
+  'M4 14V10M8 18V6M12 21V3M16 16V8M20 14V10',
+  'M2 8h3l2-5 4 10 3-8 3 5h5M2 17h5l2-2 3 5 4-6 3 3h3',
+  'M3 2v19h19M6 17C16 17 9 5 21 5',
+  'M2 5h4v6h4v4h4V9h4v4h4',
+  'M2 8q2-7 5 0t5 0 5 0 5 0M2 16q2 7 5 0t5 0 5 0 5 0',
+];
+---
+<BaseLayout title={lab.title+' · Labs'} description={lab.intro}>
+<div id="sin" class="container asa" data-audio={folder+'mandarin.wav'}>
+  <header>
+    <nav aria-label="实验导航"><a href={url('lab')+'#basic-research'}>← 基础听觉研究</a><span>/</span><a href={url('concepts/speech-intelligibility')}>言语可懂度 ↗</a></nav>
+    <div class="as-line"><h1>{lab.title}</h1><span class="as-caution">请戴立体声耳机，先调低音量</span></div>
+  </header>
+  <noscript>请启用 JavaScript 以播放录音和记录作答。</noscript>
+  <div class="as-frame">
+    <nav class="as-scenarios" aria-label="实验任务">
+      <div class="as-line"><h2>实验任务</h2><span>05</span></div>
+      {Object.entries(protocols).map(([id,[title]],i)=><a href={'#'+id} id={id} data-task={id} aria-current={i===0?'page':undefined}>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d={icons[i]}/></svg><span>{title}</span><small>0{i+1}</small>
+      </a>)}
+    </nav>
+    <div class="as-main">
+      <nav class="as-modes" aria-label="实验模式">
+        {modes.map(([id,title],i)=><button data-pane={id} aria-pressed={i===0?'true':'false'}>{title}</button>)}
+      </nav>
+      <div class="as-heading"><span id="as-index">01</span><h2 id="sn-question">{protocols.fixed[1]}</h2></div>
+      <p id="as-status" hidden role="alert"></p>
+      <section id="sn-listen">
+        <div class="as-work">
+          <div class="as-monitor">
+            <div class="as-line"><strong>三元组 · 左耳输入</strong><div class="as-legend"><span>目标语音</span><span>背景声</span></div></div>
+            <div class="as-plot">
+              <canvas id="sn-wave" role="img" aria-label="三段目标词与连续背景声的波形，共 3.76 秒"></canvas>
+              <i id="as-cursor" hidden></i>
+            </div>
+            <div class="as-line" id="as-readings"><span id="sn-level"></span><span id="sn-phase-label"></span></div>
+            <div class="as-transport">
+              <button id="as-play" class="as-primary" disabled aria-pressed="false">载入录音</button>
+              <div class="as-bar"><i id="as-elapsed"></i></div><output id="as-time">0.00 / 3.76 s</output>
+              <button id="sn-shuffle">换一组</button>
+            </div>
+          </div>
+          <div class="as-controls">
+            <div class="as-line"><h3>刺激参数</h3><button class="as-link" id="sn-reset">复位</button></div>
+            <div id="as-knobs">
+              <label id="zodiac">普通话材料<select id="sn-set"><option value="digits">数字 · 0–9</option><option value="zodiac">生肖 · 十二生肖</option></select></label>
+              <label>背景声<select id="sn-noise">{Object.entries(noises).map(([id,title])=><option value={id}>{title}</option>)}</select></label>
+              <label>双耳条件<select id="sn-phase">{Object.entries(phases).map(([id,title])=><option value={id}>{title}</option>)}</select></label>
+              <label><span class="as-line"><span id="sn-level-title">信噪比</span><output id="sn-db" for="sn-snr">-6 dB</output></span>
+                <input id="sn-snr" type="range" min="-16" max="8" step="1" value="-6" aria-labelledby="sn-level-title"/>
+              </label>
+            </div>
+          </div>
+        </div>
+        <div class="as-line as-isolate">
+          <div><span>试听</span><div class="as-toggle"><button data-layer="mix" aria-pressed="true">混合</button><button data-layer="speech" aria-pressed="false">只听目标</button><button data-layer="masker" aria-pressed="false">只听背景</button></div></div>
+          <button class="as-primary" data-go="real">开始听辨 →</button>
+        </div>
+        <div class="as-note"><h3>试一试</h3><p id="sn-guide"></p></div>
+        <p class="as-foot" id="sn-extra"></p>
+      </section>
+      <section class="as-panel" id="sn-design" hidden>
+        <h3 id="sn-plan-title"></h3><p id="sn-plan"></p>
+        <div class="as-line"><b id="sn-setup"></b><button class="as-link" data-go="listen">修改刺激参数</button></div>
+        <div class="as-form">
+          <label id="sn-repeats-label">每个条件的组数<select id="sn-repeats">{[2,4,6,10,20].map(n=><option selected={n===6}>{n}</option>)}</select></label>
+          <label>随机种子<input id="sn-seed" type="number" min="1" max="999999" step="1" value="2026" required /></label>
+          <button class="as-link" id="sn-random">换一个种子</button>
+        </div>
+        <div id="sn-check">
+          <div class="as-toggle"><button data-ear="0">试听左耳</button><button data-ear="1">试听右耳</button><span role="status" id="sn-ears"></span></div>
+          <label id="sn-confirm-label"><input id="sn-confirm" type="checkbox"/> 已确认声音分居左右，设备未开启单声道混音</label>
+        </div>
+        <div class="as-note"><h3 id="sn-count"></h3><p id="sn-rule"></p></div>
+        <p id="sn-existing" hidden></p>
+        <div class="as-actions"><button class="as-primary" id="sn-resume" hidden>继续上轮</button><button class="as-primary" id="sn-start">开始实验</button></div>
+      </section>
+      <section class="as-panel" id="sn-trial" hidden>
+        <div class="as-line"><h3 id="sn-progress"></h3><button class="as-link" id="sn-end">暂停并查看记录</button></div>
+        <progress id="sn-bar" aria-label="已完成组数" value="0" max="6"></progress>
+        <div class="as-blind">
+          <strong id="sn-prompt" role="status"></strong>
+          <div id="sn-picks" aria-live="polite" aria-label="已选答案"></div>
+          <div id="sn-pad"></div>
+          <div class="as-toggle"><button id="sn-undo">退一格</button><button class="as-primary" id="sn-next">播放本组</button></div>
+        </div>
+        <div class="as-line sn-submit">
+          <label>估计听清了几项
+            <select id="sn-rating"><option value="">选填</option>{[0,1,2,3].map(n=><option value={n}>{n} 项</option>)}</select>
+          </label>
+          <button class="as-primary" id="sn-submit" disabled>提交本组</button>
+        </div>
+        <p>按顺序选择三项，可重复。数字材料支持数字键，退格键撤销。提交后才记录，暂停或离开本任务后须重听未提交的一组。</p>
+      </section>
+      <section class="as-panel" id="sn-report" hidden>
+        <div class="as-line"><h3>本任务结果</h3><div class="as-toggle"><button data-source="real">本人作答</button><button data-source="demo">模拟数据</button></div></div>
+        <div id="sn-summary"></div>
+        <div class="as-actions"><button id="sn-export">导出逐组 CSV ↓</button><button class="as-primary" id="sn-again"></button>
+          <a href={asset('code/labs/analyse_speech_in_noise.py')} download>下载 Python 复算脚本 ↓</a>
+        </div>
+      </section>
+      <section class="as-panel" id="sn-method" hidden>
+        <h3>从听辨到计分</h3>
+        <p>每组独立抽取三个数字或生肖名，允许重复。每个词占 1.12 秒，前后各留 0.20 秒纯背景声。逐词计分要求位置正确，整组计分要求三项全对。自评只和同一批填过自评的作答比较。</p>
+        <p>数字信噪比为 20 log₁₀(语音 RMS / 背景 RMS)，两者均取中间 3.36 秒，含词间停顿。混音前按信噪比分配两路能量，左右声道共同限峰。试听中拆分声部沿用同一增益。数值不代表耳边声压级。</p>
+        <details open><summary>三种背景声与双耳条件</summary>
+          <p>稳态背景为一阶低通滤波的高斯噪声。调幅背景使用同一噪声加 4 Hz 正弦调制，深度 90%。多人语声取两位朗读者的词段各两路，随机错开并叠加。</p>
+          <p>同相时左右耳均为噪声加目标。反相时右耳改为噪声减目标。请用立体声耳机，关闭单声道合并和空间音效。左右声道检查依赖本人确认，无法验证设备实际相位。</p>
+        </details>
+        <details><summary>自适应阶梯与双耳可懂度级差</summary>
+          <p>每条阶梯从选定的信噪比开始，整组答对下降，答错上升。与上一次实际移动方向相反时记一次转折。初始步长 4 dB，从第二个转折点起改用 2 dB，范围 −24 至 +16 dB。每条阶梯在第六次转折或第 24 组后结束。</p>
+          <p>以最后四个转折点的平均信噪比估计整组 50% 识别阈值。转折不足六次时不估计。双耳任务中，BILD = 同相 SRT − 反相 SRT。两条阶梯均达到转折要求后才计算差值。</p>
+        </details>
+        <details><summary>曲线拟合与模拟被试</summary>
+          <p>对五档信噪比的整组答对数做二项 Logistic 拟合。50% 点在观测范围内、尺度在 0.5 至 10 dB 内按 0.1 dB 网格搜索。每档至少两组，观察比例须从低于一半升到高于一半。中点触及范围边界或尺度达到上限时只画观察点。模型未校正猜测率，短练习只作描述。</p>
+          <p>模拟被试逐项独立作答。直接认对的概率为 1 / (1 + exp((中心值 − SNR) / 3))，其余随机猜测。稳态、调幅、语声的中心值依次设为 −10、−13、−8 dB，反相时再减 4 dB。这些数值是人为设定的教学假设。</p>
+        </details>
+        <details><summary>教学版本与研究文献</summary>
+          <p>生肖材料用于理解封闭集合与三元组评分。本站自选录音、噪声、步进规则和相位配置，未使用标准化 ZIN 测试材料或临床常模。</p>
+          <div class="as-actions"><a href="https://pubmed.ncbi.nlm.nih.gov/38062570/">生肖噪声测试研究 ↗</a><a href="https://pubmed.ncbi.nlm.nih.gov/41680979/">反相版本研究 ↗</a></div>
+        </details>
+      </section>
+      <div class="as-links"><div>
+        {lab.readings.map(r=><a href={url('concepts/'+r.slug)} data-read={r.view}>{r.title} ↗</a>)}
+        <a href={url('lab/virtual-speech-audiometry')+'#noise'}>虚拟言语测听室 →</a>
+        <a href={url('lab/virtual-spatial-hearing')+'#release'}>改变背景声方向再听三元组 →</a>
+        <a href={url('lab/virtual-listening-effort')+'#rating'}>听对同样多的数字，感觉一样费力吗？ →</a>
+      </div></div>
+      <p class="as-foot">仅供教学，不能用于听力筛查或诊断。每个任务分别保留最近一轮本人和模拟记录，刷新前请导出。</p>
+      <p id="as-license">录音改编自 <a href="https://github.com/hugolpz/audio-cmn">Audio-CMN</a>（2015），Chen Wang、Yue Tan、Nicolas Vion、Hugo Pierre Lopez。
+        <a href={folder+'LICENSE.txt'}>CC BY-SA 4.0 署名与处理说明 ↗</a></p>
+    </div>
+  </div>
+</div>
+<script>
+  import '../../scripts/speech-in-noise';
+</script>
+</BaseLayout>

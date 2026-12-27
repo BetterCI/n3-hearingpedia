@@ -143,7 +143,7 @@ export function plot(parent: HTMLElement, c: Chart, dark = false) {
       'stroke-linejoin': 'round',
       'stroke-dasharray': j === 1 && c.lines.length > 1 ? '6 3' : 'none',
     });
-    if (c.points || c.x.length < 12)
+    if (l.points ?? (c.points || c.x.length < 12))
       c.x.forEach((v, i) => {
         const a = l.data[i];
         if (!Number.isFinite(a)) return;

@@ -1,0 +1,455 @@
+#clinic-stage {
+  position: relative;
+  aspect-ratio: 1586/992;
+  overflow: hidden;
+  background: #f2e7d7;
+  border-radius: 21px;
+  container-type: inline-size;
+  user-select: none;
+  cursor: crosshair;
+  isolation: isolate;
+  box-shadow: 0 7px 22px #44342110;
+  scroll-margin-bottom: 75px;
+}
+#clinic-stage:focus-visible {
+  outline: 3px solid #5c9c8d;
+  outline-offset: 3px;
+}
+#clinic-stage > img,
+#clinic-route {
+  pointer-events: none;
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+#clinic-route {
+  position: absolute;
+  inset: 0;
+}
+#clinic-intern {
+  pointer-events: none;
+  position: absolute;
+  width: 9%;
+  min-width: 43px;
+  height: auto;
+  transform: translate(-50%, -91%);
+  z-index: 2;
+}
+#hospital .walk-pin .clinic-face {
+  width: clamp(28px, 6.5cqw, 58px);
+}
+#hospital .walk-pin[data-goal] .clinic-face {
+  box-shadow:
+    0 0 0 3px white,
+    0 0 0 6px #d68027;
+}
+#hospital .walk-pin[data-goal] .clinic-tag {
+  background: #93450f;
+  color: white;
+}
+#hospital .walk-pin[data-near] .clinic-face {
+  box-shadow:
+    0 0 0 3px white,
+    0 0 0 6px var(--sea);
+}
+#hospital .walk-pin[data-near] .clinic-tag {
+  background: var(--sea);
+  color: white;
+}
+.walk-label {
+  position: absolute;
+  top: 99%;
+  white-space: nowrap;
+  background: #193b3df5;
+  color: #fff;
+  border-radius: 7px;
+  font-size: clamp(10px, 1.45cqw, 14px);
+  padding: 3px 8px;
+}
+.walk-controls,
+.walk-buttons,
+.clinic-return,
+.book-row,
+#clinic-topics,
+#clinic-book header {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.walk-controls {
+  margin-top: 12px;
+  gap: 9px;
+}
+#hospital .walk-controls button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  border: 1px solid var(--edge);
+  background: white;
+  color: var(--sea);
+  font-weight: 600;
+  min-height: 46px;
+  border-radius: 12px;
+  font-size: 14px;
+  padding: 8px 12px;
+  flex: 1;
+}
+#hospital .walk-controls #clinic-interact {
+  background: var(--sea);
+  color: #fff;
+  flex: 2;
+}
+#hospital .walk-controls button:is(:hover, [aria-pressed='true']) {
+  background: #dcf1eb;
+}
+#hospital .walk-controls #clinic-interact:hover {
+  background: #0c5045;
+}
+#hospital kbd {
+  font: 600 12px/1.6 var(--font);
+  display: inline-block;
+  padding: 1px 6px;
+  min-width: 22px;
+  text-align: center;
+  background: #eff3f4;
+  color: #33565b;
+  border: 1px solid #d6e1e3;
+  border-bottom-width: 2px;
+  border-radius: 5px;
+}
+.walk-stick {
+  display: none;
+  border-radius: 50%;
+  width: 77px;
+  height: 77px;
+  touch-action: none;
+  user-select: none;
+  background: radial-gradient(circle, #d5e9e6, #edf6f5);
+  border: 1px solid #b9d5ce;
+  box-shadow: inset 0 2px 8px #00332312;
+  place-items: center;
+}
+.walk-stick span {
+  pointer-events: none;
+  width: 33px;
+  height: 33px;
+  border-radius: 50%;
+  background: linear-gradient(#489a86, #196455);
+  box-shadow: 0 3px 6px #184c4536;
+}
+.walk-track {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 5px;
+}
+.walk-track i {
+  background: #e4eeef;
+  height: 5px;
+  border-radius: 8px;
+}
+.walk-track .current {
+  background: #eca954;
+}
+.walk-track .checked {
+  background: #238674;
+}
+#clinic-goal .clinic-profile {
+  margin: 6px 0 16px;
+}
+#clinic-goal .clinic-profile p {
+  margin-bottom: 5px;
+}
+#clinic-goal-text {
+  font-size: 16px;
+  line-height: 1.85;
+}
+#clinic-guide .clinic-location b {
+  font-size: 16px;
+  color: var(--sea);
+}
+#clinic-guide h3 {
+  font-size: 15px;
+}
+.walk-buttons {
+  margin: 4px 0 auto;
+}
+.walk-buttons button {
+  flex: auto;
+}
+#hospital #clinic-question {
+  display: grid;
+  gap: 5px;
+  width: 100%;
+  border-radius: 12px;
+  background: #f0f8f5;
+  color: var(--deep);
+  font-size: 14px;
+  padding: 13px 15px;
+  text-align: left;
+}
+#clinic-question b {
+  font-size: 12px;
+  color: var(--sea);
+}
+#hospital #clinic-question:hover {
+  background: #e3f1ed;
+}
+#hospital .spoken-term {
+  color: var(--sea);
+  display: inline;
+  line-height: inherit;
+  font-weight: 600;
+  text-decoration: underline dotted;
+  text-underline-offset: 4px;
+}
+#hospital .spoken-term:hover {
+  background: var(--soft);
+}
+#clinic-directions,
+#clinic-directory {
+  border-top: 1px solid var(--edge);
+  padding-top: 16px;
+}
+#clinic-directions p {
+  color: var(--dim);
+  font-size: 13px;
+  line-height: 1.85;
+  margin-top: 8px;
+}
+#hospital #clinic-directory button {
+  width: 100%;
+  display: flex;
+  justify-content: space-between;
+  color: var(--sea);
+  font-size: 14px;
+  padding: 6px 0;
+}
+#clinic-directory button:hover {
+  text-decoration: underline;
+}
+.clinic-return {
+  justify-content: space-between;
+}
+#hospital #clinic-leave {
+  color: var(--sea);
+  font-weight: 600;
+  font-size: 14px;
+  padding: 7px 0;
+}
+#clinic-topics {
+  grid-column: 1/-1;
+  gap: 6px;
+  border-top: 1px solid var(--edge);
+  padding-top: 12px;
+  font-size: 12px;
+}
+#clinic-topics b {
+  color: var(--dim);
+  margin-right: 3px;
+}
+#hospital #clinic-topics button,
+#hospital .book-row button,
+#hospital .book-back {
+  font-size: 13px;
+  color: #165b53;
+  background: #eaf5f2;
+  border-radius: 7px;
+  padding: 5px 8px;
+}
+#hospital #clinic-topics button:hover,
+#hospital .book-row button:hover {
+  background: #d3ede5;
+}
+.clinic-return {
+  grid-column: 1/-1;
+}
+#clinic-book {
+  width: min(660px, 95vw);
+  max-height: 88dvh;
+  overflow: hidden;
+  border: none;
+  border-radius: 22px;
+  padding: 0;
+  color: var(--deep);
+  box-shadow: 0 15px 66px #163b3d36;
+}
+#clinic-book::backdrop {
+  background: #11282673;
+}
+#clinic-book header {
+  padding: 12px 21px;
+  border-bottom: 1px solid var(--edge);
+  background: #f4f8f7;
+}
+#hospital #clinic-book header button {
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--dim);
+  padding: 10px 12px;
+  border-radius: 9px;
+}
+#hospital #clinic-book header button[aria-pressed='true'] {
+  color: white;
+  background: var(--sea);
+}
+#hospital #clinic-book #clinic-close {
+  font-size: 23px;
+  margin-left: auto;
+  padding: 0 8px;
+}
+#clinic-book-body {
+  padding: 20px 25px 26px;
+  max-height: calc(88dvh - 69px);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+#clinic-book h2 {
+  margin: 14px 0 4px;
+  font-size: 23px;
+}
+#clinic-book h3 {
+  margin: 22px 0 8px;
+  font-size: 16px;
+}
+#clinic-book small {
+  color: var(--dim);
+  font-size: 13px;
+  display: block;
+}
+#clinic-book p {
+  margin: 11px 0;
+  font-size: 15px;
+  line-height: 1.8;
+}
+#clinic-book a {
+  color: var(--sea);
+  font-size: 13px;
+}
+#clinic-book .book-row {
+  gap: 8px 14px;
+  margin-block: 8px;
+}
+#clinic-search {
+  display: block;
+  width: 100%;
+  border: 1px solid #b9d1ca;
+  padding: 10px 14px;
+  border-radius: 11px;
+  font-size: 16px;
+  margin-bottom: 12px;
+}
+#hospital .book-edge {
+  display: block;
+  text-align: left;
+  width: 100%;
+  font-size: 14px;
+  color: var(--sea);
+  font-weight: 600;
+  border-bottom: 1px solid #e2ece9;
+  padding: 10px 3px;
+}
+#hospital .book-edge:hover {
+  background: #edf8f5;
+}
+#clinic-book .book-edge small {
+  font-weight: 400;
+  line-height: 1.6;
+  margin-top: 4px;
+}
+@media (pointer: coarse), (max-width: 600px) {
+  .walk-stick {
+    display: grid;
+  }
+  #hospital .walk-controls button {
+    gap: 2px;
+    padding: 7px;
+    font-size: 13px;
+    min-height: 44px;
+  }
+  #hospital .walk-controls kbd {
+    display: none;
+  }
+}
+@media (max-width: 900px) {
+  #clinic-guide {
+    display: flex;
+  }
+  #clinic-guide > * {
+    width: 100%;
+  }
+  #clinic-guide .clinic-profile {
+    margin: 0 0 8px;
+  }
+  #clinic-goal-text {
+    font-size: 14px;
+  }
+  .clinic-return {
+    grid-column: 1/-1;
+  }
+}
+@media (max-width: 600px) {
+  #hospital .clinic-modes button {
+    padding-inline: 3px;
+  }
+  #clinic-stage {
+    border-radius: 16px;
+  }
+  #hospital .walk-pin .clinic-face {
+    width: clamp(27px, 8.2cqw, 37px);
+  }
+  #clinic-stage .walk-pin .clinic-tag {
+    font-size: 10px;
+    padding: 1px 5px;
+  }
+  #hospital .walk-pin[data-goal] .clinic-face {
+    box-shadow:
+      0 0 0 2px #fff,
+      0 0 0 4px #d68027;
+  }
+  #hospital .walk-pin[data-near] .clinic-face {
+    box-shadow:
+      0 0 0 2px #fff,
+      0 0 0 4px var(--sea);
+  }
+  .walk-label {
+    top: 85%;
+    padding: 2px 4px;
+    font-size: 10px;
+  }
+  .walk-pin[data-walk='chen'] .walk-label {
+    left: 4px;
+  }
+  .walk-pin[data-walk='li'] .walk-label {
+    right: 2px;
+  }
+  .walk-pin[data-walk='zhou'] .walk-label,
+  .walk-pin[data-walk='xiaolu'] .walk-label {
+    top: 80%;
+  }
+  .walk-controls {
+    gap: 5px;
+    margin: 7px 0 0;
+  }
+  #hospital .walk-controls button {
+    padding: 4px 3px;
+    min-width: 36px;
+  }
+  #hospital .walk-controls #clinic-interact {
+    flex: 2.8;
+  }
+  #clinic-book header {
+    gap: 4px;
+    padding: 9px;
+  }
+  #hospital #clinic-book header button {
+    padding: 9px 6px;
+  }
+  #clinic-book-body {
+    padding: 12px 16px 22px;
+  }
+  #clinic-directions {
+    display: none;
+  }
+}

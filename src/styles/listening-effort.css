@@ -1,0 +1,476 @@
+.le-tabs {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 5px;
+  padding: 5px;
+  background: #e9ecf5;
+  border-radius: 13px;
+  margin: 19px 0;
+}
+.le-tabs a {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+  text-align: center;
+  font-weight: 550;
+  font-size: 15px;
+  color: #505874;
+  padding: 10px 2px;
+  border-radius: 9px;
+  scroll-margin-top: 300px;
+}
+.le-tabs a[aria-current] {
+  color: #5640a2;
+  background: white;
+  box-shadow: 0 2px 6px #1c224014;
+  text-decoration: none;
+}
+.le-tabs a:hover {
+  color: #5640a2;
+}
+.le-tabs small {
+  font:
+    12px ui-monospace,
+    monospace;
+  opacity: 0.72;
+}
+.le-head {
+  margin-bottom: 15px;
+}
+#effort .as-work {
+  grid-template-columns: minmax(0, 1.84fr) minmax(310px, 1fr);
+}
+#effort .as-monitor {
+  justify-content: space-between;
+  gap: 16px;
+  font-size: 13px;
+  color: #c4d4ee;
+}
+#effort .as-monitor strong {
+  color: white;
+  font-size: 16px;
+}
+#effort .as-monitor button {
+  color: white;
+  background: #ffffff0b;
+  border-color: #ffffff50;
+  touch-action: manipulation;
+}
+#effort .as-monitor button:hover:enabled,
+#effort .as-monitor button[aria-pressed='true'] {
+  background: #324765;
+  border-color: #9ff8e4;
+}
+.le-legend,
+.le-legend span {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  font-size: 13px;
+}
+.le-legend {
+  gap: 17px;
+}
+.le-legend span:before {
+  content: '';
+  height: 8px;
+  width: 8px;
+  border-radius: 50%;
+  background: var(--mint);
+}
+.le-legend span + span:before {
+  background: var(--apricot);
+}
+.le-waves {
+  display: grid;
+  gap: 13px;
+  flex: 1;
+}
+.le-track {
+  display: grid;
+  grid-template-columns: 97px minmax(0, 1fr);
+  gap: 18px;
+  align-items: center;
+}
+.le-track + .le-track {
+  padding-top: 13px;
+  border-top: 1px solid #ffffff1e;
+}
+#effort .le-play {
+  display: grid;
+  gap: 3px;
+  font-size: 13px;
+  padding: 8px 0;
+  border-radius: 11px;
+  line-height: 1.4;
+}
+.le-play b {
+  font-size: 20px;
+}
+.le-icon {
+  color: var(--mint);
+  font-size: 13px;
+  margin-top: 3px;
+}
+.le-wave {
+  position: relative;
+  height: 100%;
+  min-height: 113px;
+}
+.le-wave canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.le-wave i {
+  position: absolute;
+  top: 0;
+  bottom: 17px;
+  width: 2px;
+  background: white;
+  box-shadow: 0 0 5px white;
+}
+.le-words {
+  font-size: 21px;
+  letter-spacing: 4px;
+  line-height: 1.3;
+  font-weight: bold;
+  color: var(--mint);
+}
+#effort .as-controls {
+  gap: 16px;
+  justify-content: space-between;
+  font-size: 14px;
+}
+#effort .as-controls label {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+#effort .as-controls input[type='range'] {
+  margin-top: 6px;
+}
+#effort :is(select, input[type='number']) {
+  appearance: auto;
+  width: 100%;
+  min-width: 0;
+  background: white;
+  border: 1px solid #d4d8e7;
+  color: #393e53;
+  font-size: 14px;
+  border-radius: 8px;
+  padding: 8px 10px;
+}
+#effort .le-select {
+  justify-content: space-between;
+}
+#effort .le-select select {
+  width: 61%;
+}
+#effort .le-design {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+#effort .le-design label {
+  display: grid;
+  min-width: 0;
+}
+#effort .le-design button {
+  padding: 9px 4px;
+}
+#effort .as-note,
+#le-pupil-output {
+  grid-column: 1/-1;
+}
+#le-count,
+#le-existing {
+  font-size: 13px;
+  color: var(--sub);
+  margin: 10px 0;
+}
+#le-existing {
+  color: #995216;
+}
+#le-resume,
+#le-go {
+  width: 100%;
+}
+#le-resume {
+  margin-bottom: 8px;
+}
+#le-start-listen small {
+  display: block;
+  text-align: center;
+  color: var(--sub);
+  margin-top: 5px;
+}
+#le-instructions ol {
+  counter-reset: step;
+  display: grid;
+  gap: 22px;
+  list-style: none;
+  margin: 0;
+  padding: 5px 0;
+  font-size: 16px;
+  line-height: 1.7;
+  color: #eff5ff;
+}
+#le-instructions li {
+  display: flex;
+  align-items: baseline;
+  gap: 12px;
+}
+#le-instructions li:before {
+  counter-increment: step;
+  content: counter(step);
+  font:
+    600 14px/28px ui-monospace,
+    monospace;
+  text-align: center;
+  color: var(--mint);
+  background: #71efcf18;
+  flex: 0 0 28px;
+  border-radius: 50%;
+}
+#le-instructions .as-toggle {
+  gap: 12px;
+}
+#effort #le-practice,
+#effort #le-play {
+  background: var(--mint);
+  color: #102740;
+  border-color: transparent;
+  padding: 10px 22px;
+  font-size: 15px;
+}
+#effort #le-practice:hover,
+#effort #le-play:hover {
+  background: #abf7e6;
+}
+#le-trial {
+  max-width: 840px;
+  margin: auto;
+  scroll-margin-top: 85px;
+}
+#effort #le-stage {
+  align-items: center;
+  text-align: center;
+  margin: 12px 0;
+  gap: 10px;
+  scroll-margin-top: 78px;
+  padding: 22px 14px;
+}
+#le-rule {
+  color: #fff;
+  font-size: 17px;
+  font-weight: 600;
+}
+#le-symbol {
+  color: var(--mint);
+  font: 600 54px/1.25 system-ui;
+  height: 70px;
+  letter-spacing: 0.07em;
+}
+#le-arrows {
+  display: flex;
+  gap: 14px;
+  width: min(100%, 340px);
+}
+#le-arrows button {
+  flex: 1;
+  font-size: 18px;
+  padding: 12px;
+}
+#le-hint {
+  min-height: 22px;
+}
+#le-response {
+  max-width: 610px;
+  margin: 20px auto 0;
+  text-align: center;
+}
+.le-numbers,
+#le-scale > div:first-of-type {
+  display: grid;
+  grid-template-columns: repeat(6, 1fr);
+  gap: 6px;
+}
+#le-response button {
+  padding: 9px 1px;
+  font-size: 16px;
+  touch-action: manipulation;
+}
+#le-response [data-key='?'] {
+  font-size: 14px;
+}
+#le-scale {
+  margin-top: 19px;
+}
+#le-scale > div:first-of-type {
+  grid-template-columns: repeat(11, 1fr);
+  margin: 10px 0 4px;
+}
+#le-scale .as-line {
+  font-size: 12px;
+  color: var(--sub);
+}
+#le-submit {
+  width: 100%;
+  margin-top: 16px;
+}
+#le-plot {
+  display: block;
+  width: 100%;
+  min-height: 315px;
+  flex: 1 0 315px;
+}
+#le-output .as-note {
+  margin: 12px 0;
+  line-height: 1.8;
+}
+#le-output .as-note span {
+  display: block;
+}
+#le-report,
+#le-lab,
+#le-methods {
+  scroll-margin-top: 90px;
+}
+#le-methods a {
+  color: var(--violet);
+  font-size: 13px;
+}
+.le-chart-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 340px), 1fr));
+  gap: 14px;
+  margin: 12px 0;
+}
+.le-chart {
+  background: #f6f7fc;
+  border: 1px solid #e7eaf4;
+  border-radius: 12px;
+  padding: 16px;
+}
+.le-bar {
+  display: grid;
+  grid-template-columns: 70px 1fr 77px;
+  align-items: center;
+  gap: 8px;
+  font-size: 13px;
+  margin-top: 12px;
+}
+.le-bar b {
+  text-align: right;
+}
+.le-bar div,
+.le-bar i {
+  display: block;
+  height: 10px;
+  border-radius: 5px;
+  background: #e3e7f0;
+}
+.le-bar i {
+  background: #526583;
+}
+.le-bar [data-color='A'] {
+  background: #158071;
+}
+.le-bar [data-color='B'] {
+  background: #7754b9;
+}
+@media (max-width: 830px) {
+  #effort .as-work {
+    grid-template-columns: 1fr;
+  }
+  .le-tabs small {
+    display: none;
+  }
+  .le-tabs a {
+    font-size: 14px;
+  }
+  #le-instructions ol {
+    font-size: 15px;
+    gap: 14px;
+  }
+}
+@media (max-width: 560px) {
+  .le-tabs {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 3px;
+    margin: 14px 0;
+  }
+  .le-tabs a {
+    flex: 1 0 29%;
+    padding: 8px 0;
+    font-size: 13px;
+  }
+  .le-head h2 {
+    width: 100%;
+  }
+  #effort .as-monitor {
+    padding: 14px 12px;
+    gap: 12px;
+  }
+  #effort .as-monitor strong {
+    font-size: 14px;
+  }
+  .le-track {
+    grid-template-columns: 68px minmax(0, 1fr);
+    gap: 9px;
+  }
+  .le-legend {
+    gap: 10px;
+  }
+  .le-legend span {
+    font-size: 12px;
+  }
+  .le-wave {
+    min-height: 98px;
+  }
+  .le-play b {
+    font-size: 17px;
+  }
+  .le-words {
+    font-size: 18px;
+    letter-spacing: 2px;
+  }
+  #le-trial {
+    padding: 10px;
+  }
+  #le-stage #le-symbol {
+    font-size: 42px;
+    height: 54px;
+  }
+  .le-numbers {
+    grid-template-columns: repeat(5, 1fr);
+  }
+  .le-numbers button:nth-last-child(2) {
+    grid-column: span 3;
+  }
+  .le-numbers button:last-child {
+    grid-column: span 2;
+  }
+  #le-scale > div:first-of-type {
+    grid-template-columns: repeat(6, 1fr);
+  }
+  #le-response button {
+    padding: 8px 0;
+  }
+  #le-response {
+    margin-top: 8px;
+  }
+  #le-scale {
+    margin-top: 12px;
+  }
+  .le-chart {
+    padding: 11px;
+  }
+  .le-bar {
+    gap: 4px;
+  }
+}

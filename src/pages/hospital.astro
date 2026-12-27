@@ -1,0 +1,119 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { asset, url } from '../lib/paths';
+import { people, roster, rounds } from '../data/hospital';
+import '../styles/hospital.css';
+import '../styles/clinic-walk.css';
+import '../styles/clinic-rooms.css';
+import ClinicWalk from '../components/ClinicWalk.astro';
+import ClinicBook from '../components/ClinicBook.astro';
+
+const first = people.zhao;
+const cast = asset('images/teaching-clinic/cast.png');
+---
+<BaseLayout title="虚拟听力与平衡中心" description="走进虚拟耳鼻咽喉医院，和晓璐一起见习。从一张茶楼座位图出发，跟随听力团队完成一次模拟复诊。">
+  <div id="hospital" class="container" style={'--cast:url("' + cast + '")'}>
+    <header class="clinic-intro">
+      <div>
+        <div class="clinic-path"><a href={url('lab')}>听觉实验室</a><span>/</span> n³ 虚拟耳鼻咽喉医院</div>
+        <h1>听力与平衡中心</h1>
+      </div>
+      <div class="clinic-modes" role="group" aria-label="体验模式">
+        <button data-mode="walk" aria-pressed="false">行走见习</button>
+        <button data-mode="visit" aria-pressed="true">自由探访</button>
+        <button data-mode="story" aria-pressed="false">今日见习</button>
+      </div>
+    </header>
+    <div class="clinic-floor">
+      <ClinicWalk />
+      <div class="clinic-map" role="group" aria-label="中心地图，点头像自由探访" hidden>
+        <img src={asset('images/teaching-clinic/atrium.png')} width="1586" height="992" alt="阳光中庭环绕着听力检查、儿童听力、助听器验配及平衡检查室，接待台在正前方。" loading="lazy" />
+        {roster.map(key => {
+          const person = people[key];
+          return (
+            <button class="clinic-pin" data-person={key} style={'left:' + person.x + '%;top:' + person.y + '%'}
+              aria-label={'探访' + person.name + '，' + person.room} title={person.room + ' · ' + person.name} aria-pressed={key === 'zhao' ? 'true' : 'false'}>
+              <span class="clinic-face" data-tile={person.tile}></span>
+              <span class="clinic-tag">{person.name}</span>
+            </button>
+          );
+        })}
+        <span class="clinic-hint">点头像，去找他们聊聊</span>
+      </div>
+      <section class="clinic-desk" aria-label="对话和见习任务">
+        <div class="clinic-location">
+          <span class="clinic-room">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M20 10c0 5.4-8 12-8 12S4 15.4 4 10a8 8 0 1 1 16 0Z"/><circle cx="12" cy="10" r="2.6"/></svg>
+            <span id="clinic-room">{first.room}</span>
+          </span>
+          <span id="clinic-count"></span>
+        </div>
+        <div class="clinic-profile">
+          <span class="clinic-face" id="clinic-portrait" data-tile={first.tile}></span>
+          <div><h2 id="clinic-name">{first.name}</h2><p id="clinic-role">{first.role}</p></div>
+        </div>
+        <div class="clinic-conversation" aria-live="polite" aria-atomic="true">
+          <h3 id="clinic-chapter" hidden></h3>
+          <p id="clinic-line">{first.lines[0]}</p>
+          <p id="clinic-feedback" hidden></p>
+        </div>
+        <div id="clinic-clues" role="group" aria-label="选择赵老师桌上的一张图">
+          <button data-clue="1" aria-pressed="false">
+            <svg viewBox="0 0 132 51" aria-hidden="true" fill="none" stroke="#91602e" stroke-width="1.5">
+              <ellipse cx="65" cy="26" rx="32" ry="14" fill="#f5dfb9"/>
+              <path d="M43 38 84 12" stroke-dasharray="3 3"/>
+              <circle cx="43" cy="38" r="6" fill="#33786a" stroke="white"/>
+              <circle cx="84" cy="12" r="6" fill="#bf7144" stroke="white"/>
+              <path d="M12 23q-6 3-4 12h17q2-9-4-12zM14 20h5M24 26l8-4-6 9M8 25q-10-1-1 7M4 38h25"/>
+              <g stroke="none" font-size="11" fill="#744620"><text x="52" y="48">周叔</text><text x="94" y="15">孙女</text></g>
+            </svg>
+            茶楼座位图
+          </button>
+          <button data-clue="2" aria-pressed="false">
+            <svg viewBox="0 0 132 51" fill="none" aria-hidden="true">
+              <path stroke="#c4dcd8" d="M7 8h118M7 25h118M7 42h118M7 4v43M37 4v43M67 4v43M97 4v43M125 4v43"/>
+              <path stroke="#956332" stroke-width="2" stroke-dasharray="4 3" d="M7 34Q32 32 52 20T85 12T125 32"/>
+              <path stroke="#136457" stroke-width="2.5" d="M7 39Q25 36 35 30T61 21T83 16T101 23T125 39"/>
+            </svg>
+            真耳曲线示意
+          </button>
+        </div>
+        <div id="clinic-actions"></div>
+        <div id="clinic-topics" aria-label="当前工位的相关词条"></div>
+        <div class="clinic-return">
+        <a class="clinic-exercise" id="clinic-lab" href={url('lab/' + first.lab)} target="_blank" rel="noopener">去做{first.exercise}实验 ↗</a>
+          <button id="clinic-leave" hidden>返回行走</button>
+        </div>
+      </section>
+    </div>
+    <ClinicBook />
+    <section class="clinic-episode" aria-label="见习故事">
+      <span class="clinic-face" data-tile="7" role="img" aria-label="儿童听力室的耳机兔"></span>
+      <div>
+        <h2>今日见习 · 谁来买单？</h2>
+        <p id="clinic-invite">周叔把「加茶」听成了「结账」。跟晓璐跑 {rounds.length} 站，找出茶楼里的线索。</p>
+      </div>
+      <button id="clinic-start" class="clinic-primary">开始见习 →</button>
+    </section>
+    <section class="clinic-team" aria-labelledby="clinic-roster">
+      <h2 id="clinic-roster">今天在中心遇见的人</h2>
+      <div class="clinic-directory">
+        {roster.map(key => (
+          <button data-person={key} aria-pressed={key === 'zhao' ? 'true' : 'false'}>
+            <span class="clinic-face" data-tile={people[key].tile}></span>
+            <span><b>{people[key].name}</b><small>{people[key].role}</small></span>
+          </button>
+        ))}
+      </div>
+    </section>
+    <section id="clinic-notes" aria-label="见习交班单" hidden>
+      <h2>见习交班单</h2>
+      <ol>{rounds.map(step => <li><strong>{people[step.who].name}</strong><span>{step.note}</span><small></small></li>)}</ol>
+    </section>
+    <noscript>请启用 JavaScript 以探访角色和体验见习故事。</noscript>
+    <p class="clinic-disclaimer">角色为卡通演绎，病例、对白与空间布局均属虚构，仅供教学，不代表任何实际机构或个人的意见。<a href={url('lab/virtual-vestibular')}>前往平衡检查实验室 →</a></p>
+  </div>
+  <script>
+    import '../scripts/hospital';
+  </script>
+</BaseLayout>

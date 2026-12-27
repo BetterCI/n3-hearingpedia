@@ -173,4 +173,70 @@ export const eeg = {
   color: '#9acbff',
   icon: 'M10 61L36 63L53 50L60 64L84 57L112 84L135 14L150 106L180 47L208 59L220 54L233 73L245 59L267 62L276 49L290 65L310 56L330 62',
 };
-export const researchLabs = [tones, models, attention, music, eeg];
+export const speechInNoise = {
+  id: 'virtual-speech-in-noise',
+  title: '虚拟噪声下言语感知实验室',
+  intro: '听普通话数字和生肖三元组，比较三种背景声，追踪识别阈值与双耳可懂度级差。',
+  readings: [
+    { slug: 'speech-intelligibility', title: '言语可懂度', view: 'fixed' },
+    { slug: 'zodiac-in-noise', title: '生肖噪声测试', view: 'zodiac' },
+    { slug: 'masking', title: '掩蔽', view: 'maskers' },
+    { slug: 'psychometric-function', title: '心理测量函数', view: 'curve' },
+    { slug: 'speech-reception-threshold', title: '言语接收阈', view: 'srt' },
+    { slug: 'speech-audiometry', title: '言语测听', view: 'srt' },
+    { slug: 'binaural-intelligibility-level-difference', title: '双耳可懂度级差', view: 'bild' },
+    { slug: 'confusion-matrix', title: '混淆矩阵', view: 'fixed' },
+  ],
+  color: '#76ead3',
+  icon: 'M8 60H18L23 43L28 77L34 25L40 91L47 39L53 75L61 50L68 63H123L130 29L137 88L144 14L150 101L156 37L162 76L168 44L174 69L179 57H230L236 39L242 81L248 24L254 92L260 44L266 72L273 51L280 60H332',
+};
+export const spatialLab = {
+  id: 'virtual-spatial-hearing',
+  title: '虚拟双耳与空间听觉实验室',
+  intro: '拖动声源、转动头部，拆开双耳时间差与声级差，再隐藏声源，画出自己的定位误差。',
+  readings: [
+    { slug: 'spatial-hearing', title: '空间听觉', view: 'field' },
+    { slug: 'interaural-time-difference', title: '双耳时间差', view: 'cues' },
+    { slug: 'interaural-level-difference', title: '双耳声级差', view: 'cues' },
+    { slug: 'active-auditory-sensing', title: '听觉主动感知', view: 'turn' },
+    { slug: 'binaural-integration', title: '双耳整合', view: 'bands' },
+    { slug: 'masking', title: '掩蔽', view: 'release' },
+    { slug: 'speech-intelligibility', title: '言语可懂度', view: 'release' },
+    { slug: 'binaural-hearing', title: '双耳听觉', view: 'locate' },
+  ],
+  color: '#86e7fa',
+  icon: 'M26 52C26 0 314 0 314 52S26 104 26 52M79 52C79 21 261 21 261 52S79 83 79 52M170 52L267 20M166 52a4 4 0 1 0 8 0a4 4 0 1 0 -8 0M260 20a7 7 0 1 0 14 0a7 7 0 1 0 -14 0',
+};
+export const effortLab = {
+  id: 'virtual-listening-effort',
+  title: '虚拟听觉努力实验室',
+  intro: '听普通话数字，给费力感打分，同时做方向判断，再比较识别、反应时间和回忆成绩。',
+  readings: [
+    { slug: 'listening-effort', title: '听觉努力', view: 'rating' },
+    { slug: 'auditory-attention', title: '听觉注意', view: 'dual' },
+    { slug: 'speech-intelligibility', title: '言语可懂度', view: 'listen' },
+    { slug: 'masking', title: '掩蔽', view: 'listen' },
+    { slug: 'psychology', title: '心理学', view: 'recall' },
+  ],
+  color: '#ffc798',
+  icon: 'M8 87H57C88 87 91 28 127 28S174 87 239 87H330M8 91H86C113 91 128 11 172 11S236 91 330 91',
+};
+export const bilateralLab = {
+  id: 'virtual-bimodal-bilateral-ci',
+  title: '虚拟双模与双侧人工耳蜗实验室',
+  intro: '切换单耳、双模和双侧人工耳蜗，比较低频补充、跨耳频带、处理延迟和侧方噪声。',
+  readings: [
+    { slug: 'cochlear-implant', title: '人工耳蜗', view: 'compare' },
+    { slug: 'cochlear-implant-sound-perception', title: '人工耳蜗声音感知', view: 'compare' },
+    { slug: 'hearing-aid', title: '助听器', view: 'acoustic' },
+    { slug: 'vocoder', title: '声码器', view: 'mapping' },
+    { slug: 'tonotopy', title: '频位映射关系', view: 'mapping' },
+    { slug: 'interaural-time-difference', title: '双耳时间差', view: 'timing' },
+    { slug: 'interaural-level-difference', title: '双耳声级差', view: 'timing' },
+    { slug: 'spatial-hearing', title: '空间听觉', view: 'shadow' },
+    { slug: 'binaural-integration', title: '双耳整合', view: 'test' },
+  ],
+  color: '#8de6da',
+  icon: 'M10 56H35L40 35L46 77L52 24L59 89L67 44L73 64H111Q137 62 150 37L165 12M111 62Q136 64 151 85L165 103M330 56H295L290 42L284 71L277 28L271 79L264 36L257 56H229Q204 55 190 34L176 12M229 55Q203 59 190 83L176 103',
+};
+export const researchLabs = [tones, speechInNoise, spatialLab, effortLab, bilateralLab, models, attention, music, eeg];

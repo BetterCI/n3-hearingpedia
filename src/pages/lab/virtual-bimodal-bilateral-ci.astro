@@ -1,0 +1,146 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { bilateralLab as lab } from '../../data/research-labs';
+import { lessons,paths,sets } from '../../lib/bimodal-ci';
+import { noises } from '../../lib/speech-in-noise';
+import { url,asset } from '../../lib/paths';
+import '../../styles/scene.css';
+import '../../styles/bimodal-ci.css';
+const folder=asset('audio/speech-in-noise/');
+const knobs=[
+ ['cutoff','右侧低通上限',250,1800,50],
+ ['shift','右 CI 合成带偏移',-6,6,1],
+ ['delay','附加延迟 · 右减左',-12,12,.25],
+ ['balance','相对电平 · 右减左',-12,12,1],
+ ['snr','正前方基准信噪比',-16,6,1],
+ ['angle','噪声方位',-90,90,5],
+] as const;
+---
+<BaseLayout title={lab.title+' · Labs'} description={lab.intro}>
+<div class="container asa" id="bici" data-bank={folder+'mandarin.wav'}>
+  <header>
+    <nav aria-label="实验导航"><a href={url('lab')+'#basic-research'}>← 基础听觉研究</a><span>/</span><a href={url('concepts/cochlear-implant')}>人工耳蜗 ↗</a></nav>
+    <div class="as-line"><h1>{lab.title}</h1>
+      <div class="as-toggle"><span>先调低音量，戴立体声耳机</span><button data-ear="0">左耳试听</button><button data-ear="1">右耳试听</button></div>
+    </div>
+  </header>
+  <noscript>请启用 JavaScript 来播放声音和记录作答。</noscript>
+  <nav class="bc-tabs" aria-label="实验模块">
+    {Object.entries(lessons).map(([id,[title]],i)=><a href={'#'+id} data-lesson={id} id={id} aria-current={i===0?'page':undefined}><small>0{i+1}</small>{title}</a>)}
+  </nav>
+  <div class="as-line bc-title">
+    <h2 id="bc-question">{lessons.compare[1]}</h2>
+    <div class="as-toggle"><button id="bc-setup" aria-pressed="true">参数探索</button><button id="bc-records" hidden>实验记录</button><button id="bc-method">方法说明</button></div>
+  </div>
+  <p id="as-status" role="alert" hidden></p>
+  <div class="as-work" id="bc-work">
+    <section class="as-monitor">
+      <div class="as-line bc-top">
+        <div class="as-toggle"><button id="bc-play" disabled>载入录音</button><button id="bc-change">换一组 ↻</button></div>
+        <div class="as-toggle"><strong id="bc-digits">• • •</strong><button id="bc-reveal">显示数字</button></div>
+      </div>
+      <div class="bc-paths">
+        {Object.entries(paths).map(([id,[name,left,right]])=><button data-path={id} aria-pressed={id==='bimodal'?'true':'false'}>
+          <b>{name}</b><span><i class:list={{off:left==='静音'}}>左 {left}</i><i class:list={{off:right==='静音'}}>右 {right}</i></span>
+        </button>)}
+      </div>
+      <div class="as-line bc-legend"><strong id="bc-chart-name">双耳输出频谱</strong>
+        <div class="as-toggle" id="bc-views"><button id="bc-special">示意图</button><button id="bc-spectrum">输出频谱</button></div>
+        <div class="as-toggle" id="bc-zoom"><button id="bc-wide">全频</button><button id="bc-low">低频放大</button></div>
+      </div>
+      <div class="bc-plot">
+        <canvas id="bc-graph" role="img" aria-label="两耳信号"></canvas><i id="bc-cursor" hidden></i>
+      </div>
+      <div class="as-line bc-under"><span id="bc-caption"></span><span id="bc-time">0.00 s</span></div>
+    </section>
+    <section class="as-controls">
+      <div class="as-line"><h3 id="bc-control-name">听音设置</h3><button class="as-link" id="bc-reset">恢复默认</button></div>
+      <div class="bc-selects">
+        <label id="bc-bands-box">CI 通道数<select id="bc-bands">{[4,6,8,12,16].map(n=><option>{n}</option>)}</select></label>
+        <label id="bc-noise-box">背景声<select id="bc-noise"><option value="quiet">安静</option>{Object.entries(noises).map(([id,name])=><option value={id}>{name}</option>)}</select></label>
+      </div>
+      {knobs.map(([id,name,min,max,step])=><div class="bc-knob" id={'bc-'+id+'-box'}>
+        <div class="as-line"><label for={'bc-'+id}>{name}</label><output for={'bc-'+id} id={'bc-out-'+id}></output></div>
+        <input id={'bc-'+id} type="range" {min} {max} {step}/>
+      </div>)}
+      <div id="bc-presets" class="as-toggle"></div>
+      <div id="bc-route-info"></div>
+      <button id="bc-take" class="as-primary">带入数字听辨 →</button>
+    </section>
+    <div class="as-note"><h3>试一试</h3><span id="bc-guide"></span></div>
+  </div>
+  <section id="bc-design" class="as-panel" hidden>
+    <div class="as-line"><h3>选择对照条件</h3><button class="as-link" id="bc-edit">调整试听参数 →</button></div>
+    <p id="bc-plan"></p>
+    <div class="as-form">
+      <label>装置组合<select id="bc-set">{Object.entries(sets).map(([id,v])=><option value={id}>{v}</option>)}</select></label>
+      <label>每种条件组数<select id="bc-rounds">{[1,2,4,6,10].map(n=><option selected={n===2}>{n}</option>)}</select></label>
+      <label>随机种子<input id="bc-seed" type="number" min="1" max="999999" value="2026" required /></label>
+      <button id="bc-random">更换种子</button>
+    </div>
+    <div class="as-note"><h3 id="bc-count"></h3><span>每组只播放一次。按顺序选择三个数字，可以重复。听不清的位置选“不确定”。完成后再查看条件和答案。</span></div>
+    <p><label><input type="checkbox" id="bc-confirm"/> 我已用上方左右耳试听确认声道，设备未开启单声道混音。</label></p>
+    <div id="bc-check"></div><p id="bc-existing" hidden></p>
+    <div class="as-actions">
+      <button id="bc-resume" class="as-primary" hidden>继续上轮</button><button id="bc-start" class="as-primary">开始本人实验</button><button id="bc-demo">生成等概率模拟数据</button>
+    </div>
+    <p>模拟数据给四种条件相同的单字正确概率。多换几次随机种子，观察少量试次能产生多大的差异。</p>
+  </section>
+  <section id="bc-trial" class="as-panel" hidden>
+    <div class="as-line"><h3 id="bc-step"></h3><button id="bc-pause">暂停</button></div>
+    <progress id="bc-progress" aria-label="实验进度"></progress>
+    <div class="as-monitor"><span id="bc-instruction" role="status"></span><strong id="bc-answer">_ _ _</strong><button id="bc-listen" disabled>正在准备</button></div>
+    <div id="bc-entry" hidden>
+      <div class="bc-keys">{'1234567890?'.split('').map(d=><button data-digit={d}>{d==='?'?'不确定':d}</button>)}<button id="bc-undo">退格</button></div>
+      <button id="bc-submit" class="as-primary" disabled>提交回答</button>
+    </div>
+  </section>
+  <section id="bc-report" class="as-panel" hidden>
+    <div class="as-line"><h3 id="bc-report-name">数字听辨</h3>
+      <div class="as-toggle"><button data-source="real">本人作答</button><button data-source="demo">模拟数据</button></div>
+    </div>
+    <p id="bc-description"></p><div id="bc-output"></div>
+    <div class="as-actions"><button id="bc-export" class="as-primary">导出逐组 CSV ↓</button><button id="bc-back">回到设置</button><a href={asset('code/labs/analyse_bimodal.py')} download>下载 Python 复算脚本 ↓</a></div>
+  </section>
+  <section id="bc-methods" class="as-panel" hidden>
+    <h3>读懂这组声学模拟</h3>
+    <p>左耳固定为人工耳蜗（CI）声码器，右耳可听低频声学信号或另一台声码器。双模指一耳 CI、对侧助听器，双侧 CI 指两耳都用 CI。双模与同一耳的电声联合刺激（EAS）要分开理解。</p>
+    <details open><summary>装置与录音</summary>
+      <p>输入为 16 kHz 普通话数字三元组。CI 通路按 200–5,000 Hz 等对数分带，提取全波整流并经两级 160 Hz 低通的包络，调制带限噪声。左右载波使用独立固定种子。同一输入下切换通路时，各路从相同时刻继续，使用短淡化减少切换声。</p>
+      <p>显示的是输出声音的短时频谱，采用 256 点 Hann 窗。两耳共用色标，颜色越亮，相应时频区域的能量越高。声码器未模拟电脉冲、神经接口和听觉适应，不能还原植入者的主观听感。</p>
+      <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC10994674/">声码器研究方法综述 ↗</a>
+    </details>
+    <details><summary>低频声学补充</summary>
+      <p>右侧助听器通路用 97 点对称低通滤波器近似保留的低频声学信息。上限表示滤波器设计频率，有过渡带。低频放大只显示 0–2,000 Hz，不改变播放信号。虚线表示低通上限。未模拟听力图、真实助听器增益、压缩及可听性。</p>
+      <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC3283905/">双模语音感知与低通声学线索 ↗</a>
+    </details>
+    <details><summary>频带与位置</summary>
+      <p>两侧分析频带一致，只把右侧合成频带边界乘以 2 的“半音数 ÷ 12”次方。连线追踪相同分析带的两侧合成中心，代表声学模型中的频率关系。不能把半音偏移直接换算成电极编号、插入深度或融合范围。</p>
+      <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC3799729/">跨耳刺激位置、融合与侧化研究 ↗</a>
+    </details>
+    <details><summary>处理延迟和相对电平</summary>
+      <p>延迟和电平都按右减左表示。正延迟只给右路加前导静音，负延迟只给左路加。延迟指额外加入的时间差，不包含滤波本身的影响。此处讨论设备处理差异，不能用它推断声源的实际方位。</p>
+      <p>各条通路先将整段有效值匹配到 0.014，再衰减相对较弱的一路。所有通路共用峰值保护，采样峰值不超过满幅的 20%。原始输入仅作电平匹配与保护，不施加附加延迟和相对电平。数字幅度相同不保证听感等响。</p>
+      <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC6484236/">双模设备处理延迟与定位研究 ↗</a>
+    </details>
+    <details><summary>侧方噪声和头影</summary>
+      <p>正前方为 0°，向右为正。语音保持正前方，近噪声侧的输入信噪比等于基准值。远侧仅将背景声衰减 12 × |sin θ| dB，按三段数字时窗内的有效值计算，包含词间停顿。所有处理均在混合后进行。</p>
+      <p>此处是宽带、单一声级差的教学假设，未模拟频率依赖头影、混响和传播时差。图中给出装置处理前的信噪比，不能当作声码器输出信噪比或双耳去掩蔽量。</p>
+    </details>
+    <details><summary>作答设计和计分</summary>
+      <p>每轮将所选条件各呈现一次，顺序由种子打乱，整场不重复三元组。条件名称在作答阶段隐藏，但音色和耳别可能暴露条件。逐字按位置计分，整组要求三个数字全对。不确定按错误计。比较值以各条件逐字正确率减去单侧 CI 逐字正确率，单位为百分点。</p>
+      <p>模拟作答对每个数字以 75% 概率直接答对，否则从另外九个数字中等概率选一个。结果与装置、信噪比和个人情况无关。本页的对照不能估计临床获益或用于选择装置。</p>
+    </details>
+    <div class="as-actions"><button id="bc-close">返回实验</button></div>
+  </section>
+  <div class="as-links"><div>
+    {lab.readings.map(r=><a href={url('concepts/'+r.slug)}>{r.title} ↗</a>)}
+    <a href={url('lab/bilateral-ci')}>双侧通道与时序 →</a><a href={url('lab/virtual-ci-mapping')}>虚拟人工耳蜗调机室 →</a>
+    <a href={url('lab/virtual-spatial-hearing')+'#release'}>空间去掩蔽 →</a><a href={url('lab/virtual-listening-effort')+'#dual'}>听觉努力 →</a>
+  </div></div>
+  <p class="as-foot">仅供教学，声音未经个体校准。每种通路均为简化的声学示意。本人及模拟记录各保留最近一轮，重做或刷新前请导出。</p>
+  <p id="as-license">普通话录音改编自 <a href="https://github.com/hugolpz/audio-cmn">Audio-CMN</a>（2015），Chen Wang、Yue Tan、Nicolas Vion、Hugo Pierre Lopez。
+    <a href={folder+'LICENSE.txt'}>CC BY-SA 4.0 署名与处理说明 ↗</a></p>
+</div>
+<script>import '../../scripts/bimodal-ci';</script>
+</BaseLayout>

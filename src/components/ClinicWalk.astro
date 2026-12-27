@@ -1,0 +1,83 @@
+---
+import { people, roster, rounds } from '../data/hospital';
+import { desks } from '../lib/clinic-floor';
+import { asset } from '../lib/paths';
+---
+<section id="clinic-walk" aria-label="行走地图和操作" hidden>
+  <div id="clinic-stage" tabindex="0" aria-label="见习行走区。方向键或 WASD 移动。E 对话或操作仪器。F 进出诊室。M 看地图。Tab 查任务。Esc 返回。" aria-keyshortcuts="ArrowLeft ArrowUp ArrowRight ArrowDown E F M Tab Escape">
+    <img width="1586" height="992" src={asset('images/teaching-clinic/floor.png')} alt="中央花树四周有七个工位，入口在正下方。" />
+    <div id="clinic-interior" hidden>
+      {[1,2].map(sheet=><img alt="" src={asset('images/teaching-clinic/rooms-'+sheet+'.png')} width="1586" height="992" loading="lazy" hidden/>)}
+    </div>
+    <svg id="clinic-route" viewBox="0 0 1000 625" aria-hidden="true">
+      <polyline fill="none" stroke="#168572" stroke-width="6" stroke-dasharray="1 14" stroke-linecap="round"/>
+      <ellipse rx="25" ry="10" fill="#ffeebd85" stroke="#c57a19" stroke-width="3"/>
+    </svg>
+    {roster.map(key => (
+      <button class="walk-pin clinic-pin" data-walk={key}
+        style={'left:'+desks[key].pin[0]/10+'%;top:'+desks[key].pin[1]/6.25+'%'}
+        title={'走到'+people[key].room} aria-label={'走到'+people[key].name+'旁边'}>
+        <span class="clinic-face" data-tile={people[key].tile}></span>
+        <span class="clinic-tag">{people[key].name}</span>
+        <span class="walk-label" hidden>{people[key].room}</span>
+      </button>
+    ))}
+    <div id="clinic-machines" hidden>
+      {[0,1].map(i=><button data-machine={i}><span></span></button>)}
+      <button id="clinic-door">↓ 回中庭</button>
+    </div>
+    <canvas id="clinic-intern" width="200" height="264" aria-hidden="true"></canvas>
+  </div>
+  <div class="walk-controls">
+    <div class="walk-stick" aria-hidden="true"><span></span></div>
+    <button id="clinic-interact" class="clinic-primary"><kbd>E</kbd> <span>对话</span></button>
+    <button id="clinic-enter"><kbd>F</kbd> <span>进诊室</span></button>
+    <button id="clinic-map-toggle" aria-pressed="false"><kbd>M</kbd> 地图</button>
+    <button id="clinic-tasks"><kbd>Tab</kbd> 任务</button>
+    <button id="clinic-lookup"><kbd>K</kbd> 词条</button>
+  </div>
+</section>
+<section id="clinic-guide" class="clinic-desk" aria-label="见习指引" hidden>
+  <div class="clinic-location"><b>听力中心实习日记</b><span id="clinic-progress"></span></div>
+  <div class="walk-track" aria-hidden="true">{rounds.map(()=> <i></i>)}</div>
+  <section id="clinic-goal" aria-live="polite">
+    <div class="clinic-profile">
+      <span class="clinic-face" id="clinic-goal-face"></span>
+      <div><p id="clinic-goal-room"></p><h2 id="clinic-goal-name"></h2></div>
+    </div>
+    <p id="clinic-goal-text"></p>
+  </section>
+  <div class="walk-buttons">
+    <button id="clinic-question"><b>带着问题查词条 →</b><span></span></button>
+    <button id="clinic-go-lab" class="clinic-secondary"></button>
+  </div>
+  <div id="clinic-directions">
+    <h3>操作指南</h3>
+    <p><kbd>WASD</kbd> 或方向键移动，按住 <kbd>Shift</kbd> 快走。也可以点地面或头像自动前往。</p>
+    <p>靠近按 <kbd>F</kbd> 进诊室，<kbd>E</kbd> 交谈或操作仪器，<kbd>Esc</kbd> 返回。</p>
+  </div>
+  <div id="clinic-directory" hidden>
+    <h3>选择目的地</h3>
+    {roster.map(key=><button data-route={key}><span>{people[key].room}</span>{people[key].name} →</button>)}
+  </div>
+</section>
+<section id="clinic-inside" class="clinic-desk" hidden aria-label="诊室仪器">
+  <div class="clinic-location"><b id="clinic-suite"></b><span id="clinic-used"></span></div>
+  <p id="clinic-prompt" aria-live="polite"></p>
+  <div class="suite-devices">
+    {[0,1].map(i=><button data-device={i}><strong></strong><span></span></button>)}
+  </div>
+  <div class="suite-links">
+    <button id="clinic-room-term" class="clinic-secondary">相关词条</button>
+    <button id="clinic-annex" class="clinic-secondary">前往前庭功能检查室 →</button>
+  </div>
+  <p class="suite-tip">走到仪器旁按 E，或点仪器自动走过去操作。关闭实验室后回到原位。</p>
+</section>
+<dialog id="clinic-lab-view" aria-labelledby="clinic-device-title">
+  <header>
+    <div><b id="clinic-device-title"></b><small id="clinic-device-task"></small></div>
+    <button id="clinic-device-topic">查词条</button>
+    <button id="clinic-lab-close" class="clinic-primary">返回诊室 ×</button>
+  </header>
+  <div id="clinic-monitor"></div>
+</dialog>
