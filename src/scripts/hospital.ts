@@ -5,8 +5,10 @@ import { createWalker, directions } from './clinic-walk';
 import { fieldBook } from './clinic-book';
 import { rooms, type RoomKey, type Instrument } from '../data/clinic-rooms';
 import { instrumentView } from './clinic-lab';
+import { initClinicScreen } from './clinic-screen';
 
 const root = document.querySelector<HTMLElement>('#hospital')!;
+const exitScreen = initClinicScreen();
 const get = (id: string) => root.querySelector<HTMLElement>('#clinic-' + id)!;
 const actions = get('actions');
 const desk = get('room').closest<HTMLElement>('.clinic-desk')!;
@@ -18,6 +20,7 @@ const clues = root.querySelectorAll<HTMLButtonElement>('[data-clue]');
 const notes = get('notes');
 const intro = get('invite').textContent;
 const walk = root.querySelector<HTMLButtonElement>('[data-mode=walk]')!;
+const touch = matchMedia('(pointer: coarse), (max-width: 600px)');
 const original = root.querySelector<HTMLElement>('.clinic-map')!;
 const params = new URLSearchParams(location.search);
 const at = roster.find((key) => key === params.get('at'));
@@ -119,6 +122,7 @@ function summary() {
     item.classList.toggle('revised', !correct);
   });
   action('查看交班单 ↓', () => {
+    exitScreen();
     notes.focus({ preventScroll: true });
     notes.scrollIntoView({ block: 'start' });
   });
@@ -237,9 +241,13 @@ function render(moveFocus = true) {
 
   book.annotate(key);
   if (moveFocus && !desk.hidden) {
+    desk.scrollTop = 0;
     const box = desk.getBoundingClientRect();
-    if (box.top < 85 || box.bottom > window.innerHeight) desk.scrollIntoView({ block: 'nearest' });
-    actions.querySelector('button')!.focus({ preventScroll: true });
+    if (!document.documentElement.classList.contains('clinic-screen') &&
+        (box.top < 85 || box.bottom > window.innerHeight)) desk.scrollIntoView({ block: 'nearest' });
+    const firstAction = actions.querySelector('button')!;
+    firstAction.focus({ preventScroll: true });
+    if (firstAction.getBoundingClientRect().bottom > box.bottom) firstAction.scrollIntoView({block:'nearest'});
   }
 }
 
@@ -250,8 +258,8 @@ function showRoom(key: RoomKey) {
   get('suite').textContent = room.title;
   get('used').textContent = '已操作 ' + room.devices.filter((d) => used.has(d)).length + ' / 2';
   get('prompt').textContent = nearby
-    ? '已到达' + nearby.name + '。按 E 打开操作界面。'
-    : '这里有两台仪器。选一台走过去，或用方向键靠近。';
+    ? '已到达' + nearby.name + (touch.matches ? '。点仪器开始操作。' : '。按 E 打开操作界面。')
+    : '这里有两台仪器。选一台走过去，或' + (touch.matches ? '拖动摇杆' : '用方向键') + '靠近。';
   get('interact').querySelector('kbd')!.textContent = 'E';
   get('interact').querySelector('span')!.textContent = nearby ? '操作' + nearby.name : '前往左侧仪器';
   get('enter').querySelector('span')!.textContent = '回中庭';
@@ -295,13 +303,13 @@ function updateGuide() {
     : near && near !== goal
       ? '可以在这里聊聊、查词条或做实验。当前任务在' + next.room + '，找' + next.name + '继续。'
       : near
-        ? '按 E 和' + person.name + '聊聊，完成「' + rounds[step].title + '」。'
+        ? (touch.matches ? '点交谈按钮和' : '按 E 和') + person.name + '聊聊，完成「' + rounds[step].title + '」。'
         : (step === 0
             ? '你是今天报到的听力实习生。周叔的一顿早茶，怎么成了全桌的账单？'
             : '下一站 · ' + rounds[step].title + '。') +
           '沿虚线走到' +
           person.name +
-          '身边，按 E 对话。';
+          (touch.matches ? '身边，点交谈按钮对话。' : '身边，按 E 对话。');
   const label = near ? '与' + person.name + '交谈' : done ? '查看交班单' : '走到' + next.name + '身边';
   get('interact').querySelector('kbd')!.textContent = talking ? 'Esc' : 'E';
   get('interact').querySelector('span')!.textContent = talking ? '返回行走' : label;
@@ -315,6 +323,7 @@ function mapLabels(open: boolean) {
   get('map-toggle').setAttribute('aria-pressed', String(open));
   get('directory').hidden = !open;
   get('directions').hidden = open;
+  get('guide').scrollTop = open ? get('directory').offsetTop - get('guide').offsetTop : 0;
   root.querySelectorAll<HTMLElement>('.walk-label').forEach((el) => (el.hidden = !open));
 }
 function leaveConversation() {
@@ -471,6 +480,7 @@ window.addEventListener('keydown', (e) => {
     else if (talking || mapOpen) exitDialog();
     else {
       walker.halt();
+      if (document.documentElement.classList.contains('clinic-screen')) exitScreen();
       walker.stage.blur();
       walk.focus({ preventScroll: true });
     }

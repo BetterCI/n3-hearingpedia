@@ -77,6 +77,11 @@ export function instrumentView(
     document.getElementById('clinic-device-topic')!.onclick = () => topic(device.topic);
     modal.showModal();
     const frame = document.createElement('iframe');
+    const loading = document.createElement('div');
+    loading.className = 'clinic-loading';
+    loading.setAttribute('role', 'status');
+    loading.textContent = '正在启动' + device.name + '…';
+    frame.style.visibility = 'hidden';
     frame.name = 'clinic-instrument';
     frame.title = device.name + ' · 虚拟实验室';
     const base = offline ? (blob = localDocument(device.lab)) : url('lab/' + device.lab);
@@ -94,6 +99,8 @@ export function instrumentView(
       );
     }
     frame.addEventListener('load', () => {
+      loading.remove();
+      frame.style.visibility = 'visible';
       frame.focus({ preventScroll: true });
       if (offline) return;
       const doc = frame.contentDocument;
@@ -122,7 +129,7 @@ export function instrumentView(
       };
       for (const name of ['click', 'input', 'change']) doc.addEventListener(name, used, true);
     });
-    mount.replaceChildren(frame);
+    mount.replaceChildren(loading, frame);
   }
   return { show, dismiss };
 }

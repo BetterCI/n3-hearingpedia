@@ -148,7 +148,8 @@ export function createWalker(start: Person | undefined, changed: (key: Person | 
   function focus() {
     stage.focus({ preventScroll: true });
     const b = stage.getBoundingClientRect();
-    if (b.top < 82 || b.bottom > window.innerHeight) stage.scrollIntoView({ block: 'nearest' });
+    if (!document.documentElement.classList.contains('clinic-screen') &&
+        (b.top < 82 || b.bottom > window.innerHeight)) stage.scrollIntoView({ block: 'nearest' });
   }
   function go(target: Point, arrived?: () => void) {
     halt();

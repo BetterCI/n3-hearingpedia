@@ -6,6 +6,7 @@ import NavIcon from '../components/NavIcon.astro';
 import {exploreLinks} from '../data/navigation';
 import ConceptCard from '../components/ConceptCard.astro';
 import DailySound from '../components/DailySound.astro';
+import ClinicWelcome from '../components/ClinicWelcome.astro';
 import FeaturedFilms from '../components/FeaturedFilms.astro';
 import {lessons} from '../lib/film-lessons';
 import {ciCases} from '../data/ci-cases';
@@ -67,6 +68,7 @@ const featured = homepageFeaturedSlugs.map(slug => {
         <ReferenceLinks home />
       </div>
       <DailySound />
+      <ClinicWelcome />
       <nav class="doors" aria-label="开始探索">
         {exploreLinks.filter(item=>doors[item.path]).map(item=><a href={url(item.path)}>
           <NavIcon path={item.icon}/>
@@ -112,7 +114,7 @@ const featured = homepageFeaturedSlugs.map(slug => {
 </BaseLayout>
 <style>
   .lead .hero-search button{background:#443963;color:white;min-height:40px;padding-inline:18px}.lead .hero-search button:hover{background:#5a4881}
-  .welcome{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));align-items:center;gap:32px clamp(30px,5vw,74px);padding:42px 0 0}
+  .welcome{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));align-items:center;gap:22px clamp(30px,5vw,74px);padding:30px 0 0}
   .lead{min-width:0}.lead h1{font-size:clamp(40px,4.5vw,62px);letter-spacing:-.055em;margin:14px 0 15px}
   .lead p{color:#585972;font-size:16px;line-height:1.95}.lead .eyebrow{font-size:13px;letter-spacing:.16em}.lead .eyebrow:before{display:none}
   .lead .hero-search{border-color:#d6d3e7;box-shadow:0 5px 20px #37295908}

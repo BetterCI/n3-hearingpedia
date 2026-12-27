@@ -5,6 +5,7 @@ import { people, roster, rounds } from '../data/hospital';
 import '../styles/hospital.css';
 import '../styles/clinic-walk.css';
 import '../styles/clinic-rooms.css';
+import '../styles/clinic-screen.css';
 import ClinicWalk from '../components/ClinicWalk.astro';
 import ClinicBook from '../components/ClinicBook.astro';
 
@@ -12,17 +13,30 @@ const first = people.zhao;
 const cast = asset('images/teaching-clinic/cast.png');
 ---
 <BaseLayout title="虚拟听力与平衡中心" description="走进虚拟耳鼻咽喉医院，和晓璐一起见习。从一张茶楼座位图出发，跟随听力团队完成一次模拟复诊。">
+  <script is:inline slot="head">document.documentElement.classList.add('clinic-screen')</script>
   <div id="hospital" class="container" style={'--cast:url("' + cast + '")'}>
     <header class="clinic-intro">
-      <div>
+      <div class="clinic-heading">
+        <a class="clinic-home" href={url()} target="_top" aria-label="返回首页" title="返回首页">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="m3 10 9-7 9 7v10H15v-7H9v7H3Z"/></svg>
+          <span>首页</span>
+        </a>
         <div class="clinic-path"><a href={url('lab')}>听觉实验室</a><span>/</span> n³ 虚拟耳鼻咽喉医院</div>
         <h1>听力与平衡中心</h1>
+        <small>教学模拟</small>
       </div>
       <div class="clinic-modes" role="group" aria-label="体验模式">
         <button data-mode="walk" aria-pressed="false">行走见习</button>
         <button data-mode="visit" aria-pressed="true">自由探访</button>
         <button data-mode="story" aria-pressed="false">今日见习</button>
       </div>
+      <button type="button" id="clinic-screen-toggle" aria-pressed="true">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M9 3v6H3m18 0h-6V3M3 15h6v6m6 0v-6h6"/>
+          <path d="M3 9V3h6m6 0h6v6M3 15v6h6m6 0h6v-6"/>
+        </svg>
+        <span>退出全屏</span>
+      </button>
     </header>
     <div class="clinic-floor">
       <ClinicWalk />
