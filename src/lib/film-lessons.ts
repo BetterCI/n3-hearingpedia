@@ -66,6 +66,11 @@ const activities: Record<string, {lab?: string; task: string}> = {
   'active-auditory-sensing': { lab: 'hrtf', task: '从第 36 秒听甲和乙，观察俯视图里的鼻尖和浮标。再去虚拟声源实验里，对比不同方向的声音。' },
   'coherence-and-correlation': { task: '戴立体声耳机，从第 12 秒听两阵海浪。先画出各自听起来有多宽，再对照左右波形和散点图。' },
   'binaural-integration': { task: '分别记下第 14 秒、第 21 秒和第 32 秒听清的词。等到完整广播响起再核对，你是在哪一次确定答案的？' },
+  'temporal-envelope': { lab: 'temporal-envelope', task: '第 36 秒起，沿着轮廓找出两声铃最响的位置。再到实验里保持载波频率不变，改变调制深度，听一听强弱起伏有什么变化。' },
+  'spectrum-and-power-spectral-density': { task: '从第 26 秒听房间、海螺和空杯三段声音。再看第 64 秒的谱图，哪条曲线的峰更靠右？' },
+  'harmonicity': { task: '第 23 秒先单听一个分音，再听它回到汽笛里。第 56 秒起看第四条谱线，它从哪里移到了哪里？你听到了一丝口哨声，还是觉得汽笛的音色变了？' },
+  'digital-signal-processing': { lab: 'fft', task: '比较第 33 秒与第 42 秒的两组声音。再到实验里切换“单音”和“混叠”，看看在 8 kHz 采样时，两次的谱峰分别落在哪里。' },
+  'confusion-matrix': { lab: 'confusion', task: '从第 13 秒开始，按顺序记下三次猜测。再到实验里，把一个非对角格的计数减一，另一个加一。总正确率和混淆的位置分别怎样变化？' },
 };
 
 // The film title may be a question rather than the term used to find it.
@@ -100,6 +105,11 @@ const filmKeywords:Record<string,string[]>={
   'active-auditory-sensing':['听觉主动感知','转头定位','前后混淆','浮标','海边听音记'],
   'coherence-and-correlation':['相干与相关','耳间相关','相关系数','声源宽度','海浪','海边听音记'],
   'binaural-integration':['双耳整合','交替语音','跨耳整合','码头广播','外婆','海边听音记'],
+  'temporal-envelope':['时域包络','船铃','倒放','起音','衰减','绿星号','海岛声音邮局'],
+  'spectrum-and-power-spectral-density':['功率谱密度','频谱','海螺','空杯','共鸣','PSD','海岛声音邮局'],
+  'harmonicity':['谐波性','谐波','分音','失谐','口哨','汽笛','海岛声音邮局'],
+  'digital-signal-processing':['采样混叠','数字信号处理','采样率','风车','混叠','DSP','海岛声音邮局'],
+  'confusion-matrix':['混淆矩阵','正确率','听辨','答题卡','外婆','外孙女','海岛声音邮局'],
 };
 
 export const lessons = filmCatalog.map(film => {

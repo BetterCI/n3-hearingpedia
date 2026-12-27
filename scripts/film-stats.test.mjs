@@ -182,7 +182,7 @@ test('film report excludes page views, combines pages and uses all starts as the
 });
 
 test('film catalogue has contiguous episodes, unique players and local thumbnails', async () => {
-  assert.ok(filmCatalog.length >= 60);
+  assert.ok(filmCatalog.length >= 65);
   assert.equal(new Set(filmCatalog.map(f => f.slug)).size, filmCatalog.length);
   const players = filmCatalog.map(f => f.concept + '#' + filmAnchor(f));
   assert.equal(new Set(players).size, filmCatalog.length);
@@ -225,6 +225,13 @@ test('film catalogue has contiguous episodes, unique players and local thumbnail
     'active-auditory-sensing#film',
     'coherence-and-correlation#film',
     'binaural-integration#film',
+  ]);
+  assert.deepEqual(players.slice(60,65), [
+    'temporal-envelope#film',
+    'spectrum-and-power-spectral-density#film',
+    'harmonicity#film',
+    'digital-signal-processing#film',
+    'confusion-matrix#film',
   ]);
 });
 

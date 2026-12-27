@@ -1324,5 +1324,90 @@
       }
     ],
     "footage": []
+  },
+  {
+    "episode": 61,
+    "concept": "temporal-envelope",
+    "slug": "temporal-envelope",
+    "filename": "did-that-bell-ring-backwards",
+    "title": "这声船铃，倒着响了？",
+    "intro": "绿星号靠岸了。替外婆和外孙女挑一声船铃，贴上第一枚邮票。",
+    "trackLabel": "正放、倒放船铃与邮戳声（中英）",
+    "notes": "一段合成船铃，A 是整段逐样本倒放，B 是正放。两者的整体幅度谱相同，声音强弱随时间变化的形状不同。轮廓取 10 毫秒分段的均方根幅度，示意包络。小锤特写放慢了动作。",
+    "sources": [
+      {
+        "label": "时间不对称的声音与听觉感知",
+        "href": "https://pmc.ncbi.nlm.nih.gov/articles/PMC5399754/"
+      }
+    ],
+    "footage": []
+  },
+  {
+    "episode": 62,
+    "concept": "spectrum-and-power-spectral-density",
+    "slug": "spectrum-and-power-spectral-density",
+    "filename": "an-ocean-in-a-shell",
+    "title": "海螺里真的有海吗？",
+    "intro": "关上窗户，海浪声还在。外婆手里的空杯子也藏了一片海。",
+    "trackLabel": "房间背景声、海螺与空杯模拟声（中英）",
+    "notes": "使用同一段噪声，分别突出约 500 Hz 和 1,060 Hz 附近的频带，模拟两种空腔的共鸣。示例采用等均方根电平。实际频带与物件的形状、大小及其与耳朵的距离有关。两条示例曲线来自合成信号，未实测海螺和杯子。谱图用 Welch 法估算功率谱密度，纵轴为统一的对数刻度。",
+    "sources": [
+      {
+        "label": "华盛顿州立大学谈海螺里的海声",
+        "href": "https://askdruniverse.wsu.edu/2016/08/25/seashell/"
+      }
+    ],
+    "footage": []
+  },
+  {
+    "episode": 63,
+    "concept": "harmonicity",
+    "slug": "harmonicity",
+    "filename": "whos-whistling-in-the-horn",
+    "title": "谁在汽笛里吹口哨？",
+    "intro": "眼前只有一条船，汽笛里却好像多出一声口哨。听听你能否找到它。",
+    "trackLabel": "汽笛与单独分音（中英）",
+    "notes": "A 由 220 Hz 到 1,540 Hz 的七个连续谐波合成。B 将第四个分音从 880 Hz 移到 950 Hz，其他分音频率不变。两次都做了整体电平匹配。偏离谐波列的分音可能单独被听到，也可能主要改变整体音色。",
+    "sources": [
+      {
+        "label": "频谱加工与声源判断",
+        "href": "https://pmc.ncbi.nlm.nih.gov/articles/PMC2535849/"
+      }
+    ],
+    "footage": []
+  },
+  {
+    "episode": 64,
+    "concept": "digital-signal-processing",
+    "slug": "digital-signal-processing",
+    "filename": "why-is-the-windmill-turning-backwards",
+    "title": "风车怎么倒着转？",
+    "intro": "风车明明在顺时针转，相机里的红点却往回走。录音也会发生类似的事吗？",
+    "trackLabel": "原始与重建的两组纯音（中英）",
+    "notes": "每拍一张，红点顺时针转四分之三圈，照片序列也符合每次反向转四分之一圈。声音示例用每秒 2,000 次采样记录同相起始的 400 Hz 与 1,600 Hz 余弦波。采样值相同，按基带重建均为 400 Hz。示例为展示混叠，刻意省略了抗混叠滤波，重建后另加起止淡变。成片音频采样率为 48 kHz。",
+    "sources": [
+      {
+        "label": "数字信号理论中的采样混叠",
+        "href": "https://brianmcfee.net/dstbook-site/content/ch02-sampling/Aliasing.html"
+      }
+    ],
+    "footage": []
+  },
+  {
+    "episode": 65,
+    "concept": "confusion-matrix",
+    "slug": "confusion-matrix",
+    "filename": "same-score-same-mistakes",
+    "title": "都是八分，听错的一样吗？",
+    "intro": "听三声，猜一猜。再把两张八分答题卡放到一起，看看谁把什么听成了什么。",
+    "trackLabel": "三道听辨题和结尾船铃（中英）",
+    "notes": "三轮听辨依次复用第 62 期海螺、第 63 期汽笛 A、第 61 期正放船铃。之后的两张十题成绩单为独立的虚构示例。行表示播放的声音，列表示回答。外婆两次把铃听成汽笛，外孙女两次把汽笛听成铃。绿色对角线之和均为 8。",
+    "sources": [
+      {
+        "label": "混淆矩阵的行、列和计数",
+        "href": "https://scikit-learn.org/stable/modules/generated/sklearn.metrics.confusion_matrix.html"
+      }
+    ],
+    "footage": []
   }
 ]
