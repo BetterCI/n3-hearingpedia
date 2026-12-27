@@ -1,0 +1,85 @@
+---
+import FilmTile from './FilmTile.astro';
+import {lessons,toFilmPick} from '../lib/film-lessons';
+import {url} from '../lib/paths';
+
+interface Props {names: Map<string,string>}
+const {names}=Astro.props;
+const items=lessons.map(item=>toFilmPick(item,names.get(item.concept)!));
+const fallback=items.slice(-3).reverse();
+---
+<section class="section recommendations" aria-labelledby="recommend-title">
+  <div class="section-heading">
+    <div><div class="eyebrow">Watch &amp; listen</div><h2 id="recommend-title">听觉科普短片</h2></div>
+    <div class="options">
+      <button type="button" id="more-films" aria-controls="film-picks" hidden>
+        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M3 6H5Q8 6 12 12T19 18H21M18 15L21 18L18 21M3 18H5Q7 18 9 15M15 9Q17 6 19 6H21M18 3L21 6L18 9"/>
+        </svg>
+        换一组
+      </button>
+      <a class="text-link" href={url('films')}>全部 {items.length} 部短片 ↗</a>
+    </div>
+  </div>
+  <div id="film-picks" class="pick-grid" data-base={url()}></div>
+  <p id="pick-status" class="sr-only" role="status"></p>
+  <template id="film-pattern"><FilmTile item={fallback[0]}/></template>
+  <noscript><div class="pick-grid">{fallback.map(item=><FilmTile item={item}/>)}</div></noscript>
+  <script type="application/json" is:inline id="film-options" set:html={JSON.stringify(items).replaceAll('<','\\u003c')}></script>
+</section>
+
+<script>
+  import {filmCard,type FilmPick} from '../lib/film-card';
+  import {rotation} from '../lib/home-rotation';
+  const items:FilmPick[]=JSON.parse(document.getElementById('film-options')!.textContent!);
+  const bySlug=new Map(items.map(item=>[item.slug,item]));
+  const grid=document.getElementById('film-picks')!;
+  const template=document.querySelector<HTMLTemplateElement>('#film-pattern')!;
+  const button=document.getElementById('more-films')!;
+  const status=document.getElementById('pick-status')!;
+  const picks=rotation('hearingpedia.films',[...bySlug.keys()],3);
+
+  function tile(item:FilmPick){
+    // Work in the inert template until the new cover and both links are set.
+    const card=filmCard(item,grid.dataset.base!);
+    const fragment=template.content.cloneNode(true) as DocumentFragment;
+    const watch=fragment.querySelector<HTMLAnchorElement>('.watch')!;
+    watch.href=item.watch;
+    watch.setAttribute('aria-label',card.label);
+    fragment.querySelector('source')!.srcset=card.sources;
+    fragment.querySelector('img')!.src=card.cover;
+    const time=fragment.querySelector('time')!;
+    time.dateTime=card.time;
+    time.textContent=card.duration;
+    fragment.querySelector('.episode')!.textContent=card.episode;
+    fragment.querySelector('.topic')!.textContent=item.topic;
+    fragment.querySelector('h3')!.textContent=item.title;
+    const practice=fragment.querySelector<HTMLAnchorElement>('.practice')!;
+    practice.href=item.practice;
+    practice.querySelector('path')!.setAttribute('d',card.icon);
+    practice.querySelector('.action')!.textContent=card.action;
+    return fragment;
+  }
+  function show(announce=false){
+    const films=picks.next().map(id=>bySlug.get(id)!);
+    grid.replaceChildren(...films.map(tile));
+    if(announce)status.textContent='已换为'+films.map(f=>'《'+f.title+'》').join('、');
+  }
+  show();
+  button.hidden=items.length<=3;
+  button.onclick=()=>show(true);
+</script>
+
+<style>
+  .section-heading{flex-wrap:wrap;gap:12px}
+  .options,button{display:flex;align-items:center;gap:18px}
+  button{gap:7px;background:white;border:1px solid var(--line);border-radius:10px;padding:7px 13px;color:var(--accent);font-size:14px;min-height:42px;font-weight:550}
+  button[hidden]{display:none}
+  button:hover{background:var(--accent-light);border-color:var(--card-highlight)}
+  .pick-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:var(--grid-gap)}
+  @media(max-width:660px){
+    .pick-grid{grid-template-columns:1fr;gap:18px}
+    .options{width:100%;justify-content:space-between}
+    button{font-size:13px}
+  }
+</style>

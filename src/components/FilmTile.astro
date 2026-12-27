@@ -1,35 +1,30 @@
 ---
-import {cardCover,coverWidths} from '../lib/film-covers';
-import { asset } from '../lib/paths';
-import { filmSeconds } from '../data/film-catalog';
-import type { Lesson } from '../lib/film-lessons';
-interface Props { item: Lesson; topic: string }
-const { item, topic } = Astro.props;
-const sources=coverWidths.map(width=>asset(cardCover(item.slug,width))+' '+width+'w').join(', ');
-const seconds = filmSeconds(item.slug);
-const duration = Math.floor(seconds / 60) + ':' + String(seconds % 60).padStart(2, '0');
-const episode = String(item.episode).padStart(2, '0');
+import {filmCard,type FilmPick} from '../lib/film-card';
+import {url} from '../lib/paths';
+interface Props { item: FilmPick }
+const { item } = Astro.props;
+const card=filmCard(item,url());
 ---
 <article class="film-tile">
-  <a class="watch" href={item.watch} aria-label={'第 '+episode+' 期 '+topic+' '+item.title}>
+  <a class="watch" href={item.watch} aria-label={card.label}>
     <div class="cover">
       <picture>
-        <source type="image/webp" srcset={sources} sizes="auto, (max-width:660px) calc(100vw - 44px), (max-width:930px) 46vw, (max-width:1180px) 31vw, 358px" />
-        <img loading="lazy" decoding="async" src={asset('video/'+item.slug+'/cover.jpg')} width="480" height="270" alt="" />
+        <source type="image/webp" srcset={card.sources} sizes="auto, (max-width:660px) calc(100vw - 44px), (max-width:930px) 46vw, (max-width:1180px) 31vw, 358px" />
+        <img loading="lazy" decoding="async" src={card.cover} width="480" height="270" alt="" />
       </picture>
       <span class="runtime">
         <svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path d="M3 2L14 8 3 14Z" fill="currentColor"/></svg>
-        <time datetime={'PT'+seconds+'S'}>{duration}</time>
+        <time datetime={card.time}>{card.duration}</time>
       </span>
     </div>
-    <div class="meta">第 {episode} 期<span>{topic}</span></div>
+    <div class="meta"><span class="episode">{card.episode}</span><span class="topic">{item.topic}</span></div>
     <h3>{item.title}</h3>
   </a>
-  <a class="practice" href={item.labUrl || item.observe}>
+  <a class="practice" href={item.practice}>
     <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-      <path d={item.lab?'M2 12H5L8 4L12 20L16 8L19 12H22':'M3 4Q8 3 12 6Q16 3 21 4V19Q16 18 12 21Q8 18 3 19ZM12 6V21'}/>
+      <path d={card.icon}/>
     </svg>
-    {item.lab ? '实验 · '+item.lab.title : '看观察题'}
+    <span class="action">{card.action}</span>
     <span aria-hidden="true">→</span>
   </a>
 </article>
@@ -42,9 +37,9 @@ const episode = String(item.episode).padStart(2, '0');
   .runtime{position:absolute;bottom:10px;right:10px;background:#11101fda;color:white;display:inline-flex;align-items:center;gap:5px;padding:3px 9px 3px 6px;font-size:12px;font-variant-numeric:tabular-nums;border-radius:6px}
   .watch:is(:hover,:focus-visible) .runtime{background:#6450ab}
   .meta{display:flex;gap:10px;align-items:baseline;font-size:12px;color:#66677a;margin:16px 18px 5px;font-variant-numeric:tabular-nums}
-  .meta span{min-width:0;color:#624b90;border-left:1px solid #d1cde2;padding-left:10px;line-height:1.45}
+  .meta .topic{min-width:0;color:#624b90;border-left:1px solid #d1cde2;padding-left:10px;line-height:1.45}
   h3{font-size:19px;line-height:1.45;padding-inline:18px}
   .practice{font-size:13px;color:#5e479c;display:flex;align-items:center;gap:8px;padding:10px 0;min-height:46px;margin:0 18px;border-top:1px solid var(--line)}
-  .practice svg{flex-shrink:0}.practice span{margin-left:auto;font-size:16px}
+  .practice svg{flex-shrink:0}.practice span[aria-hidden]{margin-left:auto;font-size:16px}
   .practice:hover{color:#332264;text-decoration:underline;text-underline-offset:4px}
 </style>

@@ -6,6 +6,14 @@
 
 网站地址：<https://betterci.github.io/n3-hearingpedia/>
 
+## v1.3.1 · 首页试听与短片随机推荐
+
+[首页](https://betterci.github.io/n3-hearingpedia/)提供 12 个听觉演示。点击 A 或 B 试听，点「换一个」切换主题，正在播放的声音随即停止。声源定位适合用立体声耳机体验。声码器示例使用站内已有的两段语音，点击后才加载，其余示例在浏览器内合成。
+
+每次展示 3 部短片，点「换一组」可换片，不影响当前试听。两处推荐各自打乱顺序，同一标签页内尽量避免重复。浏览器禁用会话存储时，轮换记录只在当前页面有效。
+
+演示内容和声音生成分别在 `src/lib/home-demos.ts` 和 `src/lib/demo-audio.ts` 中维护。运行 `node --test scripts/home-demos.test.mjs scripts/home-rotation.test.mjs` 检查信号和轮换规律，构建后用 `pnpm verify` 检查短片、实验和原理链接。
+
 ## v1.3.0 · 术语速查、概念对比与科学插图馆
 
 从[中英文术语表](https://betterci.github.io/n3-hearingpedia/glossary/)查释义，到[易混概念对比](https://betterci.github.io/n3-hearingpedia/compare/)看差别，或在[科学插图馆](https://betterci.github.io/n3-hearingpedia/gallery/)找配图和原文出处。
@@ -46,7 +54,7 @@
 
 首页试听与拍频、音色、缺失基频实验共用 `src/lib/studio/listening-presets.ts` 中的预设。可用 `?compare=A`、`?compare=B` 或 `?compare=C` 直接打开某一组。复位会恢复进入实验时的参数。选组不会自动播放，试听和切换不需要账号。详见[更新记录](CHANGELOG.md)。
 
-首页的每日试听在浏览器内合成两秒钟的测试音，使用本机日期切换示例。短片目录由 `src/data/film-catalog.ts` 生成，`src/lib/film-lessons.ts` 维护每部短片的观察题和可选实验。新实验从 `src/data/lab-catalog.ts` 进入实验目录和站内搜索。导航栏的全站搜索可以按类型或学科浏览，生产构建会额外提供 Pagefind 正文检索。
+短片目录由 `src/data/film-catalog.ts` 生成，`src/lib/film-lessons.ts` 维护每部短片的观察题和可选实验。新实验从 `src/data/lab-catalog.ts` 进入实验目录和站内搜索。导航栏的全站搜索可以按类型或学科浏览，生产构建会额外提供 Pagefind 正文检索。
 
 运行 `node --test scripts/*.test.mjs` 检查实验、搜索与试听逻辑。执行 `pnpm check`、`pnpm build`、`pnpm verify` 后运行 `pnpm preview` 检查正文检索、短片跳转和实验返回。音频示例和虚拟检查仅用于教学。
 

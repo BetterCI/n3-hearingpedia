@@ -6,8 +6,8 @@ import NavIcon from '../components/NavIcon.astro';
 import {exploreLinks} from '../data/navigation';
 import ConceptCard from '../components/ConceptCard.astro';
 import DailySound from '../components/DailySound.astro';
-import FilmTile from '../components/FilmTile.astro';
-import {lessonFor, lessons} from '../lib/film-lessons';
+import FeaturedFilms from '../components/FeaturedFilms.astro';
+import {lessons} from '../lib/film-lessons';
 import {ciCases} from '../data/ci-cases';
 import {casebook} from '../data/casebook';
 import {labCatalog, platforms} from '../data/lab-catalog';
@@ -25,7 +25,6 @@ const all = await getCollection('concepts');
 const courses=all.filter(c=>c.data.kind==='course');
 const concepts = all.filter(c=>c.data.kind!=='course').sort((a,b) => a.data.order - b.data.order);
 const names=new Map(all.map(c=>[c.data.slug,c.data.title]));
-const picks=['pitch-perception','vocoder','otoacoustic-emissions'].map(lessonFor);
 const doors:Record<string,{title:string;stat:string}>={
   explore:{title:'查百科', stat:concepts.length+' 个词条'},
   films:{title:'看短片', stat:lessons.length+' 部科普短片'},
@@ -79,10 +78,7 @@ const featured = homepageFeaturedSlugs.map(slug => {
       <div class="recent-updates-heading"><h2 id="recent-updates-title">最新更新</h2><p>词条新增与修订</p></div>
       <ul class="recent-updates-list">{recent.map(concept=>{const date=publicationUpdates.get(concept.data.slug)?.date || concept.data.last_updated;return <li><a class="recent-update-link" href={url(`concepts/${concept.data.slug}`)}><span>{concept.data.title}</span><span aria-hidden="true">↗</span></a><time datetime={date}>{date.replaceAll('-','.')}</time></li>;})}</ul>
     </section>}
-    <section class="section discover">
-      <div class="section-heading"><div><div class="eyebrow">Watch &amp; listen</div><h2>从短片走进实验</h2></div><a class="text-link" href={url('films')}>全部 {lessons.length} 部短片 ↗</a></div>
-      <div class="pick-grid">{picks.map(item=><FilmTile item={item} topic={names.get(item.concept)!} />)}</div>
-    </section>
+    <FeaturedFilms names={names} />
     <section class="section discover">
       <div class="section-heading"><div><div class="eyebrow">Virtual labs</div><h2>综合实验室</h2></div><a class="text-link" href={url('lab')}>全部互动实验 ↗</a></div>
       <a class="case-link" href={url('lab/'+casebook.id)}><strong>{casebook.title} ↗</strong> <span>{casebook.intro}</span></a>
@@ -134,7 +130,7 @@ const featured = homepageFeaturedSlugs.map(slug => {
   .doors a:focus-visible{outline-offset:2px}
   .doors strong{font-size:17px}.doors small{display:block;font-size:12px;color:var(--muted)}
   .doors span,.rooms b{margin-left:auto;color:#8477a8;font-weight:400}.doors a:hover,.rooms a:hover{color:var(--accent)}
-  .pick-grid,.rooms{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:var(--grid-gap)}
+  .rooms{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:var(--grid-gap)}
   .case-link{display:flex;align-items:center;flex-wrap:wrap;gap:6px 22px;padding:16px 20px;background:#efedf8;border-radius:10px;color:#5d4987}.case-link+.case-link{margin-top:8px}.case-link span{font-size:13px;color:#5b5b74}.case-link:hover strong{text-decoration:underline}
   .rooms{gap:0 28px}.rooms a{display:flex;gap:14px;align-items:center;font-weight:550;padding:18px 0;border-bottom:1px solid var(--line)}
   .rooms span{font-size:12px;font-variant-numeric:tabular-nums;color:#806abe}.discover .section-heading{flex-wrap:wrap;gap:12px}
@@ -150,7 +146,7 @@ const featured = homepageFeaturedSlugs.map(slug => {
     .sample{margin-top:6px}.sample a{line-height:32px}
   }
   @media(max-width:660px){
-    .pick-grid,.rooms{grid-template-columns:1fr}.pick-grid{gap:18px}.rooms a{padding:14px 0}
+    .rooms{grid-template-columns:1fr}.rooms a{padding:14px 0}
     .lead p{font-size:14px;line-height:1.8}.lead .eyebrow{font-size:11px}
     .sample{font-size:13px}.lead .hero-search input{padding-inline:7px}
     .doors{padding:4px}.doors strong{font-size:14px}.doors small{display:none}

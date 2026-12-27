@@ -1,109 +1,162 @@
 ---
-import { examples, trace } from '../lib/daily-sounds';
+import { homeDemos, speechFile } from '../lib/home-demos';
+import { demoPlot } from '../lib/demo-plot';
 import { lessonFor } from '../lib/film-lessons';
-import { url } from '../lib/paths';
+import { asset, url } from '../lib/paths';
 ---
-<section class="sound" aria-label="今日听觉现象">
+<section class="sound" aria-label="听觉演示">
   <header>
-    <span class="today"><i></i>今日听觉现象</span>
-    <div id="sound-topics" role="group" aria-label="选择试听主题" hidden>
-      {examples.map(({topic},i)=><button type="button" aria-controls={'sound-example-'+i}>{topic}</button>)}
-    </div>
+    <span class="demo-label"><i></i>听觉演示<strong id="demo-topic">{homeDemos[0].topic}</strong></span>
+    <button type="button" id="next-demo" aria-controls="sound-example" hidden>
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="M20 4v6h-6M4 20v-6h6M20 10a8.3 8.3 0 0 0-14-4l-2 2M4 14a8.3 8.3 0 0 0 14 4l2-2"/>
+      </svg>
+      换一个
+    </button>
   </header>
-  {examples.map((example,i)=>{
-    const item=lessonFor(example.film);
-    const lab = url('lab/' + item.lab!.id);
-    return <div class="example" id={'sound-example-'+i} hidden={i!==0}>
-      <h2>{example.question}</h2>
-      <div class="traces">
-        {example.variants.map((variant,j)=><button type="button" aria-pressed="false" aria-label={'试听 '+variant.name} disabled>
-          <span class="icon"><svg viewBox="0 0 20 20" width="18" height="18"><path d="M6 3L17 10 6 17Z" fill="currentColor"/></svg></span>
-          <span class="name"><b>{j?'B':'A'}</b> {variant.name}</span>
-          <svg class="wave" viewBox="0 0 400 72" preserveAspectRatio="none" aria-hidden="true">
-            <path d="M0 36H400" stroke="currentColor" opacity=".22"/>
-            <path d={trace(variant.tones,example.window)} stroke="currentColor" stroke-width="1.6" fill="none" vector-effect="non-scaling-stroke"/>
-          </svg>
-        </button>)}
+  <div id="sound-example">
+    {homeDemos.map((example,i)=>{
+      const item=lessonFor(example.film);
+      const lab=url('lab/'+item.lab!.id);
+      const speech=example.film==='vocoder';
+      return <div class="example" data-demo={example.film} data-topic={example.topic} hidden={i!==0}>
+        <h2>{example.question}</h2>
+        <div class="traces">
+          {example.labels.map((label,j)=><button type="button" aria-pressed="false" aria-label={'试听 '+(j?'B ':'A ')+label}
+            data-speech={speech?asset(speechFile(j)):undefined} disabled>
+            <span class="icon"><svg viewBox="0 0 20 20" width="18" height="18"><path d="M6 3L17 10 6 17Z" fill="currentColor"/></svg></span>
+            <span class="name"><b>{j?'B':'A'}</b> {label}</span>
+            <svg class="wave" viewBox="0 0 400 72" preserveAspectRatio="none" aria-hidden="true">
+              <path d="M0 36H400" stroke="currentColor" opacity=".22"/>
+              <path d={demoPlot(example.film,j)} fill="none" stroke="currentColor" stroke-width={example.compare?'1.6':'2'} vector-effect="non-scaling-stroke"/>
+            </svg>
+          </button>)}
+        </div>
+        <p>{example.film==='spatial-hearing'?'请戴立体声耳机，调低音量':'请先调低音量，点击试听'} <span>{example.plot}</span></p>
+        <details>
+          <summary>听完看解释</summary>
+          <div>{example.insight} <a href={example.reading?asset('concepts/'+example.reading):item.read}>读原理 ↗</a></div>
+          {speech&&<div>朗读 Garth Comira · LibriSpeech · <a href={asset('audio/cochlear-implant-sound-perception/LICENSE.txt')}>素材与改编说明（CC BY 4.0）</a></div>}
+        </details>
+        <footer><a href={item.watch}>看短片《{item.title}》</a><a class="go" href={example.compare?lab+'?compare=A':lab}>进入实验 →</a></footer>
       </div>
-      <p>请先调低音量，点击试听 <span>{example.window===1000?'包络 · 1 s':'波形 · 15 ms'}</span></p>
-      <details>
-        <summary>听完看解释</summary>
-        <div>{example.insight} <a href={item.read}>读原理 ↗</a></div>
-      </details>
-      <footer><a href={item.watch}>看短片《{item.title}》</a><a class="go" href={lab+'?compare=A'}>进入实验 →</a></footer>
-    </div>
-  })}
+    })}
+  </div>
+  <div id="demo-announcement" class="sr-only" role="status"></div>
   <div id="sound-state" role="status"></div>
 </section>
 <script>
-  import { examples,signal } from '../lib/daily-sounds';
-  const cards = Array.from(document.querySelectorAll<HTMLElement>('.sound .example'));
-  const topics = document.getElementById('sound-topics')!;
-  const switches = Array.from(topics.querySelectorAll('button'));
-  const status = document.getElementById('sound-state')!;
+  import {rotation} from '../lib/home-rotation';
+  import {renderDemo,fs} from '../lib/demo-audio';
+
+  const cards=Array.from(document.querySelectorAll<HTMLElement>('#sound-example .example'));
+  const byId=new Map(cards.map(card=>[card.dataset.demo!,card]));
+  const demos=rotation('hearingpedia.demo',[...byId.keys()],1);
+  const next=document.getElementById('next-demo')!;
+  const topic=document.getElementById('demo-topic')!;
+  const announcement=document.getElementById('demo-announcement')!;
+  const status=document.getElementById('sound-state')!;
   let context:AudioContext|undefined;
   let source:AudioBufferSourceNode|undefined;
   let selected:HTMLButtonElement|undefined;
-  let serial=0;
+  let pending:AbortController|undefined;
+
   function stop(){
-    serial++;
-    source?.stop();source=undefined;
-    selected?.setAttribute('aria-pressed','false');selected=undefined;
+    pending?.abort();
+    pending=undefined;
+    if(source){
+      source.onended=null;
+      source.stop();
+      source=undefined;
+    }
+    selected?.setAttribute('aria-pressed','false');
+    selected?.removeAttribute('aria-busy');
+    selected=undefined;
     status.textContent='';
   }
-  const today=new Date();
-  function show(index:number){
+  function show(announce=false){
     stop();
-    cards.forEach((el,i)=>{
-      el.hidden=i!==index;
-      switches[i].setAttribute('aria-pressed',String(i===index));
-    });
+    const active=byId.get(demos.next()[0])!;
+    for(const card of cards)card.hidden=card!==active;
+    active.querySelector('details')!.open=false;
+    topic.textContent=active.dataset.topic!;
+    if(announce)announcement.textContent=topic.textContent+'，'+active.querySelector('h2')!.textContent;
   }
-  show((Date.UTC(today.getFullYear(),today.getMonth(),today.getDate())/86400000)%cards.length);
-  switches.forEach((button,i)=>button.onclick=()=>show(i));
-  topics.hidden=false;
-  cards.forEach((card,i)=>card.querySelectorAll('button').forEach((button,j)=>{
+  show();
+  next.hidden=false;
+  next.onclick=()=>show(true);
+
+  async function load(ctx:AudioContext,card:HTMLElement,button:HTMLButtonElement,index:number,abort:AbortSignal){
+    if(button.dataset.speech){
+      const response=await fetch(button.dataset.speech,{signal:abort});
+      if(!response.ok)throw new Error('Speech preview unavailable');
+      const buffer=await ctx.decodeAudioData(await response.arrayBuffer());
+      // The two existing, equal-RMS recordings need the same attenuation.
+      for(let i=0;i<buffer.numberOfChannels;i++){
+        const samples=buffer.getChannelData(i);
+        for(let j=0;j<samples.length;j++)samples[j]*=.3;
+      }
+      return buffer;
+    }
+    const channels=renderDemo(card.dataset.demo!,index);
+    const buffer=ctx.createBuffer(channels.length,channels[0].length,fs);
+    channels.forEach((channel,i)=>buffer.getChannelData(i).set(channel));
+    return buffer;
+  }
+
+  cards.forEach(card=>{
     const link=card.querySelector<HTMLAnchorElement>('.go')!;
-    button.disabled=false;
-    button.onclick=async()=>{
-      const same=button===selected;
-      stop();
-      if(same)return;
-      const request=serial;
-      try{
-        context??=new AudioContext();
-        await context.resume();
-        if(request!==serial)return;
-        const wave=signal(examples[i].variants[j].tones);
-        const sampleRate=context.sampleRate;
-        const buffer=context.createBuffer(1,2*sampleRate,sampleRate);
-        const samples=buffer.getChannelData(0);
-        for(let k=0;k<samples.length;k++){
-          const t=k/sampleRate;
-          samples[k]=.05*wave(t)*Math.min(1,t/.02,(2-t)/.02);
+    const compare=new URL(link.href).searchParams.has('compare');
+    card.querySelectorAll('button').forEach((button,j)=>{
+      button.disabled=false;
+      button.onclick=async()=>{
+        const same=button===selected;
+        stop();
+        if(same)return;
+        const request=new AbortController();
+        pending=request;
+        selected=button;
+        button.setAttribute('aria-pressed','true');
+        button.setAttribute('aria-busy','true');
+        try{
+          context??=new AudioContext();
+          await context.resume();
+          if(request.signal.aborted)return;
+          const buffer=await load(context,card,button,j,request.signal);
+          if(request.signal.aborted)return;
+          source=context.createBufferSource();
+          source.buffer=buffer;
+          source.connect(context.destination);
+          source.onended=()=>{if(!request.signal.aborted)stop()};
+          source.start();
+          button.removeAttribute('aria-busy');
+          if(compare){
+            link.search='?compare='+(j?'B':'A');
+            link.textContent='用 '+(j?'B':'A')+' 做实验 →';
+          }
+        }catch{
+          if(request.signal.aborted)return;
+          stop();
+          status.textContent='暂时无法播放，请检查网络和浏览器音频权限，或直接进入实验。';
         }
-        source=context.createBufferSource();
-        source.buffer=buffer;source.connect(context.destination);
-        source.onended=()=>{if(request===serial){source=undefined;stop()}};
-        source.start();
-        selected=button;button.setAttribute('aria-pressed','true');
-        link.search='?compare='+(j?'B':'A');
-        link.textContent='用 '+(j?'B':'A')+' 做实验 →';
-      }catch{stop();status.textContent='无法播放，请检查浏览器的音频权限，或直接进入实验。'}
-    };
-  }));
+      };
+    });
+  });
   document.addEventListener('visibilitychange',()=>{if(document.hidden)stop()});
   window.addEventListener('pagehide',stop);
 </script>
 <style>
   .sound{background:radial-gradient(ellipse at 96% 0%,#4e457e 0,transparent 60%),#24233d;color:white;padding:24px 28px;border-radius:20px;min-width:0;box-shadow:0 18px 46px -28px #30275199}
   header,footer,p{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
-  .today{display:inline-flex;align-items:center;gap:9px;color:#e3dffa;font-size:13px;letter-spacing:.035em}
-  .today i{width:7px;height:7px;border-radius:50%;background:#78dfcf;box-shadow:0 0 0 4px #78dfcf1c}
-  #sound-topics:not([hidden]){display:flex;padding:3px;background:#16142c90;border:1px solid #ffffff1c;border-radius:10px}
-  #sound-topics button{font-size:13px;min-height:33px;padding:0 14px;border-radius:7px;color:#dfdbf6}
-  #sound-topics button:hover{background:#ffffff1a}
-  #sound-topics button[aria-pressed=true]{color:#231b41;background:#ede9ff;font-weight:650}
+  .demo-label{display:inline-flex;align-items:center;gap:9px;color:#e3dffa;font-size:13px;letter-spacing:.035em}
+  .demo-label i{width:7px;height:7px;border-radius:50%;background:#78dfcf;box-shadow:0 0 0 4px #78dfcf1c}
+  .demo-label strong{border-left:1px solid #ffffff42;padding-left:10px;line-height:1.2;color:#fff;font-weight:550;letter-spacing:0}
+  #next-demo:not([hidden]){display:inline-flex;align-items:center;gap:6px;min-height:38px;background:#ffffff12;border:1px solid #ffffff38;border-radius:10px;padding:0 12px;font-size:13px;font-weight:550;color:#f7f5ff}
+  #next-demo:hover{background:#ffffff24;border-color:#ffffff70}
+  #next-demo svg{color:#b7f8ed}
+  .traces button[aria-busy=true] .icon:after{border:2px solid #25223b;border-top-color:transparent;border-radius:50%;background:none;animation:loading .8s linear infinite}
+  @keyframes loading{to{transform:rotate(360deg)}}
+  @media(prefers-reduced-motion:reduce){.traces button[aria-busy=true] .icon:after{animation:none}}
   .sound :is(button,summary,a):focus-visible{outline:2px solid #a0ebdf;outline-offset:2px}
   .wave{background-image:linear-gradient(to right,#ffffff10 1px,transparent 1px);background-size:12.5% 100%}
   button{border:0;background:none;color:inherit;padding:0}
@@ -121,7 +174,9 @@ import { url } from '../lib/paths';
   footer{border-top:1px solid #ffffff2b;margin-top:10px;padding-top:14px;font-size:13px}
   footer a:hover{text-decoration:underline}.go{background:#ebebff;color:#2b254b;border-radius:7px;padding:8px 13px;font-weight:600}
   @media(max-width:540px){.sound{padding:16px}.traces button{padding:0 10px;gap:8px}.name{font-size:12px;min-width:76px}.icon{width:26px;height:26px}footer,p{font-size:11px}.go{padding:8px}h2{margin:14px 0 16px}
-  #sound-topics button{padding:0 10px;font-size:12px;min-height:34px}.today{font-size:12px}}
-  @media(max-width:380px){#sound-topics button{padding-inline:7px}.today{gap:6px;font-size:11px;letter-spacing:0}}
-  @media(max-width:345px){#sound-topics:not([hidden]){width:100%}#sound-topics button{flex:1}}
+  #next-demo:not([hidden]){padding-inline:10px;font-size:12px}
+  .demo-label{font-size:12px;gap:8px}.demo-label strong{padding-left:8px}}
+  @media(max-width:380px){.demo-label{gap:6px;font-size:11px;letter-spacing:0}.demo-label strong{padding-left:6px}
+    #next-demo:not([hidden]){padding-inline:8px;gap:4px}}
+  @media(max-width:345px){.demo-label i{display:none}.demo-label{gap:4px}footer{gap:5px}.go{padding:7px 5px}}
 </style>

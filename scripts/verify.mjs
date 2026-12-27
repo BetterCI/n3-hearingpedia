@@ -19,6 +19,7 @@ import { references } from '../src/data/references.ts';
 import { mergedConceptRedirects } from '../src/data/merged-concepts.ts';
 import { comparePersonCoreWork } from '../src/lib/person-chronology.ts';
 import { summarizeSite, formatReadmeStatistics } from '../src/lib/site-statistics.ts';
+import { filmCatalog, filmAnchor } from '../src/data/film-catalog.ts';
 import { homepageFeaturedSlugs, homepageRecentCount } from '../src/data/homepage.ts';
 import { getConceptPublicationRanks, compareConceptPublication } from '../src/lib/concept-publication.ts';
 
@@ -133,13 +134,23 @@ for (const file of ['index.html', 'about/index.html']) {
 for (const lab of ['spectrogram', 'basilar-membrane']) {
   assert(cache.get(join(root, 'lab/index.html')).includes(`href="${base}/lab/${lab}/"`), 'Missing experiment: ' + lab);
 }
+// Some films are embedded in supplementary courses. Only the film shelf
+// may link to their registered players and observation prompts.
+const outsideFilms = homepage.replace(/<section\b[^>]*aria-labelledby="recommend-title"[^>]*>[\s\S]*?<\/section>/, '');
 for (const entry of sourceEntries.filter(e=>e.data.kind==='course')) {
   const slug=entry.data.slug;
-  assert(!homepage.includes(`${base}/concepts/${slug}/`), 'Supplementary course must stay out of homepage discovery');
+  const courseUrl = `${base}/concepts/${slug}/`;
+  assert(!outsideFilms.includes(courseUrl), 'Supplementary course must stay out of homepage discovery: ' + slug);
   assert(learnPage.indexOf('id="foundations"')>learnPage.indexOf('id="full-paths-title"'), 'Course entry belongs after main learning paths');
   assert(learnPage.includes(`href="${base}/concepts/${slug}/"`), 'Supplementary course must link directly to its article');
   assert(!cache.get(join(root,'explore/index.html')).includes(`${base}/concepts/${slug}/`), 'Course must stay out of main concept grids');
   const course=cache.get(join(root,'concepts',slug,'index.html'));
+  const targets = new Set(filmCatalog.filter(film=>film.concept===slug)
+    .flatMap(film=>['#'+filmAnchor(film), '#observe-'+film.slug]));
+  for (const suffix of homepage.split(courseUrl).slice(1)) {
+    const anchor = suffix.split('"',1)[0];
+    assert(targets.has(anchor) && course.includes(`id="${anchor.slice(1)}"`), 'Invalid homepage film target: ' + courseUrl + anchor);
+  }
   assert(course.includes('基础课程 · 声学案例') && course.includes(`${base}/learn/#foundations`), 'Missing course label or return entry');
 }
 for (const path of introductoryPaths) {

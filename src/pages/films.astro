@@ -2,7 +2,7 @@
 import { getCollection } from 'astro:content';
 import BaseLayout from '../layouts/BaseLayout.astro';
 import FilmTile from '../components/FilmTile.astro';
-import { lessons } from '../lib/film-lessons';
+import { lessons, toFilmPick } from '../lib/film-lessons';
 import { normalizeTerms } from '../lib/directory-search';
 import { url } from '../lib/paths';
 
@@ -56,7 +56,7 @@ const filters = [
     </div>
     <div class="shelf">
       {films.map(({item, topic, terms})=><div data-practice={item.lab?'yes':'no'} data-episode={item.episode} data-terms={terms}>
-        <FilmTile item={item} topic={topic}/>
+        <FilmTile item={toFilmPick(item,topic)}/>
       </div>)}
     </div>
   </div>

@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import {prepare, rank} from '../src/lib/resource-search.ts';
 import {comparisons} from '../src/data/comparisons.ts';
 import {cardCover,coverWidths} from '../src/lib/film-covers.ts';
-import {examples} from '../src/lib/daily-sounds.ts';
+import {homeDemos, speechFile} from '../src/lib/home-demos.ts';
 import {comparisonFor} from '../src/lib/studio/listening-presets.ts';
 import {filmAnchor,filmCatalog,filmSeconds} from '../src/data/film-catalog.ts';
 
@@ -178,6 +178,19 @@ for (const page of ['explore/','explore/in-depth/']) {
 const labs=rows.filter(r=>r.type==='实验');
 const labDirectory=await get('lab/');
 const home=await get('');
+const filmOptions=JSON.parse(home.match(/<script [^>]*id="film-options"[^>]*>(.*?)<\/script>/s)[1]);
+assert.equal(filmOptions.length,filmCatalog.length);
+assert.ok(home.includes('id="more-films"')&&home.includes('aria-controls="film-picks"'));
+for(const film of filmCatalog){
+  const pick=filmOptions.find(entry=>entry.slug===film.slug);
+  assert.equal(pick?.title,film.title,film.slug);
+  assert.equal(pick.episode,film.episode);
+  assert.equal(pick.seconds,filmSeconds(film.slug));
+  assert.equal(pick.watch,base+'/concepts/'+film.concept+'/#'+filmAnchor(film));
+  const tile=directory.split('data-episode="'+film.episode+'"')[1]?.split('</article>')[0];
+  assert.ok(tile?.includes('href="'+pick.watch+'"')&&tile.includes('href="'+pick.practice+'"'),film.slug+' activity mismatch');
+  assert.ok(tile.includes(pick.lab?'实验 · '+pick.lab:'看观察题'),film.slug+' activity label');
+}
 // Check generated URLs rather than just the fallback JPG that older clients see.
 const discovery=JSON.parse(await readFile('dist/discovery-figures.json','utf8'));
 assert.ok(discovery.length&&home.includes('data-catalog="'+base+'/discovery-figures.json"'));
@@ -220,13 +233,22 @@ for(const [here,html] of [['',home],['explore',overview],['glossary',glossary],[
     assert.ok(bar.includes('href="'+base+'/'+target+'/"'),here+' missing '+target);
   }
 }
-for (const [i, example] of examples.entries()) {
-  const panel='sound-example-'+i;
-  assert.ok(home.includes('aria-controls="'+panel+'"') && home.includes('id="'+panel+'"'),example.topic);
-  const page=await get('concepts/'+example.film+'/');
-  const route=page.match(new RegExp('href="('+base+'/lab/[a-z0-9-]+/)[?]film='+example.film+'"'))?.[1];
-  assert.ok(route && home.includes('href="'+route+'?compare=A"'),example.topic+' preview');
-  assert.ok(labDirectory.includes('href="'+route+'?compare=B"'),example.topic+' quick link');
+assert.ok(home.includes('id="next-demo"') && home.includes('aria-controls="sound-example"'));
+assert.equal(homeDemos.length,12);
+assert.equal((home.match(/data-demo="/g)||[]).length,homeDemos.length);
+for (const demo of homeDemos) {
+  const panel=home.split('data-demo="'+demo.film+'"')[1]?.split('</footer>')[0];
+  assert.ok(panel?.includes(demo.question)&&panel.includes(demo.insight),demo.topic);
+  assert.equal(panel.match(/aria-pressed="false"/g)?.length,2,demo.topic);
+  const film=filmOptions.find(item=>item.slug===demo.film);
+  assert.ok(panel.includes('href="'+film.watch+'"'),demo.topic+' missing film');
+  const path=film.practice.split('?')[0];
+  assert.ok(panel.includes('href="'+path+(demo.compare?'?compare=A':'')+'"'),demo.topic+' experiment');
+  if(demo.compare)assert.ok(labDirectory.includes('href="'+path+'?compare=B"'),demo.topic+' quick link');
+  if(demo.film==='vocoder')for(const i of [0,1]){
+    assert.ok(panel.includes('data-speech="'+base+'/'+speechFile(i)+'"'));
+    await readFile('dist/'+speechFile(i));
+  }
 }
 for(const item of labs)assert.ok(labDirectory.includes('href="'+item.href+'"'),item.href);
 assert.equal((directory.match(/data-episode="/g)||[]).length,filmCatalog.length);

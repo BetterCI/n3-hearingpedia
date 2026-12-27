@@ -1,4 +1,5 @@
-import { filmAnchor, filmCatalog } from '../data/film-catalog';
+import type {FilmPick} from './film-card';
+import { filmAnchor, filmCatalog, filmSeconds } from '../data/film-catalog';
 import { labCatalog } from '../data/lab-catalog';
 import { url } from './paths';
 import { comparisonFor } from './studio/listening-presets';
@@ -92,6 +93,11 @@ export const lessons = filmCatalog.map(film => {
   return { ...film, keywords:filmKeywords[film.slug]||[], observe: article + '#observe-' + film.slug, task: activity.task, lab, labUrl, section, watch: article + '#' + filmAnchor(film), read: article + '#' + section };
 });
 export type Lesson = typeof lessons[number];
+export function toFilmPick(item:Lesson,topic:string):FilmPick{
+  return {slug:item.slug,episode:item.episode,title:item.title,topic,
+    seconds:filmSeconds(item.slug),watch:item.watch,practice:item.labUrl||item.observe,
+    lab:item.lab?.title};
+}
 export function lessonFor(slug: string) {
   const item = lessons.find(f => f.slug === slug);
   if (!item) throw new Error('Unknown short film: ' + slug);
