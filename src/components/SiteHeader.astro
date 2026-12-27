@@ -1,0 +1,160 @@
+---
+import {url} from '../lib/paths';
+import {exploreLinks,referenceLinks,moreLinks} from '../data/navigation';
+import NavIcon from './NavIcon.astro';
+interface Props {section?:string}
+const path=Astro.url.pathname;
+const section=Astro.props.section ?? (path.startsWith(url('concepts'))||path.startsWith(url('domains'))?'explore':undefined);
+function active(key:string){
+  if(path===url(key))return 'page';
+  if(key===section||path.startsWith(url(key)))return 'location';
+}
+const groups=[
+  {name:'探索与学习',items:exploreLinks},
+  {name:'查阅工具',items:referenceLinks},
+  {name:'专题与项目',items:moreLinks},
+];
+---
+<header class="site-header" data-pagefind-ignore>
+  <div class="header-inner">
+    <a class="brand" href={url()} aria-label="n³ Hearingpedia 首页"><span class="brand-mark">n³</span><span>Hearingpedia</span></a>
+    <button type="button" class="return-top" title="回到顶部" aria-label="回到顶部" hidden>
+      <NavIcon path="M5 4H19M6 13L12 7L18 13M12 7V21"/>
+    </button>
+    <button type="button" class="menu-toggle" aria-controls="primary-nav" aria-expanded="false" aria-label="打开导航">
+      <svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-width="1.8"><path d="M3 5H21M3 12H21M3 19H21"/><path d="M5 5L19 19M5 19L19 5"/></svg>
+    </button>
+    <nav id="primary-nav" aria-label="主导航">
+      {groups.map(({name,items})=>{
+        const tools=items===referenceLinks;
+        return <div class:list={['nav-group',{tools}]}>
+          <div class="group-name">{name}</div>
+          {tools&&<button type="button" class:list={['tool-trigger',{'is-active':items.some(item=>active(item.path))}]} aria-expanded="false" aria-controls="reference-menu">
+            {name}<NavIcon path="M6 9L12 15L18 9"/>
+          </button>}
+          <div class="nav-links" id={tools?'reference-menu':undefined}>
+            {items.map(item=><a href={url(item.path)} aria-current={active(item.path)}>
+              <NavIcon path={item.icon}/>
+              <span class="compact-title">{tools?item.short:item.title}</span>
+              <span class="desktop-title">{tools?item.title:item.short}{item.note&&<small>{item.note}</small>}</span>
+            </a>)}
+          </div>
+        </div>
+      })}
+    </nav>
+    <a class="header-search" href={url('search')} aria-label="全站搜索" aria-current={active('search')}>
+      <NavIcon path="M18 10.5A7.5 7.5 0 1 1 3 10.5A7.5 7.5 0 1 1 18 10.5M16 16L21 21"/>
+      <span>搜索</span><kbd aria-hidden="true" hidden></kbd>
+    </a>
+  </div>
+</header>
+<script>
+  const header=document.querySelector<HTMLElement>('.site-header')!;
+  const nav=header.querySelector<HTMLElement>('#primary-nav')!;
+  const menu=header.querySelector<HTMLButtonElement>('.menu-toggle')!;
+  const tools=header.querySelector<HTMLButtonElement>('.tool-trigger')!;
+  const back=header.querySelector<HTMLButtonElement>('.return-top')!;
+  // Avoid hash navigation here. The comparison and learning pages use the
+  // fragment to select the current topic.
+  function refreshTop(){
+    const hide=scrollY<innerHeight;
+    if(back.hidden!==hide)back.hidden=hide;
+  }
+  back.onclick=()=>{
+    dismiss();
+    document.getElementById('main')?.focus({preventScroll:true});
+    window.scrollTo({top:0,behavior:'auto'});
+  };
+  window.addEventListener('scroll',refreshTop,{passive:true});
+  window.addEventListener('resize',refreshTop);
+  refreshTop();
+  const compact=matchMedia('(max-width: 920px)');
+  const shown=(button:HTMLButtonElement)=>button.getAttribute('aria-expanded')==='true';
+  function setOpen(button:HTMLButtonElement,open:boolean){
+    button.setAttribute('aria-expanded',String(open));
+    if(button===menu)button.setAttribute('aria-label',open?'关闭导航':'打开导航');
+  }
+  function dismiss(restore=false){
+    for(const button of [tools,menu]){
+      if(!shown(button))continue;
+      setOpen(button,false);
+      if(restore)button.focus({preventScroll:true});
+    }
+  }
+  for(const button of [tools,menu]){
+    button.onclick=()=>setOpen(button,!shown(button));
+  }
+  const outside=(e:Event)=>{
+    if(!(e.target instanceof Node))return;
+    if(shown(tools)&&!tools.parentElement!.contains(e.target))dismiss();
+    else if(shown(menu)&&!nav.contains(e.target)&&!menu.contains(e.target))dismiss();
+  };
+  document.addEventListener('pointerdown',outside);
+  document.addEventListener('focusin',outside);
+  nav.addEventListener('click',e=>{if(e.target instanceof Element&&e.target.closest('a'))dismiss()});
+  document.addEventListener('keydown',e=>{
+    if(e.key==='Escape'&&!e.defaultPrevented&&(shown(menu)||shown(tools))){
+      e.preventDefault();
+      dismiss(true);
+    }
+  });
+  compact.addEventListener('change',()=>dismiss());
+  window.addEventListener('pageshow',()=>{dismiss();refreshTop()});
+</script>
+<style>
+  .site-header{background:#fafbfef7;border-bottom:1px solid var(--line);position:sticky;top:0;z-index:40}
+  .header-inner{max-width:1180px;margin:auto;padding:0 32px;display:flex;align-items:center;gap:clamp(20px,3vw,42px);min-height:72px}
+  .return-top{flex:none;width:44px;height:44px;margin-right:auto;border-radius:10px;color:var(--accent);background:var(--accent-light)}
+  .return-top[hidden]{display:inline-flex;visibility:hidden}
+  .return-top:hover{background:#e6e1f5}
+  a,button{display:inline-flex;align-items:center;justify-content:center;min-height:44px;white-space:nowrap}
+  button{font:inherit;border:none;background:none;padding:0;color:inherit}
+  nav,.nav-links{display:flex;align-items:center;gap:clamp(15px,1.87vw,26px)}
+  nav,.header-search{color:#55566d;font-size:14px;font-weight:550}
+  nav a,.tool-trigger{position:relative}
+  nav a:hover,button:hover,.header-search:hover,[aria-current],.is-active,.tool-trigger[aria-expanded=true]{color:var(--accent)}
+  .nav-group:not(.tools) [aria-current]::after,.is-active::after{content:'';position:absolute;inset:auto 0 -14px;height:3px;background:var(--accent);border-radius:2px 2px 0 0}
+  .menu-toggle,.group-name,.compact-title,.nav-group:not(.tools) a :global(svg){display:none}
+  .tools{position:relative}
+  .tool-trigger{gap:4px}
+  .tool-trigger :global(svg){width:16px;height:16px}
+  .tool-trigger[aria-expanded=true] :global(svg){transform:rotate(180deg)}
+  .tools .nav-links{display:none;position:absolute;top:calc(100% + 17px);max-height:calc(100dvh - 88px);overflow-y:auto;left:50%;transform:translateX(-50%);width:256px;border-radius:var(--card-radius);padding:7px;box-shadow:0 14px 36px #2c1a561c;border:1px solid var(--line);background:white}
+  .tool-trigger[aria-expanded=true]+.nav-links{display:block}
+  .tools a{justify-content:flex-start;width:100%;padding:10px 13px;gap:14px;border-radius:9px;color:var(--ink)}
+  .tools a :global(svg){color:var(--accent)}
+  .tools a:is(:hover,:focus-visible,[aria-current]){background:var(--accent-light);color:var(--accent)}
+  .tools small{display:block;font-size:12px;font-weight:400;color:var(--muted)}
+  .header-search{gap:7px;border:1px solid #dcdeeb;min-height:40px;background:white;padding:0 12px;border-radius:10px;font-weight:500;font-size:13px}
+  .header-search:hover{border-color:var(--card-highlight)}
+  .header-search :global(svg){width:18px;height:18px}
+  kbd{color:#656579;background:#f5f6fa;border:1px solid var(--line);padding:1px 5px;font:11px/1.5 var(--font);border-radius:5px}
+  @media(max-width:1100px){.header-inner{padding-inline:22px;gap:22px}nav,.nav-links{gap:16px}kbd{display:none}}
+  @media(max-width:920px){
+    .header-inner{padding-inline:22px;min-height:64px;gap:8px}
+    .brand{margin-right:auto}
+    .return-top{margin-right:0}
+    .header-search,.menu-toggle{display:inline-flex;min-width:44px;min-height:44px}
+    .header-search{padding:0 8px;background:none;border:none}
+    .menu-toggle{order:2;color:var(--ink);margin-right:-10px;border-radius:10px}
+    .menu-toggle[aria-expanded=true]{background:var(--accent-light);color:var(--accent)}
+    .menu-toggle[aria-expanded=false] path:last-child,.menu-toggle[aria-expanded=true] path:first-child{display:none}
+    nav{display:none;position:absolute;top:100%;left:0;right:0;max-height:calc(100dvh - 65px);overflow:auto;overscroll-behavior:contain;padding:12px 22px max(18px,env(safe-area-inset-bottom));background:#fbfbfe;border-block:1px solid var(--line);box-shadow:0 18px 32px #25194f1a}
+    .menu-toggle[aria-expanded=true]+nav{display:block}
+    .group-name{display:block;font-size:12px;color:var(--muted);font-weight:500;margin:0 0 6px}
+    .nav-group+.nav-group{margin-top:14px}
+    .nav-links,.tools .nav-links{display:grid;position:static;transform:none;max-height:none;overflow:visible;border:0;background:none;box-shadow:none;width:auto;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;padding:0}
+    nav a,.tools a{justify-content:center;min-height:52px;gap:9px;border-radius:10px;border:1px solid var(--line);background:white;color:var(--ink);padding:6px 3px}
+    nav a:is(:hover,[aria-current]){border-color:#d5cbec;color:var(--accent);background:var(--accent-light)}
+    .compact-title,.nav-group:not(.tools) a :global(svg){display:block}
+    nav a :global(svg){color:var(--accent)}
+    .tool-trigger,.desktop-title,.nav-group:not(.tools) [aria-current]::after{display:none}
+  }
+  @media(max-width:540px){
+    .header-search span{display:none}
+    nav a,.tools a{flex-direction:column;min-height:62px;gap:4px;font-size:13px}
+    .header-search :global(svg){width:20px;height:20px}
+  }
+  @media(max-width:355px){.header-inner,nav{padding-inline:14px}.header-inner{gap:2px}}
+  @media(max-width:920px) and (max-height:520px){nav a,.tools a{min-height:44px;flex-direction:row}nav{padding-top:6px}.nav-group+.nav-group{margin-top:6px}}
+</style>

@@ -1,3 +1,4 @@
+import { createFigureViewer } from './figure-viewer';
 import { directoryMatch, normalizeTerms } from '../lib/directory-search';
 
 function regularClick(e: MouseEvent) {
@@ -40,7 +41,7 @@ export function setupReading() {
     }
   });
   if (typeof HTMLDialogElement === 'undefined' || !HTMLDialogElement.prototype.showModal) return;
-  for (const dialog of document.querySelectorAll<HTMLDialogElement>('.reading-dialog')) {
+  for (const dialog of document.querySelectorAll<HTMLDialogElement>('#source-view')) {
     dialog.querySelectorAll<HTMLButtonElement>('[data-dismiss]').forEach(btn=>btn.onclick=()=>dialog.close());
     dialog.onclick = e => {
       if (e.target !== dialog) return;
@@ -72,51 +73,20 @@ export function setupReading() {
 }
 
 function setupFigures(article: HTMLElement) {
-  const dialog = document.querySelector<HTMLDialogElement>('#figure-view')!;
-  const stage = dialog.querySelector<HTMLElement>('.image-stage')!;
-  const image = stage.querySelector('img')!;
-  const label = dialog.querySelector('h2')!;
-  const caption = dialog.querySelector<HTMLElement>('.image-description')!;
-  const original = dialog.querySelector<HTMLAnchorElement>('.original')!;
-  const button = (name: string) => dialog.querySelector<HTMLButtonElement>('[data-'+name+']')!;
-  const fit = button('fit'), grow = button('grow'), shrink = button('shrink');
-  const prev = button('older'), next = button('newer');
   const figures: HTMLImageElement[] = [];
-  let active = 0;
-  let scale = 1;
-  function resize(zoom: number, center = false) {
-    scale = Math.min(5, Math.max(1, zoom));
-    fit.textContent = Math.round(scale*100)+'%';
-    grow.disabled = scale >= 5;
-    shrink.disabled = scale <= 1;
-    stage.classList.toggle('zoomed',scale > 1);
-    if (!image.naturalWidth || !dialog.open) return;
-    const x = center ? .5 : (stage.scrollLeft+stage.clientWidth/2)/stage.scrollWidth;
-    const y = center ? .5 : (stage.scrollTop+stage.clientHeight/2)/stage.scrollHeight;
-    const factor = Math.min(stage.clientWidth/image.naturalWidth,stage.clientHeight/image.naturalHeight)*scale;
-    image.style.width = image.naturalWidth*factor+'px';
-    image.style.height = image.naturalHeight*factor+'px';
-    stage.scrollLeft = stage.scrollWidth*x-stage.clientWidth/2;
-    stage.scrollTop = stage.scrollHeight*y-stage.clientHeight/2;
-  }
-  function show(i: number) {
-    if (!figures[i]) return;
-    active = i;
+  const show=createFigureViewer(()=>figures.length,i=>{
     const selected = figures[i];
     const description = selected.closest('figure')?.querySelector('figcaption')?.cloneNode(true) as HTMLElement | undefined;
     description?.querySelectorAll('a[href^="#ref-"], .expand-figure').forEach(el=>el.remove());
-    caption.textContent = description?.textContent?.trim() || selected.alt;
-    caption.hidden = !caption.textContent;
-    caption.scrollTop = 0;
-    label.textContent = '插图 '+(i+1)+' / '+figures.length;
-    prev.disabled = i===0;
-    next.disabled = i===figures.length-1;
-    original.href = selected.src;
-    image.alt = selected.alt;
-    image.src = selected.src;
-    if (!dialog.open) dialog.showModal();
-    resize(1,true);
-  }
+    // Preserve inline math markup so KaTeX's accessible and visual versions
+    // are not concatenated as multiple copies of the formula.
+    const content=document.createDocumentFragment();
+    if(description?.textContent?.trim()){
+      description.querySelectorAll('[id]').forEach(el=>el.removeAttribute('id'));
+      content.append(...description.childNodes);
+    }else content.append(selected.alt);
+    return {src:selected.src,alt:selected.alt,description:content};
+  });
   // An infobox can repeat a diagram from the article. Keep the original figure order and caption.
   const images = [
     ...article.querySelectorAll<HTMLImageElement>('.wiki-prose img'),
@@ -151,34 +121,4 @@ function setupFigures(article: HTMLElement) {
       note.prepend(expand);
     }
   }
-  if (!figures.length) return;
-  image.onload = () => resize(scale,true);
-  new ResizeObserver(()=>resize(scale)).observe(stage);
-  prev.onclick = () => show(active-1);
-  next.onclick = () => show(active+1);
-  grow.onclick = () => resize(scale+.5);
-  shrink.onclick = () => resize(scale-.5);
-  fit.onclick = () => resize(1,true);
-  dialog.addEventListener('keydown',e=>{
-    if (e.metaKey || e.ctrlKey || e.altKey) return;
-    if (e.key==='+' || e.key==='=') grow.click();
-    else if (e.key==='-') shrink.click();
-    else if (e.key==='0') fit.click();
-    else if (scale===1 && e.key==='ArrowLeft') prev.click();
-    else if (scale===1 && e.key==='ArrowRight') next.click();
-    else return;
-    e.preventDefault();
-  });
-  // Let touch screens use native overflow panning; drag with a mouse on desktop.
-  stage.onpointerdown = e => {
-    if (scale<=1 || e.pointerType!=='mouse' || e.button!==0) return;
-    stage.setPointerCapture(e.pointerId);
-    const x = e.clientX+stage.scrollLeft, y = e.clientY+stage.scrollTop;
-    stage.onpointermove = ev => {
-      if (!stage.hasPointerCapture(ev.pointerId)) return;
-      stage.scrollLeft=x-ev.clientX;
-      stage.scrollTop=y-ev.clientY;
-    };
-  };
-  stage.onlostpointercapture=()=>{stage.onpointermove=null;};
 }

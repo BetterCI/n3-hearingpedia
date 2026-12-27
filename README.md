@@ -6,6 +6,36 @@
 
 网站地址：<https://betterci.github.io/n3-hearingpedia/>
 
+## v1.3.0 · 术语速查、概念对比与科学插图馆
+
+从[中英文术语表](https://betterci.github.io/n3-hearingpedia/glossary/)查释义，到[易混概念对比](https://betterci.github.io/n3-hearingpedia/compare/)看差别，或在[科学插图馆](https://betterci.github.io/n3-hearingpedia/gallery/)找配图和原文出处。
+
+### 加载与滚动
+
+首页和短片目录用 `picture` 按需选择 480、800、1152 像素宽的 WebP 封面。构建时由 Sharp 从各短片的 `cover.jpg` 自动生成，原图继续用于视频海报和兼容回退。新增短片仍沿用原来的素材目录和短片清单。
+
+首页随机插图在接近视口时加载 `discovery-figures.json`。插图馆预先展示第一页，首次放大、筛选、翻页或打开带参数的链接时加载 `gallery-index.json`。概念、短片和实验目录使用浏览器的 `content-visibility` 跳过远离视口的卡片渲染，保留所有链接及可搜索文本。
+
+构建后运行 `pnpm verify` 检查缩略图、插图索引和原文链接。比较体积时分别统计 HTML、指定尺寸图片和延迟请求的索引，不能把 HTML 的降幅当作整页加载时间的降幅。
+
+### 全站导航和阅读入口
+
+全站主导航由 `src/data/navigation.ts` 提供，首页和目录与三个查阅页面共用 `ReferenceLinks.astro`。桌面端可用 Tab 进入展开的查阅菜单、Esc 关闭并返回按钮，Ctrl K 或 ⌘ K 打开搜索。窄屏按用途分组，向下滚动一屏后可通过顶栏回到正文起点，已选对比主题和筛选条件保持不变。
+
+修改导航后先构建，再运行 `pnpm verify`，检查主导航、各类文章所属栏目和查阅工具之间的链接。手动复查手机竖屏、横屏、键盘打开和关闭菜单以及搜索框的焦点。
+
+### 科学插图馆
+
+在 `/gallery/` 按中英文关键词、主题、图片类型、原文和图注中的 CC 许可标记筛选插图。词条中的“本篇图集”打开对应的筛选结果。打开大图后可以复制地址分享，点击出处可回到原文中的图片。
+
+构建时由 `src/lib/figure-catalog.ts` 读取正文插图，按文件内容去重并保留每处图注、署名和原文链接。人物肖像、书封和史料截图留在原文。CC 标记只说明图注中提及该许可，具体适用范围请查阅原始来源。运行 `node --test scripts/gallery.test.mjs` 检查提取规则，构建后运行 `pnpm verify` 检查图片和原文定位。
+
+### 术语速查与概念对比
+
+词条正文中的术语链接默认打开速查卡，关掉文章顶部的“术语速查”即可直接跳转。中英文术语表位于 `/glossary/`，支持查询参数 `q` 和 `letter`。释义来自现有专业词条的首句，图示优先使用词条内已有的本地矢量图。人物和基础课程保留原链接。
+
+易混概念对比位于 `/compare/`，每组使用独立锚点，例如 `#oae-abr`。在 `src/data/comparisons.ts` 中维护对照内容、来源和实验入口。运行 `node --test scripts/term-preview.test.mjs` 验证提取逻辑，构建后运行 `pnpm verify` 检查速查内容、配图和跳转目标。
+
 ## v1.2.0 · 搜索、导航与词条阅读
 
 首页输入时给出跨类型建议。在其他页面点击页顶搜索或按 Ctrl / ⌘ + K，使用方向键选择建议，直接回车进入全站搜索。搜索建议和完整目录都由 `src/lib/search-catalog.ts` 生成，详情页的正文索引由 Pagefind 在构建时生成。概念目录可组合使用 `q`、`area`、`domain`、`film=1` 和 `lab=1`，例如[同时带短片与实验的测量词条](https://betterci.github.io/n3-hearingpedia/explore/?area=measurement&film=1&lab=1)。

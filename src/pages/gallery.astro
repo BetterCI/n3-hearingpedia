@@ -1,0 +1,162 @@
+---
+import 'katex/dist/katex.min.css';
+import {getCollection} from 'astro:content';
+import ReferenceLinks from '../components/ReferenceLinks.astro';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import FigureDialog from '../components/FigureDialog.astro';
+import {knowledgeAreas, knowledgeAreaById} from '../data/knowledge';
+import {figureCatalog} from '../lib/figure-catalog';
+import {asset,url} from '../lib/paths';
+import '../styles/article-reading.css';
+
+const {articles,images}=await figureCatalog(await getCollection('concepts'));
+const topics=knowledgeAreas.map(({id,title,color})=>({id,title,color}));
+const kinds=[...new Set(images.map(item=>item.kind))];
+const titles=Object.values(articles).sort((a,b)=>a.title.localeCompare(b.title,'zh-CN'));
+const pageSize=12;
+---
+<BaseLayout title="科学插图馆" description="按主题、词条和图注查找听觉科学图解、器件照片与情景插画，放大查看原图，回到原文核对图注与来源。">
+  <div class="container gallery">
+    <header>
+      <div>
+        <div class="eyebrow">Illustration gallery</div>
+        <h1>科学插图馆</h1>
+        <p>从 {titles.length} 篇内容中收录 {images.length} 张插图，点图放大，点篇名回到原文。</p>
+        <ReferenceLinks />
+      </div>
+      <div class="lookup">
+        <label>
+          <svg aria-hidden="true" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="10" cy="10" r="7"/><path d="M15 15L21 21"/></svg>
+          <input type="search" id="gallery-query" aria-label="搜索插图" autocomplete="off" placeholder="搜词条、图注或缩写"/>
+        </label>
+        <nav aria-label="插图搜索示例">试试 {['耳蜗','语谱图','OAE','双耳时间差'].map(q=><a href={url('gallery')+'?q='+encodeURIComponent(q)}>{q}</a>)}</nav>
+      </div>
+    </header>
+    <div class="filters" hidden>
+      <select id="gallery-topic" aria-label="按主题筛选">
+        <option value="">全部主题</option>{topics.map(t=><option value={t.id}>{t.title}</option>)}
+      </select>
+      <select id="gallery-kind" aria-label="按图片类型筛选">
+        <option value="">全部图片类型</option>{kinds.map(k=><option value={k}>{k}</option>)}
+      </select>
+      <select id="gallery-article" aria-label="按原文筛选">
+        <option value="">全部原文</option>{titles.map(t=><option value={t.slug}>{t.title}</option>)}
+      </select>
+      <label class="license-filter"><input type="checkbox" id="gallery-license"/> 图注提及 CC 许可</label>
+      <button type="button" id="gallery-reset">重置筛选</button>
+    </div>
+    <div class="result-bar" id="gallery-results">
+      <p role="status" aria-live="polite">精选插图</p>
+      <button id="gallery-retry" type="button" hidden>重新加载</button>
+      <details>
+        <summary>来源与使用说明</summary>
+        <p>点图可核对完整图注和原始出处。同一图片只展示一次，保留不同原文的说明和署名。图注中的许可可能仅涉及数据、录音等素材，使用前请核对原始来源与适用范围。未标明许可的图片不默认开放转载。</p>
+      </details>
+    </div>
+    <noscript>当前展示首组精选插图。启用 JavaScript 后可以搜索、筛选和翻页。</noscript>
+    <div class="grid">
+      {images.slice(0,pageSize).map((item,index)=>{
+        const src=item.sources[0];
+        const entry=articles[src.article];
+        const topic=knowledgeAreaById[entry.area];
+        return <article>
+          <a class="preview" data-index={index} href={asset(item.path)} target="_blank" rel="noopener" aria-label={'放大查看 · '+src.alt}>
+            <img src={asset(item.path)} alt={src.alt} loading="lazy" decoding="async"/>
+            <svg viewBox="0 0 24 24" width="32" height="32" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 4H20V10M20 4L14 10M4 14V20H10M4 20L10 14"/></svg>
+          </a>
+          <div class="meta">
+            <span class="topic" style={'--tone:'+topic.color}>{topic.title}</span>
+            <span class="kind">{item.kind}</span>
+          </div>
+          <h2>{src.alt}</h2>
+          <div class="origin">
+            <a href={url('concepts/'+entry.slug)+'#'+src.anchor}>{entry.title}{src.interactive?' · 查看交互动画':''} ↗</a>
+            <span hidden={item.sources.length===1}>{item.sources.length} 处来源</span>
+          </div>
+        </article>
+      })}
+    </div>
+    <div class="empty" hidden>
+      <h2>没有匹配的插图</h2>
+      <p>试试更短的关键词，或放宽主题和原文筛选。</p>
+      <button type="button">清除全部条件</button>
+      <a href={url('search')}>在全站搜索 ↗</a>
+    </div>
+    <nav class="pager" aria-label="插图翻页" hidden>
+      <button type="button" id="gallery-prev">← 上一页</button>
+      <select id="gallery-page" aria-label="跳到指定页"></select>
+      <button type="button" id="gallery-next">下一页 →</button>
+    </nav>
+    <script type="application/json" is:inline id="gallery-data" set:html={JSON.stringify({total:images.length,endpoint:asset('gallery-index.json'),topics,pageSize,root:url(),articleRoot:url('concepts')}).replaceAll('<','\\u003c')}></script>
+  </div>
+  <div class="gallery-view"><FigureDialog /></div>
+</BaseLayout>
+<script>import '../scripts/gallery';</script>
+<style>
+  .gallery{padding-bottom:54px}
+  .gallery [hidden]{display:none!important}
+  header{margin:40px 0 18px;display:grid;grid-template-columns:1.22fr 1fr;align-items:end;gap:22px}
+  h1{font-size:40px;letter-spacing:-.04em;margin:10px 0}
+  header p,.empty p{font-size:14px;line-height:1.8;color:#63677d}
+  .lookup label,.lookup nav,.filters,.license-filter,.result-bar,.pager,.origin,.meta,.topic{display:flex;align-items:center}
+  .lookup label{gap:12px;background:#fff;border:1px solid #dcdce8;padding:13px 17px;border-radius:12px;color:#6f6388}
+  .lookup label:focus-within{outline:2px solid #b6a2ef}
+  .lookup input{min-width:0;flex:1;color:var(--ink);background:transparent;border:0;outline:0;font-size:16px;line-height:1.7}
+  .lookup nav{margin-top:12px;gap:8px 16px;font-size:13px;color:#737488;flex-wrap:wrap}
+  .gallery a:not(.preview),#gallery-reset{color:#6047a5}
+  .gallery a:not(.preview):hover,#gallery-reset:not(:disabled):hover{text-decoration:underline;text-underline-offset:3px}
+  .filters{gap:12px;border-block:1px solid #e0e1eb;padding:16px 0;flex-wrap:wrap}
+  select,button{background:#fff;color:var(--ink);border:1px solid #dcdde8;border-radius:9px;font-size:14px;min-height:42px;padding:8px 13px;min-width:0;max-width:100%}
+  select:hover,button:not(:disabled):hover{border-color:var(--accent)}
+  #gallery-article{flex:1 1 195px;max-width:320px;text-overflow:ellipsis}
+  .license-filter{gap:7px;cursor:pointer;font-size:14px;margin-left:6px}
+  .license-filter input{width:16px;height:16px;accent-color:var(--accent)}
+  #gallery-reset{margin-left:auto;background:transparent;border:0;padding-inline:0}
+  button:disabled,#gallery-reset:disabled{color:#868597;cursor:default}
+  .result-bar{justify-content:space-between;color:#62647b;gap:12px;font-size:13px;padding:18px 0;align-items:start;line-height:1.6;scroll-margin-top:96px}
+  details{max-width:550px}summary{cursor:pointer;text-align:right;color:#625184}
+  details p{margin-top:8px;line-height:1.8}
+  .grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:30px 22px}
+  article{min-width:0;display:flex;flex-direction:column}
+  .preview{position:relative;display:grid;place-items:center;aspect-ratio:1.56;min-width:0;background:#fff;border-radius:var(--card-radius);border:1px solid var(--line);overflow:hidden}
+  .preview img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;padding:12px}
+  .preview svg{position:absolute;right:8px;top:8px;padding:6px;color:#493b73;border-radius:8px;background:#f6f5fcee;border:1px solid #e0ddee}
+  .preview:hover,.preview:focus-visible{border-color:var(--card-highlight);box-shadow:var(--card-shadow)}
+  .preview:hover svg{background:var(--accent);color:white}
+  .meta,.origin{justify-content:space-between;gap:10px;line-height:1.6}
+  .meta{margin:12px 0 6px;font-size:12px;color:#64657d}
+  .topic{gap:7px}.topic::before{content:'';width:9px;height:9px;border-radius:50%;background:var(--tone)}
+  article h2{font-size:16px;line-height:1.65;letter-spacing:-.015em;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;overflow-wrap:anywhere;margin:0 0 8px}
+  .origin{font-size:13px;margin-top:auto}.origin a{overflow-wrap:anywhere}.origin span{color:var(--muted);white-space:nowrap;font-size:12px}
+  .pager{justify-content:center;gap:12px;margin:36px 0 12px;border-top:1px solid var(--line);padding-top:24px}
+  .pager select{color:var(--accent)}
+  .empty{text-align:center;padding:50px 0;font-size:14px}.empty h2{font-size:21px}.empty p{margin:16px 0}.empty button{margin-right:15px}
+  @media(max-width:900px){
+    .grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+    header{grid-template-columns:minmax(0,1fr);gap:10px;margin:26px 0 16px}
+    h1{font-size:32px}
+    .lookup nav{margin-top:10px}
+  }
+  @media(max-width:680px){
+    .lookup label{padding:10px 12px}.lookup nav{gap:6px 12px}
+    .filters{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;padding:12px 0}
+    .filters select{width:100%;font-size:13px;padding-inline:6px}
+    #gallery-article{grid-column:1/-1;max-width:none}
+    .license-filter{margin:0;white-space:nowrap;font-size:13px}
+    #gallery-reset{font-size:13px;min-height:36px}.result-bar{gap:4px;padding:13px 0;flex-wrap:wrap}
+    .result-bar:has(details[open]){display:block}summary{text-align:left}
+    .pager{gap:6px}.pager button,.pager select{font-size:13px;padding:7px;white-space:nowrap}
+  }
+  @media(max-width:520px){.grid{grid-template-columns:minmax(0,1fr);gap:24px}.meta{margin-top:9px}}
+</style>
+<style is:global>
+  html:has(.gallery-view){scrollbar-gutter:stable}
+  .gallery-view .image-description{display:block;max-height:26dvh;overflow-wrap:anywhere;font-size:14px}
+  .gallery-view .image-description a{font-weight:550}
+  .gallery-view .image-description section+section{padding-top:12px;margin-top:12px;border-top:1px solid var(--line)}
+  .gallery-view .image-description p{margin:5px 0}
+  .gallery-view .image-description small{font-size:13px;color:#625a76}
+  .gallery-view .image-description small a{display:inline-block;margin-inline-start:14px;font-size:13px}
+  @media(max-width:600px){.gallery-view .image-description{max-height:32dvh}.gallery-view .reading-dialog header{gap:6px}.gallery-view .reading-dialog h2{font-size:14px}.gallery-view .original{font-size:12px}}
+  @media(max-height:450px){.gallery-view .image-description{max-height:21dvh;padding:5px 10px}}
+</style>

@@ -11,7 +11,7 @@ const resources = await searchCatalog();
   <div class="container finder">
     <header>
       <div><div class="eyebrow">Search Hearingpedia</div><h1>全站搜索</h1></div>
-      <nav aria-label="探索知识"><a href={url('explore')}>概念目录</a><a href={url('map')}>三维知识地图 ↗</a></nav>
+      <nav aria-label="探索知识"><a href={url('gallery')}>插图馆</a><a href={url('glossary')}>术语表</a><a href={url('compare')}>概念对比</a><a href={url('explore')}>概念目录</a><a href={url('map')}>三维知识地图 ↗</a></nav>
     </header>
     <form id="find-form" role="search" action={url('search')}>
       <div class="hero-search">
@@ -23,7 +23,7 @@ const resources = await searchCatalog();
     </form>
     <div class="suggest">试试 {['OAE','声码器','消失的基频','ABR','CARFAC','线性代数'].map(q=><a href={url('search')+'?q='+encodeURIComponent(q)}>{q}</a>)}</div>
     <div class="types" role="group" aria-label="按内容类型筛选">
-      {['','词条','短片','实验','模型','人物','课程','路线','专题'].map(t=><button data-kind={t} type="button">{t||'全部'} <span></span></button>)}
+      {['','词条','短片','实验','模型','人物','课程','路线','专题','对比'].map(t=><button data-kind={t} type="button">{t||'全部'} <span></span></button>)}
     </div>
     <noscript>交互搜索需要 JavaScript。也可浏览<a href={url('explore')}>词条</a>、<a href={url('films')}>短片</a>或<a href={url('lab')}>实验</a>。</noscript>
     <section aria-label="目录匹配">

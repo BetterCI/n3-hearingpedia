@@ -1,0 +1,115 @@
+---
+import type {CollectionEntry} from 'astro:content';
+import {termInfo} from '../lib/term-preview';
+import {asset,url} from '../lib/paths';
+import {comparisonsFor} from '../data/comparisons';
+
+interface Props {entries:CollectionEntry<'concepts'>[]}
+const cards=Astro.props.entries.map(entry=>{
+  const term=termInfo(entry);
+  const pairs=comparisonsFor(term.slug).map(p=>({title:p.title,href:url('compare')+'#'+p.id}));
+  return {...term,pairs,href:url('concepts/'+term.slug),image:term.image&&{...term.image,src:asset(term.image.src)}};
+});
+---
+<dialog id="term-panel" aria-labelledby="term-title" aria-describedby="term-definition" data-pagefind-ignore>
+  <header><span>术语速查</span><button type="button" aria-label="关闭术语速查" autofocus>×</button></header>
+  <div class="detail">
+    <h2 id="term-title"></h2>
+    <p lang="en"></p>
+    <p id="term-definition"></p>
+    <a class="illustration" href="#" target="_blank" rel="noopener" hidden>
+      <img alt="" /><span>查看原图 ↗</span>
+    </a>
+    <nav aria-label="相关概念对比"></nav>
+    <small></small>
+  </div>
+  <footer><button type="button">继续阅读</button><a class="read" href={url('glossary')}>打开完整词条 →</a></footer>
+</dialog>
+<script is:inline type="application/json" id="term-data" set:html={JSON.stringify(cards).replaceAll('<','\\u003c')} />
+<script>
+  import type {termInfo} from '../lib/term-preview';
+  type Card=ReturnType<typeof termInfo>&{href:string; pairs:{href:string;title:string}[]};
+  const panel=document.querySelector<HTMLDialogElement>('#term-panel')!;
+  if(typeof panel.showModal==='function'){
+    const cards:Card[]=JSON.parse(document.getElementById('term-data')!.textContent!);
+    const byPath=new Map(cards.map(c=>[c.href,c]));
+    const toggle=document.getElementById('term-toggle');
+    const links=Array.from(document.querySelectorAll<HTMLAnchorElement>('.wiki-prose a[href],a[data-term-link]')).filter(a=>
+      a.origin===location.origin&&!a.hash&&!a.search&&!a.querySelector('img')&&byPath.has(a.pathname));
+    let enabled=true;
+    function show(card:Card) {
+      panel.querySelector('h2')!.textContent=card.title;
+      panel.querySelector('[lang=en]')!.textContent=card.english;
+      panel.querySelector('#term-definition')!.textContent=card.definition;
+      const figure=panel.querySelector<HTMLAnchorElement>('.illustration')!;
+      const image=figure.querySelector('img')!;
+      figure.hidden=!card.image;
+      if(card.image){
+        image.alt=card.image.alt;
+        image.src=figure.href=card.image.src;
+      }
+      const nav=panel.querySelector('nav')!;
+      nav.replaceChildren(...card.pairs.map(p=>{
+        const link=document.createElement('a');
+        link.textContent='对比 · '+p.title+' ↗';
+        link.href=p.href;
+        return link;
+      }));
+      panel.querySelector('small')!.textContent='摘自《'+card.title+'》'+(card.status==='draft'?' · 待专业审阅':'');
+      panel.querySelector<HTMLAnchorElement>('.read')!.href=card.href;
+      panel.showModal();
+      panel.querySelector('.detail')!.scrollTop=0;
+    }
+    for(const link of links){
+      link.addEventListener('click',e=>{
+        if(!enabled||e.defaultPrevented||e.button||e.ctrlKey||e.metaKey||e.altKey||e.shiftKey)return;
+        e.preventDefault();
+        show(byPath.get(link.pathname)!);
+      });
+    }
+    function setMode(on:boolean) {
+      enabled=on;
+      for(const link of links){
+        link.toggleAttribute('data-preview',on);
+        if(on)link.setAttribute('aria-haspopup','dialog');
+        else link.removeAttribute('aria-haspopup');
+      }
+      if(toggle){
+        toggle.hidden=!links.length;
+        toggle.setAttribute('aria-checked',String(on));
+        toggle.querySelector('span')!.textContent=on?'开':'关';
+      }
+    }
+    setMode(true);
+    toggle?.addEventListener('click',()=>setMode(!enabled));
+    panel.querySelectorAll('button').forEach(button=>button.onclick=()=>panel.close());
+    panel.addEventListener('click',e=>{
+      if(e.target!==panel)return;
+      const rect=panel.getBoundingClientRect();
+      if(e.clientX<rect.left||e.clientX>rect.right||e.clientY<rect.top||e.clientY>rect.bottom)panel.close();
+    });
+  }
+</script>
+<style>
+  :global(html:has(#term-panel[open])){overflow:hidden}
+  #term-panel{padding:0;margin:auto;border:0;border-radius:18px;color:var(--ink);width:min(540px,92vw);max-width:none;max-height:88dvh;overflow:hidden;box-shadow:0 24px 80px #20183740}
+  #term-panel[open]{display:flex;flex-direction:column}
+  #term-panel::backdrop{background:#21193480}
+  header,footer{flex:none;display:flex;align-items:center;justify-content:space-between;padding:10px 22px;font-size:14px}
+  header{background:#f6f4fb;color:#594793;font-weight:600}
+  button{border:0;background:transparent;color:inherit}
+  header button{width:38px;height:38px;font-size:25px;line-height:1;border-radius:9px}header button:hover{background:#eae4f9}
+  .detail{padding:20px 24px;overflow:auto;overscroll-behavior:contain}
+  h2{font-size:24px;line-height:1.4;overflow-wrap:anywhere}
+  [lang=en]{font-size:14px;line-height:1.55;color:#6a6d83;margin:4px 0 12px;overflow-wrap:anywhere}
+  #term-definition{font-size:16px;line-height:1.9}
+  .illustration:not([hidden]){display:block;position:relative;margin-top:16px;border-radius:10px;padding:10px;border:1px solid var(--line)}
+  img{display:block;width:100%;height:clamp(130px,27dvh,258px);object-fit:contain}
+  .illustration span{display:block;text-align:right;color:var(--accent);font-size:12px}
+  nav{display:flex;flex-wrap:wrap;gap:8px 16px;color:var(--accent);font-size:14px}nav:not(:empty){margin-top:14px}
+  nav :global(a:hover){text-decoration:underline}small{font-size:12px;display:block;color:var(--muted);margin-top:14px}
+  footer{border-top:1px solid var(--line);gap:8px;padding-block:13px}
+  footer button,.read{padding:11px 15px;border-radius:9px;font-size:14px}
+  footer button{background:#f1eff8;color:#493780}.read{background:#49386c;color:white}
+  @media(max-width:540px){header,footer,.detail{padding-inline:16px}.detail{padding-block:14px}h2{font-size:21px}footer button,.read{padding-inline:11px;font-size:13px}}
+</style>

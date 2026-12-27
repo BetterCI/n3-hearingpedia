@@ -16,7 +16,7 @@ const groups=Array.from(document.querySelectorAll<HTMLElement>('[data-directory-
   const cards=Array.from(section.querySelectorAll<HTMLElement>('.concept-card'),card=>{
     const extra=JSON.parse(card.dataset.aliases!) as string[];
     const fields=['h3','.english','.card-description'].map(selector=>card.querySelector(selector)!.textContent!);
-    return {card,domains:card.dataset.domains!.split(' '),fields:[...fields,...extra].map(normalize)};
+    return {card,film:card.dataset.filmReady==='yes',lab:card.dataset.labReady==='yes',domains:card.dataset.domains!.split(' '),fields:[...fields,...extra].map(normalize)};
   });
   return {section,cards};
 });
@@ -42,12 +42,13 @@ function filter(initial=false){
   let count=0;
   for(const {section,cards} of groups){
     let subtotal=0;
-    for(const {card,domains,fields} of cards){
-      card.hidden=(films.checked&&card.dataset.filmReady!=='yes')
-        ||(labs.checked&&card.dataset.labReady!=='yes')
+    for(const {card,domains,fields,film,lab} of cards){
+      const hidden=(films.checked&&!film)
+        ||(labs.checked&&!lab)
         ||(!!domain.value&&!domains.includes(domain.value))
         ||!query.matches(fields);
-      if(!card.hidden)subtotal++;
+      if(card.hidden!==hidden)card.hidden=hidden;
+      if(!hidden)subtotal++;
     }
     section.hidden=subtotal===0||!!area&&area!==section.id;
     counts.set(section.id,subtotal);

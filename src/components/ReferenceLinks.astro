@@ -1,0 +1,35 @@
+---
+import {referenceLinks,exploreLinks} from '../data/navigation';
+import {url} from '../lib/paths';
+import NavIcon from './NavIcon.astro';
+interface Props { home?:boolean }
+const {home=false}=Astro.props;
+const current=Astro.url.pathname;
+const siblings=referenceLinks.filter(item=>!current.startsWith(url(item.path)));
+const links=siblings.length===referenceLinks.length?siblings:[exploreLinks[0],...siblings];
+---
+<nav class:list={['references-nav',{home}]} aria-label="查阅工具">
+  {links.map(item=><a href={url(item.path)} aria-label={item.title}>
+    <NavIcon path={item.icon}/>
+    <span class="long">{item.title}</span><span class="short">{item.path==='explore'?'概念目录':item.short}</span>
+  </a>)}
+</nav>
+<style>
+  .references-nav{display:flex;gap:6px 20px;align-items:center;flex-wrap:wrap;font-size:14px}
+  .references-nav a{display:inline-flex;align-items:center;gap:7px;color:var(--accent);font-weight:550;min-height:40px;white-space:nowrap}
+  .references-nav a:hover{color:#422c87;text-decoration:underline;text-underline-offset:4px}
+  .references-nav :global(svg){width:18px;height:18px}
+  .short{display:none}
+  .home{margin-top:16px;padding-top:10px;border-top:1px solid var(--line);gap:6px clamp(12px,2vw,30px)}
+  @media(max-width:1000px){
+    .references-nav{font-size:13px;gap:4px 16px}
+    .long{display:none}.short{display:inline}
+  }
+  @media(max-width:540px){
+    .references-nav{width:100%;justify-content:space-between;gap:4px}
+    .references-nav a{gap:5px;min-height:42px}
+    .references-nav :global(svg){width:16px;height:16px}
+    .home{margin-top:6px;padding:0}
+  }
+  @media(max-width:355px){.references-nav{font-size:12px}.references-nav a{gap:3px}}
+</style>

@@ -1,4 +1,5 @@
 ---
+import 'katex/dist/katex.min.css';
 import { getCollection, render, type CollectionEntry } from 'astro:content';
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import DepthBadge from '../../components/DepthBadge.astro';
@@ -21,6 +22,10 @@ import ComparativeHearingFilm from '../../components/ComparativeHearingFilm.astr
 import OtoacousticEmissionsFilm from '../../components/OtoacousticEmissionsFilm.astro';
 import AuditoryBrainstemResponseFilm from '../../components/AuditoryBrainstemResponseFilm.astro';
 import ArticleContents from '../../components/ArticleContents.astro';
+import { extractFigures } from '../../lib/figure-catalog';
+import TermPreview from '../../components/TermPreview.astro';
+import { linkedTerms,isTerm } from '../../lib/term-preview';
+import { comparisonsFor } from '../../data/comparisons';
 import ReadingDialogs from '../../components/ReadingDialogs.astro';
 import '../../styles/article-reading.css';
 import ConceptShareDialog from '../../components/ConceptShareDialog.astro';
@@ -69,6 +74,10 @@ const { data } = concept;
 const { Content, headings } = await render(concept);
 const all = (await getCollection('concepts')).sort((a,b)=>a.data.order-b.data.order);
 const bySlug = Object.fromEntries(all.map(c=>[c.data.slug,c]));
+const hasGallery=extractFigures(concept.body||'',data.slug).length>0;
+const termIds=linkedTerms(concept.body||'');
+const terms=all.filter(entry=>termIds.has(entry.data.slug)&&isTerm(entry));
+const pairs=comparisonsFor(data.slug);
 const titles = Object.fromEntries(all.map(c=>[c.data.slug, c.data.title]));
 const statusLabels = {draft:'Draft · 待审阅',reviewed:'Reviewed · 已审阅',stable:'Stable · 稳定', 'needs-update':'Needs Update · 待更新'};
 const readingMinutes = Math.max(1, Math.ceil((concept.body?.match(/[\u3400-\u9fff]/g)?.length || 0) / 300));
@@ -124,7 +133,7 @@ for (const id of data.references) { if (!references[id]) throw new Error(`Unknow
 for (const item of links) { if (!bySlug[item.neighbor]) throw new Error(`Unknown related concept ${item.neighbor} in ${data.slug}`); }
 if (['reviewed','stable'].includes(data.status) && (!data.reviewer || !data.reviewed_at)) throw new Error(`Review record missing in ${data.slug}`);
 ---
-<BaseLayout title={`${data.title} · ${data.english}`} description={data.summary}>
+<BaseLayout section={data.kind==='course'?'learn':data.kind==='person'?'people':'explore'} title={`${data.title} · ${data.english}`} description={data.summary}>
   <div class="container">
     <div class="breadcrumb article-trail" id="article-top">{data.kind==='course'?<><a href={url('learn')}>学习</a><span>/</span><a href={url('learn')+'#foundations'}>基础课程与声学案例</a></>:<><a href={url('explore')}>概念目录</a><span>/</span><a href={url(`domains/${data.categories[0]}`)}>{domainById[data.categories[0]].zh}</a></>}<span>/</span><span>{data.title}</span></div>
     <div class="article-shell reading-layout">
@@ -138,6 +147,9 @@ if (['reviewed','stable'].includes(data.status) && (!data.reviewer || !data.revi
             <span><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 6V12L16 14"/></svg>预计阅读 {readingMinutes} 分钟</span>
             <a href="#explanation">正文 {sections.length} 节 ↓</a>
             <a href="#references">参考文献 {data.references.length} 项 ↓</a>
+            {hasGallery&&<a href={url('gallery')+'?article='+data.slug}>本篇图集</a>}
+            <a href={url('glossary')}>术语表</a>
+            {terms.length>0&&<button class="term-toggle" id="term-toggle" hidden type="button" role="switch" aria-checked="true" aria-label="正文术语速查">术语速查 <span aria-hidden="true">开</span></button>}
           </nav>
           <span class="sr-only" data-pagefind-weight="15">{data.aliases.join(' ')}</span>
           <span class="sr-only" data-pagefind-weight="3">{data.tags.join(' ')}</span>
@@ -173,6 +185,10 @@ if (['reviewed','stable'].includes(data.status) && (!data.reviewer || !data.revi
           <strong>Labs · 动手探索</strong>
           {studyLinks.map(s=><a href={studyHref(s.id)}>{s.title} →</a>)}
         </nav>}
+        {pairs.length>0&&<nav class="pair-links" aria-label="易混概念对比" data-pagefind-ignore>
+          <strong>概念对比</strong>
+          {pairs.map(pair=><a href={url('compare')+'#'+pair.id}>{pair.title} ↗</a>)}
+        </nav>}
         <div class="wiki-content" id="explanation">
           <details class="wiki-infobox" aria-label={data.kind==='person'?'人物信息':'术语信息'} data-pagefind-ignore open>
             <summary class="infobox-heading">{data.title}<small>{data.english} · {data.kind==='person'?'人物与研究信息':'术语信息与图示'}</small></summary>
@@ -202,6 +218,7 @@ if (['reviewed','stable'].includes(data.status) && (!data.reviewer || !data.revi
     </div>
   </div>
   <ReadingDialogs />
+  {terms.length>0&&<TermPreview entries={terms} />}
   <ConceptShareDialog concept={concept} />
 </BaseLayout>
 <style>.course-label{font-size:11px;padding:5px 9px;border:1px solid var(--line);border-radius:4px;color:var(--muted);background:var(--panel,#f7f8fa)}</style>
@@ -243,4 +260,12 @@ if(box){box.open=wide.matches;wide.addEventListener('change',e=>{box.open=e.matc
   .lab-invite span{flex:1 1 340px}
   .lab-invite strong{display:block;color:#403565;margin-bottom:4px}
   .lab-invite b{color:#634cac;font-size:13px}
+</style>
+<style>
+  .term-toggle{font:inherit;border:1px solid #d6cbea;padding:4px 10px;border-radius:7px;color:#55408c;background:white}
+  .term-toggle span{font-weight:600}
+  .term-toggle[aria-checked=true]{background:#f0edf9}
+  .pair-links{display:flex;flex-wrap:wrap;gap:6px 16px;align-items:center;margin:18px 0;font-size:14px}
+  .pair-links a{color:var(--accent);padding:6px 0}.pair-links a:hover{text-decoration:underline}
+  .wiki-prose :global(a[data-preview]){text-decoration:underline dotted #8d74c4;text-underline-offset:4px;cursor:help}
 </style>

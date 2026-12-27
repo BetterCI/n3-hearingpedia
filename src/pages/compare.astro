@@ -1,0 +1,144 @@
+---
+import {getCollection} from 'astro:content';
+import ReferenceLinks from '../components/ReferenceLinks.astro';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import {comparisons} from '../data/comparisons';
+import {labCatalog} from '../data/lab-catalog';
+import {lessons} from '../lib/film-lessons';
+import {illustration} from '../lib/term-preview';
+import {asset,url} from '../lib/paths';
+
+const entries=new Map((await getCollection('concepts')).map(e=>[e.data.slug,e]));
+const panels=comparisons.map(pair=>{
+  const [slug,filename]=pair.figure;
+  const figure=illustration(entries.get(slug)!,filename);
+  if(!figure)throw new Error('Missing comparison illustration: '+filename);
+  const slugs=[...new Set([pair.left.slug,pair.right.slug])];
+  const articles=slugs.map(s=>entries.get(s)!.data);
+  const labs=pair.labs.map(id=>labCatalog.find(l=>l.id===id)!);
+  const films=lessons.filter(f=>slugs.includes(f.concept)&&f.slug===f.concept);
+  return {pair,figure,articles,labs,films};
+});
+---
+<BaseLayout title="易混概念对比" description="对照频率与音高、声强与响度、耳声发射与听觉脑干反应等概念，结合听觉实验、图解和短片理解差别。">
+  <div class="container compare">
+    <header>
+      <div><div class="eyebrow">Compare concepts</div><h1>易混概念对比</h1></div>
+      <ReferenceLinks />
+    </header>
+    <div class="layout">
+      <aside>
+        <nav aria-label="选择概念对比">
+          {comparisons.map((p,i)=><a href={'#'+p.id}><span aria-hidden="true">{String(i+1).padStart(2,'0')}</span>{p.title}</a>)}
+        </nav>
+        <select aria-label="选择对比主题">{comparisons.map(p=><option value={p.id}>{p.title}</option>)}</select>
+      </aside>
+      <div class="panels">
+        {panels.map(({pair,figure,articles,labs,films})=>(
+          <article id={pair.id} tabindex="-1" aria-label={pair.title}>
+            <h2>{pair.question}</h2>
+            <div class="sides">
+              {[pair.left,pair.right].map((side,i)=><section class:list={['side',{second:i===1}]}>
+                <h3>{side.name}</h3>
+                <div lang="en">{side.english}</div>
+                <p>{side.definition}</p>
+                <p>{side.example}</p>
+              </section>)}
+            </div>
+            <p class="note">{pair.note}</p>
+            <section class="practice">
+              <div>
+                <h3>动手试试</h3>
+                <p>{pair.activity}</p>
+                <div class="activities">
+                  {labs.map(l=><a href={url('lab/'+l.id)}>{l.title} →</a>)}
+                </div>
+              </div>
+              <a class="figure" href={asset(figure.src)} target="_blank" rel="noopener">
+                <img src={asset(figure.src)} alt={figure.alt} loading="lazy"/>
+                <span>查看完整图解 ↗</span>
+              </a>
+            </section>
+            <footer>
+              <div><strong>延伸阅读</strong>{articles.map(a=><a href={url('concepts/'+a.slug)}>{a.title} ↗</a>)}</div>
+              {films.length>0&&<div><strong>配套短片</strong>{films.map(f=><a href={f.watch}>{f.title} ↗</a>)}</div>}
+              <div><strong>参考资料</strong>{pair.sources.map(([name,href])=><a href={href} target="_blank" rel="noopener noreferrer">{name} ↗</a>)}</div>
+              <small>教学对比 · 待专业审阅</small>
+            </footer>
+          </article>
+        ))}
+      </div>
+    </div>
+  </div>
+</BaseLayout>
+<script>
+  const layout=document.querySelector<HTMLElement>('.compare .layout')!;
+  const chooser=layout.querySelector('select')!;
+  const links=Array.from(layout.querySelectorAll<HTMLAnchorElement>('aside a'));
+  const panels=Array.from(layout.querySelectorAll('article'));
+  function show(move:boolean){
+    const current=panels.find(p=>p.id===location.hash.slice(1))||panels[0];
+    for(const panel of panels)panel.hidden=panel!==current;
+    for(const link of links){
+      if(link.hash==='#'+current.id)link.setAttribute('aria-current','location');
+      else link.removeAttribute('aria-current');
+    }
+    chooser.value=current.id;
+    if(move){
+      layout.scrollIntoView({block:'start'});
+      current.focus({preventScroll:true});
+    }
+  }
+  layout.classList.add('interactive');
+  show(false);
+  chooser.onchange=()=>{location.hash=chooser.value};
+  window.addEventListener('hashchange',()=>show(true));
+  window.addEventListener('pageshow',()=>show(false));
+</script>
+<style>
+  .compare{padding-bottom:64px}
+  header,footer div,.activities{display:flex;align-items:center;flex-wrap:wrap;gap:10px 18px}
+  header{justify-content:space-between;align-items:flex-end;margin:42px 0 28px}
+  h1{font-size:38px;margin-top:10px;letter-spacing:-.035em}
+  footer a:hover{text-decoration:underline}
+  .layout{display:grid;grid-template-columns:218px minmax(0,1fr);gap:clamp(24px,4vw,54px);align-items:start}
+  .layout,article{scroll-margin-top:106px}
+  aside{position:sticky;top:100px}
+  aside nav{display:grid;gap:4px}
+  aside a{display:flex;align-items:center;gap:12px;border-radius:9px;font-size:15px;padding:14px 12px;line-height:1.5}
+  aside a:hover{background:#edeaf6}aside a[aria-current]{background:#40365f;color:white}
+  aside span{color:#746695;font-size:12px;font-variant-numeric:tabular-nums}aside a[aria-current] span{color:#d6caef}
+  select{display:none}
+  article{margin-bottom:36px;outline:none}
+  h2{font-size:clamp(21px,2.1vw,28px);line-height:1.5;margin:2px 0 20px;text-wrap:pretty;letter-spacing:-.02em}
+  .sides,.practice{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+  .side{display:grid;grid-template-rows:subgrid;grid-row:span 4;row-gap:6px;align-content:start;border-radius:14px;padding:21px 24px 24px;background:#f0eef9;border:1px solid #e1dbf3;--tone:#57428e}
+  .second{--tone:#176256;background:#e8f4f0;border-color:#d3e8e2}
+  h3{font-size:21px;line-height:1.45;color:var(--tone,var(--ink))}
+  [lang=en]{color:var(--tone);font-size:13px;line-height:1.6;overflow-wrap:anywhere}
+  p{font-size:15px;line-height:1.9;color:#393e53}
+  .side p{margin-top:5px}
+  .side p+p{padding-top:12px;border-top:1px solid #39335821;font-size:14px}
+  .note{margin:20px 0 28px;padding-left:16px;border-left:3px solid #9683c9;font-weight:550}
+  .practice{align-items:center;gap:22px;padding:22px;background:white;border:1px solid var(--line);border-radius:14px}
+  .practice h3{font-size:18px}.practice p{font-size:14px;margin:8px 0 14px}
+  .activities{gap:8px}.activities a{background:#443963;color:white;padding:11px 14px;font-size:13px;border-radius:8px}.activities a:hover{background:#5d4b92}
+  .figure{display:grid;justify-items:center;gap:6px;color:var(--accent);font-size:13px}
+  .figure img{display:block;width:100%;height:174px;object-fit:contain}.figure:hover span{text-decoration:underline}
+  footer{margin-top:22px;font-size:14px;color:#636175;line-height:1.7}
+  footer div{margin:9px 0;gap:6px 16px}footer a{color:#594491}footer small{display:block;margin-top:18px}
+  @media(max-width:920px){
+    .layout{grid-template-columns:minmax(0,1fr);gap:18px}
+    aside{position:static}aside nav{grid-template-columns:repeat(2,minmax(0,1fr))}
+    .interactive aside nav{display:none}.interactive select{display:block;height:46px;width:100%;background:white;padding:0 12px;border:1px solid #d8d4e8;border-radius:9px;font-size:16px;color:#443963;font-weight:600}
+    header{margin:26px 0 18px}h1{font-size:30px}
+    .layout{scroll-margin-top:82px}article{scroll-margin-top:145px}
+  }
+  @media(max-width:620px){
+    .sides,.practice{grid-template-columns:minmax(0,1fr);gap:12px}
+    .side{display:block;padding:16px 17px}.side p{font-size:14px;line-height:1.8;margin-top:8px}
+    .side p+p{padding-top:8px}h3{font-size:18px}[lang=en]{margin-top:3px}
+    .practice{padding:16px}.figure img{height:auto;max-height:210px}h2{font-size:20px;margin-bottom:14px}
+    .note{font-size:14px;margin:16px 0 22px}
+  }
+</style>

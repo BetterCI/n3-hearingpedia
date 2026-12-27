@@ -1,6 +1,9 @@
 ---
 import { getCollection } from 'astro:content';
 import BaseLayout from '../layouts/BaseLayout.astro';
+import ReferenceLinks from '../components/ReferenceLinks.astro';
+import NavIcon from '../components/NavIcon.astro';
+import {exploreLinks} from '../data/navigation';
 import ConceptCard from '../components/ConceptCard.astro';
 import DailySound from '../components/DailySound.astro';
 import FilmTile from '../components/FilmTile.astro';
@@ -23,12 +26,12 @@ const courses=all.filter(c=>c.data.kind==='course');
 const concepts = all.filter(c=>c.data.kind!=='course').sort((a,b) => a.data.order - b.data.order);
 const names=new Map(all.map(c=>[c.data.slug,c.data.title]));
 const picks=['pitch-perception','vocoder','otoacoustic-emissions'].map(lessonFor);
-const doors=[
-  {path:'explore', title:'查百科', stat:concepts.length+' 个词条',icon:'M3 4Q8 3 12 6Q16 3 21 4V19Q16 18 12 21Q8 18 3 19ZM12 6V21'},
-  {path:'films', title:'看短片', stat:lessons.length+' 部科普短片',icon:'M3 5H21V19H3ZM10 9L15 12L10 15Z'},
-  {path:'lab', title:'做实验', stat:labCatalog.length+' 个实验与练习',icon:'M2 12H5L8 4L12 20L16 8L19 12H22'},
-  {path:'learn', title:'系统学习', stat:introductoryPaths.length+' 条入门路线 · '+courses.length+' 门课程',icon:'M2 9L12 4L22 9L12 14ZM6 11V17Q12 21 18 17V11M22 9V16'},
-];
+const doors:Record<string,{title:string;stat:string}>={
+  explore:{title:'查百科', stat:concepts.length+' 个词条'},
+  films:{title:'看短片', stat:lessons.length+' 部科普短片'},
+  lab:{title:'做实验', stat:labCatalog.length+' 个实验与练习'},
+  learn:{title:'系统学习', stat:introductoryPaths.length+' 条入门路线 · '+courses.length+' 门课程'},
+};
 const publicationUpdates = getConceptPublicationUpdates();
 const publicationRanks = new Map([...publicationUpdates].map(([slug,update])=>[slug,update.rank]));
 const recent = [...concepts].sort((a,b) => compareConceptPublication(a,b,publicationRanks)).slice(0,homepageRecentCount);
@@ -51,26 +54,27 @@ const featured = homepageFeaturedSlugs.map(slug => {
           n³ Hearingpedia
         </div>
         <h1>听觉科学百科</h1>
-        <p>从声音到听觉，连接机制、感知与工程。<br/>读一个概念，听一段声音，亲手验证你的想法。</p>
+        <p>从声音到听觉，连接机制、感知与工程。<br/>读词条、听声音，亲手做一次实验。</p>
         <div class="hero-lookup">
         <form class="hero-search" action={url('search')} method="get" role="search">
           <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="#716689" stroke-width="2" aria-hidden="true"><circle cx="10" cy="10" r="7"/><path d="M15 15L22 22"/></svg>
           <label class="sr-only" for="hero-query">全站搜索</label>
-          <input id="hero-query" type="search" name="q" placeholder="搜词条、短片、实验、模型或课程" autocomplete="off" required />
+          <input id="hero-query" type="search" name="q" placeholder="搜词条、短片、实验…" autocomplete="off" required />
           <button type="submit">搜索</button>
         </form>
         <div class="instant-list" id="hero-options" role="listbox" aria-label="搜索建议" hidden></div>
         </div>
         <nav class="sample" aria-label="搜索示例"><span>试试</span>{['OAE','声码器','缺失基频'].map(q=><a href={url('search')+'?q='+encodeURIComponent(q)}>{q}</a>)}</nav>
+        <ReferenceLinks home />
       </div>
       <DailySound />
+      <nav class="doors" aria-label="开始探索">
+        {exploreLinks.filter(item=>doors[item.path]).map(item=><a href={url(item.path)}>
+          <NavIcon path={item.icon}/>
+          <div><strong>{doors[item.path].title}</strong><small>{doors[item.path].stat}</small></div><span aria-hidden="true">→</span>
+        </a>)}
+      </nav>
     </section>
-    <nav class="doors" aria-label="开始探索">
-      {doors.map(d=><a href={url(d.path)}>
-        <svg aria-hidden="true" width="25" height="25" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" fill="none"><path d={d.icon}/></svg>
-        <div><strong>{d.title}</strong><small>{d.stat}</small></div><span aria-hidden="true">↗</span>
-      </a>)}
-    </nav>
     {recent.length>0 && <section class="recent-updates" id="latest-updates" aria-labelledby="recent-updates-title">
       <div class="recent-updates-heading"><h2 id="recent-updates-title">最新更新</h2><p>词条新增与修订</p></div>
       <ul class="recent-updates-list">{recent.map(concept=>{const date=publicationUpdates.get(concept.data.slug)?.date || concept.data.last_updated;return <li><a class="recent-update-link" href={url(`concepts/${concept.data.slug}`)}><span>{concept.data.title}</span><span aria-hidden="true">↗</span></a><time datetime={date}>{date.replaceAll('-','.')}</time></li>;})}</ul>
@@ -94,7 +98,7 @@ const featured = homepageFeaturedSlugs.map(slug => {
       <div class="concept-grid" id="in-depth-featured">{featured.map(concept=><ConceptCard concept={concept}/>)}</div>
     </section>}
     <section class="section" aria-labelledby="theme-entry-title">
-      <div class="section-heading"><div><div class="eyebrow">Browse by theme</div><h2 id="theme-entry-title">按主题找入口</h2><p>从知识层面进入完整目录，也可以围绕研究任务阅读。</p></div><a class="text-link" href={url('map')}>探索知识关系 ↗</a></div>
+      <div class="section-heading"><div><div class="eyebrow">Browse by theme</div><h2 id="theme-entry-title">按主题浏览</h2><p>从知识层面进入完整目录，也可以围绕研究任务阅读。</p></div><a class="text-link" href={url('map')}>知识地图 ↗</a></div>
       <div class="theme-entry-grid">{knowledgeAreas.map(area=><a class="theme-entry" href={url('explore')+'#'+area.id} style={'--area-color:'+area.color}><span>{area.english}</span><h3>{area.title}</h3><p>{area.note}</p><strong>{concepts.filter(c=>c.data.knowledge_area===area.id).length} 个词条 ↗</strong></a>)}</div>
       <nav class="additional-entries" aria-label="其他知识入口"><a href={url('topics')}>研究专题 <span>围绕研究任务找词条 ↗</span></a><a href={url('people')}>听觉研究人物 <span>从代表工作了解学术沿革 ↗</span></a></nav>
     </section>
@@ -112,42 +116,57 @@ const featured = homepageFeaturedSlugs.map(slug => {
 </BaseLayout>
 <style>
   .lead .hero-search button{background:#443963;color:white;min-height:40px;padding-inline:18px}.lead .hero-search button:hover{background:#5a4881}
-  .welcome{display:grid;grid-template-columns:1fr 1fr;align-items:center;gap:clamp(30px,5vw,74px);padding:50px 0 38px}
-  .lead{min-width:0}.lead h1{font-size:clamp(40px,4.5vw,62px);letter-spacing:-.055em;margin:18px 0 20px}
+  .welcome{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));align-items:center;gap:32px clamp(30px,5vw,74px);padding:42px 0 0}
+  .lead{min-width:0}.lead h1{font-size:clamp(40px,4.5vw,62px);letter-spacing:-.055em;margin:14px 0 15px}
   .lead p{color:#585972;font-size:16px;line-height:1.95}.lead .eyebrow{font-size:13px;letter-spacing:.16em}.lead .eyebrow:before{display:none}
   .lead .hero-search{border-color:#d6d3e7;box-shadow:0 5px 20px #37295908}
-  .lead .hero-search input{font-size:15px}.lead .hero-search button{font-size:14px}
+  .lead .hero-search input{font-size:16px}.lead .hero-search button{font-size:14px}
   .sample a{font-weight:550}
-  .lead .hero-search{max-width:none;margin-top:28px}.hero-search:focus-within{outline:2px solid #ac9bdf;outline-offset:3px}
+  .lead .hero-search{max-width:none;margin-top:22px}
   .sample{display:flex;align-items:center;gap:16px;flex-wrap:wrap;color:var(--muted);font-size:13px;margin-top:13px}
   .sample a{color:var(--accent)}.sample a:hover{text-decoration:underline}
-  .doors{display:grid;grid-template-columns:repeat(4,1fr);background:white;border:1px solid var(--line);border-radius:14px;padding:18px 0}
-  .doors a{display:flex;align-items:center;padding:6px clamp(12px,1.9vw,28px);gap:15px}.doors a+a{border-left:1px solid var(--line)}
-  .doors svg{color:#694db0;flex-shrink:0;background:#f1edff;width:43px;height:43px;padding:10px;border-radius:12px}
-  .doors a:nth-child(2) svg{color:#a25831;background:#fff1e7}
-  .doors a:nth-child(3) svg{color:#147367;background:#e0f7f2}
-  .doors a:nth-child(4) svg{color:#395eb0;background:#e9effe}
+  .doors{grid-column:1/-1;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));background:white;border:1px solid var(--line);border-radius:var(--card-radius);padding:12px}
+  .doors a{display:flex;align-items:center;padding:12px;gap:14px;border-radius:10px}.doors a:is(:hover,:focus-visible){background:#f6f5fc;color:var(--accent)}
+  .doors :global(svg){color:#694db0;flex-shrink:0;background:#f1edff;width:43px;height:43px;padding:10px;border-radius:12px}
+  .doors a:nth-child(2) :global(svg){color:#a25831;background:#fff1e7}
+  .doors a:nth-child(3) :global(svg){color:#147367;background:#e0f7f2}
+  .doors a:nth-child(4) :global(svg){color:#395eb0;background:#e9effe}
   .doors a:focus-visible{outline-offset:2px}
   .doors strong{font-size:17px}.doors small{display:block;font-size:12px;color:var(--muted)}
   .doors span,.rooms b{margin-left:auto;color:#8477a8;font-weight:400}.doors a:hover,.rooms a:hover{color:var(--accent)}
-  .pick-grid,.rooms{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:26px}
+  .pick-grid,.rooms{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:var(--grid-gap)}
   .case-link{display:flex;align-items:center;flex-wrap:wrap;gap:6px 22px;padding:16px 20px;background:#efedf8;border-radius:10px;color:#5d4987}.case-link+.case-link{margin-top:8px}.case-link span{font-size:13px;color:#5b5b74}.case-link:hover strong{text-decoration:underline}
   .rooms{gap:0 28px}.rooms a{display:flex;gap:14px;align-items:center;font-weight:550;padding:18px 0;border-bottom:1px solid var(--line)}
   .rooms span{font-size:12px;font-variant-numeric:tabular-nums;color:#806abe}.discover .section-heading{flex-wrap:wrap;gap:12px}
-  @media(max-width:990px){.doors a{gap:10px}.doors span{display:none}.lead p{font-size:14px}.rooms{grid-template-columns:1fr 1fr}}
-  @media(max-width:840px){.welcome{grid-template-columns:1fr;gap:24px;padding:32px 0 22px}.doors{grid-template-columns:1fr 1fr;row-gap:18px;padding:14px 0}.doors a:nth-child(3){border:0}.lead h1{margin:10px 0}.lead .hero-search{margin-top:18px}.doors strong{font-size:15px}.doors small{font-size:11px}.doors svg{width:34px;height:34px;padding:7px;border-radius:9px}.pick-grid{gap:14px}}
-  @media(max-width:630px){.pick-grid,.rooms{grid-template-columns:1fr}.pick-grid{gap:24px}.rooms a{padding:14px 0}.lead p{font-size:13px}.sample{font-size:12px}.lead .hero-search input{font-size:14px;padding-inline:7px}.doors a{padding-inline:12px;gap:8px}}
-  @media(max-width:470px){.doors a{align-items:start;padding:4px 10px;gap:8px}.doors strong{font-size:14px}
-    .doors svg{width:29px;height:29px;padding:6px;margin-top:3px}.doors small{font-size:11px;line-height:1.5}
-    .lead p br{display:none}.hero-search svg{display:none}.lead .hero-search{padding-left:6px}
-    .lead .hero-search button{padding-inline:14px}.lead .hero-search input{font-size:13px}}
-  @media(max-width:360px){.doors a{display:grid;grid-template-columns:1fr;gap:4px}}
-
-  .recent-updates{display:grid;grid-template-columns:130px minmax(0,1fr);align-items:center;gap:24px;margin-top:22px;padding:18px 22px;border:1px solid var(--line);border-radius:8px;background:var(--surface)}
-  .recent-updates-heading h2{font-size:17px;letter-spacing:0}.recent-updates-heading p{margin-top:4px;font-size:11px;color:var(--muted)}
+  @media(max-width:1050px){
+    .doors a{gap:9px;padding-inline:8px}.doors span{display:none}.lead p{font-size:15px}.rooms{grid-template-columns:1fr 1fr}
+    .doors strong{font-size:16px}.doors small{font-size:11px}
+  }
+  @media(max-width:840px){
+    .welcome{grid-template-columns:minmax(0,1fr);reading-flow:grid-rows;gap:20px;padding:28px 0 0}
+    .doors{grid-row:2;padding:8px}.lead h1{margin:10px 0}.lead .hero-search{margin-top:16px}
+    .doors strong{font-size:15px}.doors :global(svg){width:34px;height:34px;padding:7px;border-radius:9px}
+    .doors a{flex-direction:column;gap:5px;text-align:center;padding:8px 0}
+    .sample{margin-top:6px}.sample a{line-height:32px}
+  }
+  @media(max-width:660px){
+    .pick-grid,.rooms{grid-template-columns:1fr}.pick-grid{gap:18px}.rooms a{padding:14px 0}
+    .lead p{font-size:14px;line-height:1.8}.lead .eyebrow{font-size:11px}
+    .sample{font-size:13px}.lead .hero-search input{padding-inline:7px}
+    .doors{padding:4px}.doors strong{font-size:14px}.doors small{display:none}
+    .welcome{gap:14px;padding-top:22px}
+    .lead .hero-search{padding:5px 6px 5px 10px}.lead .hero-search button{padding-inline:14px;min-height:42px}
+  }
+  @media(max-width:400px){
+    .hero-search svg{display:none}.lead .hero-search{padding-left:5px}
+    .lead h1{font-size:36px}.lead p{font-size:13px}
+  }
+  @media(max-width:355px){.doors strong{font-size:13px}.lead h1{font-size:32px}.sample{gap:12px}}
+  .recent-updates{margin-bottom:clamp(34px,4.5vw,60px);display:grid;grid-template-columns:130px minmax(0,1fr);align-items:center;gap:24px;margin-top:22px;padding:18px 22px;border:1px solid var(--line);border-radius:var(--card-radius);background:var(--surface)}
+  .recent-updates-heading h2{font-size:17px;letter-spacing:0}.recent-updates-heading p{margin-top:4px;font-size:12px;color:var(--muted)}
   .recent-updates-list{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px 24px;list-style:none;padding:0;margin:0}.recent-updates-list li{min-width:0}
-  .recent-update-link{display:inline-flex;align-items:baseline;gap:7px;font-size:13px;font-weight:550;color:var(--accent);line-height:1.6}.recent-update-link:hover{text-decoration:underline}.recent-update-link>span:last-child{font-size:11px;flex-shrink:0}
-  .recent-updates-list time{display:block;margin-top:3px;color:var(--muted);font-size:11px}
+  .recent-update-link{display:inline-flex;align-items:baseline;gap:7px;font-size:14px;font-weight:550;color:var(--accent);line-height:1.6}.recent-update-link:hover{text-decoration:underline}.recent-update-link>span:last-child{font-size:11px;flex-shrink:0}
+  .recent-updates-list time{display:block;margin-top:3px;color:var(--muted);font-size:12px;font-variant-numeric:tabular-nums}
   @media(max-width:900px){.recent-updates{grid-template-columns:110px minmax(0,1fr);gap:18px}.recent-updates-list{grid-template-columns:repeat(2,minmax(0,1fr))}}
   @media(max-width:760px){.recent-updates{grid-template-columns:1fr;gap:13px;padding:16px 18px}.recent-updates-heading{display:flex;align-items:baseline;gap:12px}.recent-updates-heading p{margin-top:0}.recent-updates-list{gap:13px 20px}}
   .partner-site{display:flex;align-items:center;flex-wrap:wrap;gap:8px 20px;margin-top:22px;padding:12px 18px;border:1px solid #e3deef;border-radius:8px;background:#f2f0f8;font-size:12px}
@@ -157,10 +176,10 @@ const featured = homepageFeaturedSlugs.map(slug => {
   .partner-description{color:var(--muted);font-size:11px}
   .wechat-entry{margin-left:auto;border-left:1px solid #dcd5eb;padding-left:20px;white-space:nowrap}
   @media(max-width:760px){.partner-site{gap:6px 14px;padding:11px 14px;margin-top:16px}.partner-description{flex-basis:100%;order:1}.wechat-entry{padding-left:0;border-left:0}}
-  .theme-entry-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px}
-  .theme-entry{display:flex;flex-direction:column;padding:21px;border:1px solid var(--line);border-top:3px solid var(--area-color);border-radius:9px;background:var(--surface)}
-  .theme-entry>span{font-size:10px;color:var(--muted)}.theme-entry h3{font-size:18px;margin:12px 0}.theme-entry p{font-size:13px;line-height:1.8;color:var(--muted);margin-bottom:18px}.theme-entry strong{font-size:12px;font-weight:500;color:var(--accent);margin-top:auto}
-  .theme-entry:hover{border-color:#b6a5d8}.additional-entries{display:flex;gap:18px;margin-top:18px}.additional-entries>a{flex:1;padding:18px 21px;background:#f0edf7;border-radius:8px;font-size:16px;font-weight:600}.additional-entries span{display:block;font-size:12px;font-weight:400;color:var(--muted);margin-top:5px}
+  .theme-entry-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:var(--grid-gap)}
+  .theme-entry{display:flex;flex-direction:column;padding:21px;border:1px solid var(--line);border-top:3px solid var(--area-color);border-radius:var(--card-radius);background:var(--surface)}
+  .theme-entry>span{font-size:12px;color:var(--muted)}.theme-entry h3{font-size:18px;margin:12px 0}.theme-entry p{font-size:13px;line-height:1.8;color:var(--muted);margin-bottom:18px}.theme-entry strong{font-size:12px;font-weight:500;color:var(--accent);margin-top:auto}
+  .theme-entry:is(:hover,:focus-visible){border-color:var(--card-highlight);box-shadow:var(--card-shadow)}.additional-entries{display:flex;gap:18px;margin-top:18px}.additional-entries>a{flex:1;padding:18px 21px;background:#f0edf7;border-radius:8px;font-size:16px;font-weight:600}.additional-entries span{display:block;font-size:12px;font-weight:400;color:var(--muted);margin-top:5px}
   @media(max-width:900px){.theme-entry-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
   @media(max-width:760px){.featured-section .section-heading{flex-wrap:wrap;gap:12px}.additional-entries{flex-direction:column}}
   @media(max-width:430px){.theme-entry-grid{grid-template-columns:1fr}}

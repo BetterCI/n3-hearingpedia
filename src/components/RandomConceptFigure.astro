@@ -1,37 +1,26 @@
 ---
 import type { CollectionEntry } from 'astro:content';
 import DepthBadge from './DepthBadge.astro';
+import {discoveryCatalog} from '../lib/discovery-catalog';
 import { asset, url } from '../lib/paths';
 
 interface Props { concepts: CollectionEntry<'concepts'>[]; }
 const { concepts } = Astro.props;
-const decodeAttribute = (value: string) => value.replace(/&(?:amp|quot|apos|lt|gt);/g, entity =>
-  ({ '&amp;': '&', '&quot;': '"', '&apos;': "'", '&lt;': '<', '&gt;': '>' }[entity] || entity));
-const catalog = concepts.filter(concept => concept.data.depth === 'in-depth').map(concept => {
-  // Use the article's actual figures so later article updates join the pool automatically.
-  const figures = [...(concept.body || '').matchAll(/<figure\b[^>]*>[\s\S]*?<\/figure>/gi)].flatMap(match => {
-    const image = match[0].match(/<img\b[^>]*>/i)?.[0];
-    const src = image?.match(/\bsrc=["']([^"']+)["']/i)?.[1];
-    const alt = image?.match(/\balt=["']([^"']+)["']/i)?.[1];
-    if (!src || !alt || !src.startsWith('/n3-hearingpedia/figures/')) return [];
-    return [{ src: asset(src.slice('/n3-hearingpedia/'.length)), alt: decodeAttribute(alt) }];
-  });
-  const illustration = concept.data.illustration;
-  if (!figures.length && illustration) figures.push({ src: asset(illustration.src), alt: illustration.alt });
-  return { title: concept.data.title, href: url(`concepts/${concept.data.slug}`), summary: concept.data.summary, figures };
-}).filter(concept => concept.figures.length > 0);
-const first = catalog[0];
+const first = discoveryCatalog(concepts)[0];
 const firstFigure = first?.figures[0];
 ---
-{first && firstFigure && <section class="section figure-discovery" aria-labelledby="figure-discovery-title" data-random-figure>
+{first && firstFigure && <section class="section figure-discovery" aria-labelledby="figure-discovery-title" data-random-figure data-catalog={asset('discovery-figures.json')}>
   <div class="section-heading">
     <div><div class="eyebrow">Discover through figures</div><h2 id="figure-discovery-title">从一幅图开始</h2><p>随机浏览深度词条配图，发现一个值得深入理解的概念。</p></div>
-    <button class="button" type="button" data-shuffle hidden>换一张 <span aria-hidden="true">↻</span></button>
+    <div class="figure-options">
+      <a class="text-link" href={url('gallery')}>科学插图馆 ↗</a>
+      <button class="button" type="button" data-shuffle hidden>换一张 <span aria-hidden="true">↻</span></button>
+    </div>
   </div>
   <div class="discovery-card">
     <figure>
       <a class="figure-link" data-image-link href={firstFigure.src} target="_blank" rel="noopener" aria-label="查看完整图片（新窗口）">
-        <img data-image src={firstFigure.src} alt={firstFigure.alt} loading="lazy" decoding="async" />
+        <noscript><img src={firstFigure.src} alt={firstFigure.alt} loading="lazy" decoding="async" /></noscript>
       </a>
       <figcaption data-caption>{firstFigure.alt}</figcaption>
     </figure>
@@ -42,7 +31,6 @@ const firstFigure = first?.figures[0];
       <a class="text-link" data-article-link href={first.href}>阅读词条与完整图注 <span aria-hidden="true">↗</span></a>
     </div>
   </div>
-  <script is:inline type="application/json" data-figure-catalog set:html={JSON.stringify(catalog).replace(/</g, '\\u003c')} />
 </section>}
 
 <script>
@@ -50,14 +38,18 @@ const firstFigure = first?.figures[0];
   type Article = { title: string; href: string; summary: string; figures: Figure[] };
   const panel = document.querySelector<HTMLElement>('[data-random-figure]');
   if (panel) {
-    const catalog: Article[] = JSON.parse(panel.querySelector('[data-figure-catalog]')?.textContent || '[]');
-    const image = panel.querySelector<HTMLImageElement>('[data-image]')!;
+    const endpoint=panel.dataset.catalog!;
+    let catalog:Article[]=[];
+    const image = new Image();
+    image.decoding='async';
     const imageLink = panel.querySelector<HTMLAnchorElement>('[data-image-link]')!;
     const title = panel.querySelector<HTMLAnchorElement>('[data-title]')!;
     const summary = panel.querySelector<HTMLElement>('[data-summary]')!;
     const caption = panel.querySelector<HTMLElement>('[data-caption]')!;
     const articleLink = panel.querySelector<HTMLAnchorElement>('[data-article-link]')!;
     const button = panel.querySelector<HTMLButtonElement>('[data-shuffle]')!;
+    image.alt=caption.textContent||'';
+    imageLink.append(image);
     let currentArticle = -1;
     let currentFigure = -1;
     const pick = (count: number, previous: number) => {
@@ -83,11 +75,28 @@ const firstFigure = first?.figures[0];
       currentArticle = articleIndex;
       currentFigure = figureIndex;
     };
-    if (catalog.length) {
-      shuffle();
-      button.hidden = catalog.length === 1 && catalog[0].figures.length === 1;
-      button.addEventListener('click', shuffle);
+    async function start(){
+      try{
+        const response=await fetch(endpoint);
+        if(!response.ok)throw new Error('Missing discovery figures');
+        catalog=await response.json();
+        if(!catalog.length)throw new Error('Empty gallery');
+        shuffle();
+        button.hidden=catalog.length===1&&catalog[0].figures.length===1;
+        button.addEventListener('click',shuffle);
+      }catch{
+        // The static caption, article and original-image link still work offline.
+        image.src=imageLink.href;
+      }
     }
+    if('IntersectionObserver' in window){
+      const observer=new IntersectionObserver(entries=>{
+        if(!entries.some(entry=>entry.isIntersecting))return;
+        observer.disconnect();
+        void start();
+      },{rootMargin:'850px 0px'});
+      observer.observe(panel);
+    }else void start();
   }
 </script>
 
@@ -96,7 +105,7 @@ const firstFigure = first?.figures[0];
   .discovery-card{display:grid;grid-template-columns:minmax(0,1.7fr) minmax(0,1fr);gap:32px;align-items:center;padding:24px;background:var(--surface);border:1px solid var(--line);border-radius:14px}
   figure{margin:0;min-width:0}
   .figure-link{display:flex;align-items:center;justify-content:center;height:350px;background:#fff;border-radius:6px}
-  img{display:block;width:100%;height:100%;object-fit:contain}
+  .figure-link :global(img){display:block;width:100%;height:100%;object-fit:contain}
   figcaption{margin-top:12px;font-size:12px;line-height:1.8;color:var(--muted)}
   .discovery-copy{padding:12px 8px;min-width:0}
   h3{font-size:28px;line-height:1.4;margin:18px 0 14px}
@@ -105,3 +114,4 @@ const firstFigure = first?.figures[0];
   .discovery-copy .text-link{white-space:normal}
   @media(max-width:760px){.section-heading{flex-wrap:wrap}.discovery-card{grid-template-columns:1fr;gap:18px;padding:18px}.figure-link{height:300px}.discovery-copy{padding:0 2px 4px}h3{font-size:24px;margin:12px 0}.discovery-copy p{margin-bottom:16px}}
 </style>
+<style>.figure-options{display:flex;align-items:center;gap:18px}.figure-options .text-link{margin:0}</style>

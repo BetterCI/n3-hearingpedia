@@ -1,12 +1,27 @@
 import {readFile} from 'node:fs/promises';
 import assert from 'node:assert/strict';
 import {prepare, rank} from '../src/lib/resource-search.ts';
+import {comparisons} from '../src/data/comparisons.ts';
+import {cardCover,coverWidths} from '../src/lib/film-covers.ts';
 import {examples} from '../src/lib/daily-sounds.ts';
 import {comparisonFor} from '../src/lib/studio/listening-presets.ts';
 import {filmAnchor,filmCatalog,filmSeconds} from '../src/data/film-catalog.ts';
 
 const base=(process.env.BASE_PATH||'/n3-hearingpedia').replace(/\/$/,'');
 const get=async path=>readFile('dist/'+path+'index.html','utf8');
+const navPaths=['explore','films','lab','learn','models','map','glossary','compare','gallery','topics','people','about'];
+const navFor=html=>html.match(/<nav\b[^>]*id="primary-nav"[^>]*>([\s\S]*?)<\/nav>/)?.[1]||'';
+function checkNavigation(html,destination,mode='page'){
+  const links=[...navFor(html).matchAll(/<a\b[^>]*>/g)].map(m=>m[0]);
+  assert.equal(links.length,navPaths.length,'Unexpected navigation length on '+destination);
+  const selected=links.filter(tag=>tag.includes('aria-current='));
+  assert.equal(selected.length,destination?1:0,'Active navigation for '+destination);
+  if(destination){
+    assert.ok(selected[0].includes('href="'+base+'/'+destination+'/"'),destination);
+    assert.ok(selected[0].includes('aria-current="'+mode+'"'),destination+' current mode');
+  }
+}
+for(const path of navPaths)checkNavigation(await get(path+'/'),path);
 const search=await get('search/');
 const rows=JSON.parse(search.match(/<script [^>]*id="resources"[^>]*>(.*?)<\/script>/s)[1]);
 assert.equal(rows.length,new Set(rows.map(r=>r.href)).size,'Duplicate search targets');
@@ -36,6 +51,63 @@ for(const film of filmCatalog){
   const article=rows.find(r=>r.href===base+'/concepts/'+film.concept+'/');
   assert.ok(article.links.some(a=>a.href===match.href),film.slug+' missing direct link');
 }
+const glossary=await get('glossary/');
+const previewData=html=>JSON.parse(html.match(/<script [^>]*id="term-data"[^>]*>(.*?)<\/script>/s)?.[1]??'[]');
+const terms=new Map(previewData(glossary).map(term=>[term.href,term]));
+const termRows=rows.filter(row=>row.type==='词条');
+assert.equal(terms.size,termRows.length);
+assert.equal((glossary.match(/<a\b[^>]*\bdata-term-link\b/g)||[]).length,termRows.length);
+for(const [q,id] of [['ABR vs OAE','oae-abr'],['FFT STFT','fft-stft'],['响度和声强','intensity-loudness']]){
+  assert.equal(rank(items,q).find(row=>row.type==='对比')?.href,base+'/compare/#'+id,q);
+}
+const compare=await get('compare/');
+const pairs=rows.filter(row=>row.type==='对比');
+assert.equal(pairs.length,comparisons.length);
+for(const pair of comparisons){
+  const hit=pairs.find(row=>row.href===base+'/compare/#'+pair.id);
+  assert.equal(hit?.title,pair.title);
+  assert.ok(glossary.includes('href="'+hit.href+'"'),pair.title);
+  assert.ok(compare.includes('id="'+pair.id+'"'),pair.id);
+  assert.ok(compare.includes('/'+pair.figure[1]+'"'),pair.figure[1]);
+  for(const lab of pair.labs)assert.ok(compare.includes('href="'+base+'/lab/'+lab+'/"'),lab);
+}
+for(const row of termRows){
+  const term=terms.get(row.href);
+  assert.equal(term?.title,row.title);
+  assert.ok(term.definition&&term.english&&!/[\[\]<>$\\]|\*\*/.test(term.definition),term.slug);
+  if(term.image){
+    assert.ok(term.image.alt&&term.image.src.startsWith(base+'/figures/'),term.slug);
+    await readFile('dist/'+term.image.src.slice(base.length+1));
+  }
+  for(const pair of term.pairs)assert.ok(pairs.some(r=>r.href===pair.href),pair.href);
+}
+const gallery=await get('gallery/');
+const settings=JSON.parse(gallery.match(/<script [^>]*id="gallery-data"[^>]*>(.*?)<\/script>/s)[1]);
+assert.equal(settings.endpoint,base+'/gallery-index.json');
+const {images,articles:galleryArticles}=JSON.parse(await readFile('dist/gallery-index.json','utf8'));
+assert.equal(images.length,settings.total);
+assert.ok(!settings.images,'Only the first page should be embedded in the HTML');
+assert.equal((gallery.match(/class="preview"/g)||[]).length,settings.pageSize);
+images.slice(0,settings.pageSize).forEach((image,i)=>{
+  assert.ok(gallery.includes('data-index="'+i+'" href="'+base+'/'+image.path+'"'),image.path);
+});
+assert.ok(images.length>0);
+assert.equal(new Set(images.map(image=>image.id)).size,images.length,'Duplicate gallery image IDs');
+const byArticle=new Map();
+for(const image of images){
+  assert.ok(image.sources.length>0,image.path);
+  await readFile('dist/'+image.path);
+  for(const source of image.sources){
+    assert.ok(galleryArticles[source.article] && source.alt && source.caption,image.path);
+    for(const credit of source.credits)assert.match(credit.href,/^https?:\/\//);
+    if(!byArticle.has(source.article))byArticle.set(source.article,new Map());
+    const targets=byArticle.get(source.article);
+    assert.ok(!targets.has(source.anchor),source.article+' duplicate gallery target '+source.anchor);
+    targets.set(source.anchor,source.interactive?'figure':'img');
+  }
+}
+let gallerySources=0;
+let previews=0;
 let articles=0,sections=0,citations=0,figures=0;
 for(const row of rows){
   const {pathname,hash}=new URL(row.href,'https://example.org');
@@ -44,6 +116,7 @@ for(const row of rows){
   if(hash)assert.ok(html.includes('id="'+decodeURIComponent(hash.slice(1))+'"'),row.href);
   if(['词条','人物','课程'].includes(row.type)){
     articles++;
+    checkNavigation(html,({'词条':'explore','课程':'learn','人物':'people'})[row.type],'location');
     const ids=new Set([...html.matchAll(/\bid="([^"]+)"/g)].map(m=>m[1]));
     for(const id of ['reader-sections','source-view','figure-view','reference-tools','explanation','references','article-top']){
       assert.ok(ids.has(id),row.href+' missing '+id);
@@ -53,6 +126,24 @@ for(const row of rows){
     const links=new Set([...contents.matchAll(/href="#([^"]+)"/g)].map(m=>decodeURIComponent(m[1])));
     for(const id of links)assert.ok(ids.has(id),row.href+' invalid section '+id);
     const body=html.split('class="prose wiki-prose"')[1].split('<section class="references"')[0];
+    const slug=pathname.split('/').at(-2);
+    const targetsForArticle=byArticle.get(slug);
+    if(targetsForArticle){
+      assert.ok(html.includes('href="'+base+'/gallery/?article='+slug+'"'),row.href+' missing gallery link');
+      const anchors=[...body.matchAll(/<(img|figure)\b[^>]*\sid="([^"]+)"/g)];
+      for(const [anchor,tag] of targetsForArticle){
+        assert.equal(anchors.filter(m=>m[1]===tag && m[2]===anchor).length,1,row.href+'#'+anchor);
+        gallerySources++;
+      }
+      byArticle.delete(slug);
+    }
+    const linked=new Map(previewData(html).map(t=>[t.href,t]));
+    for(const [,href] of body.matchAll(/<a\b[^>]*\bhref="(\.\.\/[a-z0-9-]+\/)"/g)){
+      const dest=new URL(href,'https://example.org'+row.href).pathname;
+      if(!terms.has(dest))continue;
+      assert.deepEqual(linked.get(dest),terms.get(dest),row.title+' missing preview for '+dest);
+      previews++;
+    }
     for(const [,id] of body.matchAll(/<h[23]\b[^>]*\bid="([^"]+)"/g)){
       assert.ok(links.has(id),row.href+' section not in contents '+id);
       sections++;
@@ -67,6 +158,7 @@ for(const row of rows){
     figures+=[...body.matchAll(/<img\b[^>]*\bsrc="/g)].length;
   }
 }
+assert.equal(byArticle.size,0,'Unmatched gallery articles '+[...byArticle.keys()].join(', '));
 for(const query of ['OAE','声码器','ABR','缺失基频']){
   const result=rank(items,query);
   const first=new Set(result.slice(0,5).map(r=>r.type));
@@ -86,6 +178,48 @@ for (const page of ['explore/','explore/in-depth/']) {
 const labs=rows.filter(r=>r.type==='实验');
 const labDirectory=await get('lab/');
 const home=await get('');
+// Check generated URLs rather than just the fallback JPG that older clients see.
+const discovery=JSON.parse(await readFile('dist/discovery-figures.json','utf8'));
+assert.ok(discovery.length&&home.includes('data-catalog="'+base+'/discovery-figures.json"'));
+assert.ok(!home.includes('data-figure-catalog'));
+for(const entry of discovery){
+  assert.ok(entry.href.startsWith(base+'/concepts/')&&entry.figures.length,entry.href);
+  assert.ok(rows.some(row=>row.href===entry.href),entry.href);
+  for(const f of entry.figures){
+    assert.ok(f.alt&&f.src.startsWith(base+'/figures/'),f.src);
+    await readFile('dist/'+f.src.slice(base.length+1));
+  }
+}
+let coverBytes=0, posterBytes=0;
+for(const {slug} of filmCatalog){
+  const poster=base+'/video/'+slug+'/cover.jpg';
+  const bytes=(await readFile('dist/video/'+slug+'/cover.jpg')).length;
+  posterBytes+=bytes;
+  for(const width of coverWidths){
+    const path=cardCover(slug,width);
+    const file=await readFile('dist/'+path);
+    assert.equal(file.toString('ascii',8,12),'WEBP',path);
+    const candidate=base+'/'+path+' '+width+'w';
+    assert.ok(directory.includes(candidate),candidate);
+    if(home.includes(poster))assert.ok(home.includes(candidate),candidate);
+    if(width===coverWidths[0])coverBytes+=file.length;
+  }
+}
+assert.ok(coverBytes<posterBytes,'Card previews should be smaller than the full posters');
+checkNavigation(home,'');
+for(const target of navPaths)assert.ok(navFor(home).includes('href="'+base+'/'+target+'/"'),target);
+for(const id of ['primary-nav','reference-menu']){
+  assert.ok(home.includes('aria-controls="'+id+'"')&&home.includes('id="'+id+'"'),id);
+}
+const referenceRoutes=['glossary','compare','gallery'];
+for(const [here,html] of [['',home],['explore',overview],['glossary',glossary],['compare',compare],['gallery',gallery]]){
+  const bar=html.match(/<nav\b[^>]*aria-label="查阅工具"[^>]*>([\s\S]*?)<\/nav>/)?.[1];
+  assert.ok(bar,'Missing reference links in '+here);
+  for(const route of referenceRoutes){
+    const target=route===here?'explore':route;
+    assert.ok(bar.includes('href="'+base+'/'+target+'/"'),here+' missing '+target);
+  }
+}
 for (const [i, example] of examples.entries()) {
   const panel='sound-example-'+i;
   assert.ok(home.includes('aria-controls="'+panel+'"') && home.includes('id="'+panel+'"'),example.topic);
@@ -127,4 +261,4 @@ for(const film of filmCatalog){
   }
 }
 assert.ok(activities>=26);
-console.log({resources:rows.length,labs:labs.length,films:filmCatalog.length,activities,articles,sections,citations,figures});
+console.log({resources:rows.length,terms:terms.size,comparisons:pairs.length,previews,labs:labs.length,films:filmCatalog.length,activities,articles,sections,citations,figures,galleryImages:images.length,gallerySources,discoveryArticles:discovery.length,coverBytes,posterBytes});

@@ -126,7 +126,10 @@ function openSearch(){
 if(typeof dialog.showModal==='function'){
   suggest(query,'quick-options');
   trigger.setAttribute('aria-keyshortcuts','Control+k Meta+k');
-  trigger.title='全站搜索 (Ctrl / ⌘ + K)';
+  const hintKey=trigger.querySelector('kbd');
+  const shortcut=/Macintosh|iPhone|iPad/.test(navigator.userAgent)?'⌘ K':'Ctrl K';
+  if(hintKey){hintKey.textContent=shortcut;hintKey.hidden=false}
+  trigger.title='全站搜索 ('+shortcut+')';
   if(!searchPage)trigger.setAttribute('aria-haspopup','dialog');
   trigger.addEventListener('click',event=>{
     if(event.button||event.metaKey||event.ctrlKey||event.altKey||event.shiftKey)return;

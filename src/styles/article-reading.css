@@ -103,3 +103,6 @@ html:has(.reading-dialog[open]){overflow:hidden}
   .reading-dialog header,.image-tools{padding:2px 10px}
   .image-description{display:none}
 }
+.wiki-prose :is(img[id^="illustration-"],.basilar-wave-figure){scroll-margin-top:104px}
+.wiki-prose :is(img[id^="illustration-"],.basilar-wave-figure):target{outline:2px solid #a895de;outline-offset:3px}
+@media(max-width:760px){.wiki-prose :is(img[id^="illustration-"],.basilar-wave-figure){scroll-margin-top:132px}}

@@ -1,23 +1,7 @@
-<dialog id="figure-view" class="reading-dialog" aria-labelledby="figure-title" data-pagefind-ignore>
-  <header>
-    <h2 id="figure-title">插图</h2>
-    <a class="original" target="_blank" rel="noopener noreferrer">打开原图 ↗</a>
-    <button type="button" data-dismiss aria-label="关闭插图" autofocus>×</button>
-  </header>
-  <div class="image-stage" role="region" tabindex="0" aria-label="放大后可拖动或滚动查看插图">
-    <img alt="" draggable="false" />
-  </div>
-  <p class="image-description"></p>
-  <div class="image-tools">
-    <button type="button" data-older aria-label="上一张插图">←</button>
-    <div>
-      <button type="button" data-shrink aria-label="缩小插图">−</button>
-      <button type="button" data-fit aria-label="适应窗口" title="恢复适应窗口">100%</button>
-      <button type="button" data-grow aria-label="放大插图">＋</button>
-    </div>
-    <button type="button" data-newer aria-label="下一张插图">→</button>
-  </div>
-</dialog>
+---
+import FigureDialog from './FigureDialog.astro';
+---
+<FigureDialog />
 <dialog id="source-view" class="reading-dialog" aria-labelledby="source-title" data-pagefind-ignore>
   <header>
     <h2 id="source-title">参考文献</h2>

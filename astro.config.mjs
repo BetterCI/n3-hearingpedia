@@ -1,5 +1,6 @@
 import { defineConfig } from 'astro/config';
 import remarkMath from 'remark-math';
+import { remarkFigureAnchors } from './src/lib/figure-anchors.mjs';
 import rehypeKatex from 'rehype-katex';
 import { unified } from '@astrojs/markdown-remark';
 
@@ -17,7 +18,7 @@ export default defineConfig({
   },
   markdown: {
     processor: unified({
-      remarkPlugins: [remarkMath],
+      remarkPlugins: [remarkMath, remarkFigureAnchors],
       rehypePlugins: [[rehypeKatex, { strict: 'warn', throwOnError: true }]],
     }),
   },

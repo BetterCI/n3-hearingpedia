@@ -1,0 +1,137 @@
+---
+import {getCollection} from 'astro:content';
+import ReferenceLinks from '../components/ReferenceLinks.astro';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import TermPreview from '../components/TermPreview.astro';
+import {isTerm} from '../lib/term-preview';
+import {comparisons,comparisonTerms} from '../data/comparisons';
+import {url} from '../lib/paths';
+
+const entries=(await getCollection('concepts')).filter(isTerm)
+  .sort((a,b)=>a.data.english.localeCompare(b.data.english,'en'));
+const initial=(s:string)=>s.match(/[a-z]/i)?.[0].toUpperCase()||'#';
+const letters=[...new Set(entries.map(e=>initial(e.data.english)))].sort();
+const shortNames=(aliases:string[])=>[...new Set(aliases.filter(a=>/^[a-zA-Z0-9-]{2,12}$/.test(a)&&/[A-Z]/.test(a)))].slice(0,3);
+---
+<BaseLayout title="中英文术语表" description="按中英文、缩写和英文首字母查找听觉科学术语，速查定义与图示，阅读完整词条。">
+  <div class="container glossary">
+    <header>
+      <div><div class="eyebrow">Hearing science glossary</div><h1>中英文术语表</h1></div>
+      <ReferenceLinks />
+    </header>
+    <p>按英文首字母排列。点术语名查看释义和图示，点右侧箭头直接读原文。</p>
+    <div class="tools" hidden>
+      <div class="query">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="10" cy="10" r="7"/><path d="M15 15L21 21"/></svg>
+        <input type="search" aria-label="查找中英文术语" placeholder="中文、英文或缩写" autocomplete="off"/>
+        <button type="button" id="clear-terms">重置</button>
+      </div>
+      <div class="letters" role="group" aria-label="按英文首字母筛选">
+        {['',...letters].map(c=><button type="button" data-letter={c}>{c||'全部'}</button>)}
+      </div>
+    </div>
+    <div class="summary"><p role="status">共 {entries.length} 个术语</p><a id="wider" href={url('search')}>全站搜索 ↗</a></div>
+    <nav class="matches" aria-label="相关概念对比" hidden>
+      <span>相关对比</span>
+      {comparisons.map(pair=><a href={url('compare')+'#'+pair.id} data-pair={JSON.stringify(comparisonTerms(pair))}>{pair.title} ↗</a>)}
+    </nav>
+    {letters.map(c=><section data-group={c} aria-label={c}>
+      <h2>{c}</h2>
+      <div>{entries.filter(e=>initial(e.data.english)===c).map(({data})=>
+        <div class="row" data-fields={JSON.stringify([data.title,data.english,...data.aliases])}>
+          <a data-term-link href={url('concepts/'+data.slug)}>
+            <strong>{data.title}</strong><span lang="en">{data.english}</span>
+            <span class="short">{shortNames(data.aliases).map(a=><small>{a}</small>)}</span>
+          </a>
+          <a class="direct" aria-label={'阅读全文 · '+data.title} href={url('concepts/'+data.slug)}>↗</a>
+        </div>
+      )}</div>
+    </section>)}
+    <TermPreview entries={entries}/>
+  </div>
+</BaseLayout>
+<script>
+  import {normalize,queryMatcher} from '../lib/resource-search';
+  const tools=document.querySelector<HTMLElement>('.glossary .tools')!;
+  const search=tools.querySelector('input')!;
+  const reset=tools.querySelector<HTMLButtonElement>('#clear-terms')!;
+  const buttons=Array.from(tools.querySelectorAll<HTMLButtonElement>('[data-letter]'));
+  const groups=Array.from(document.querySelectorAll<HTMLElement>('.glossary [data-group]'),section=>({
+    section,rows:Array.from(section.querySelectorAll<HTMLElement>('[data-fields]'),row=>({
+      row,fields:(JSON.parse(row.dataset.fields!) as string[]).map(normalize)
+    }))
+  }));
+  const total=document.querySelector<HTMLElement>('.glossary [role=status]')!;
+  const wider=document.querySelector<HTMLAnchorElement>('#wider')!;
+  const matches=document.querySelector<HTMLElement>('.glossary .matches')!;
+  const pairs=Array.from(matches.querySelectorAll<HTMLAnchorElement>('[data-pair]'),link=>({
+    link,fields:(JSON.parse(link.dataset.pair!) as string[]).map(normalize)
+  }));
+  const params=new URLSearchParams(location.search);
+  search.value=params.get('q')||'';
+  let letter=buttons.find(b=>b.dataset.letter===params.get('letter'))?.dataset.letter||'';
+  function update(){
+    const q=search.value.trim();
+    const query=queryMatcher(q);
+    let count=0;
+    for(const {section,rows} of groups){
+      let subtotal=0;
+      for(const {row,fields} of rows){
+        row.hidden=!!letter&&section.dataset.group!==letter||!query.matches(fields);
+        if(!row.hidden)subtotal++;
+      }
+      section.hidden=!subtotal;
+      count+=subtotal;
+    }
+    for(const button of buttons)button.setAttribute('aria-pressed',String(letter===button.dataset.letter));
+    for(const {link,fields} of pairs)link.hidden=!q||!query.matches(fields);
+    matches.hidden=!pairs.some(p=>!p.link.hidden);
+    total.textContent=count?'共 '+count+' 个术语':matches.hidden?'没有匹配的术语，试试重置或全站搜索。':'没有独立词条，可查看下方对比。';
+    reset.disabled=!letter&&!search.value;
+    wider.search=q?'?q='+encodeURIComponent(q):'';
+    const dest=new URL(location.href);
+    dest.search=wider.search;
+    if(letter)dest.searchParams.set('letter',letter);
+    if(dest.href!==location.href)history.replaceState(null,'',dest);
+  }
+  reset.onclick=()=>{letter=search.value='';update();search.focus()};
+  search.addEventListener('input',e=>{if(!(e as InputEvent).isComposing)update()});
+  search.addEventListener('compositionend',update);
+  buttons.forEach(button=>button.onclick=()=>{letter=button.dataset.letter!;update()});
+  tools.hidden=false;
+  update();
+</script>
+<style>
+  .glossary{max-width:1080px;padding-bottom:60px}
+  header,nav,.letters,.summary,.query,.short{display:flex;align-items:center;gap:12px}
+  header,nav,.summary,.letters,.short{flex-wrap:wrap}
+  header,.summary{justify-content:space-between}header{align-items:flex-end;margin:44px 0 12px}
+  h1{font-size:38px;margin-top:10px;letter-spacing:-.035em}
+  nav{gap:18px;padding-bottom:5px}nav,.summary a{font-size:14px;color:var(--accent)}nav a:hover,.summary a:hover{text-decoration:underline}
+  p{color:#626679;font-size:14px;line-height:1.8}
+  .query{margin:24px 0 16px;background:white;border:1px solid #dadbe7;color:#6f648f;border-radius:12px;padding:7px 10px 7px 17px}
+  .query:focus-within{outline:2px solid #b9a9e4}.query input{border:0;outline:none;font-size:16px;color:var(--ink);min-width:0;flex:1}
+  button{padding:0 12px;border:0;border-radius:8px;color:var(--accent);background:var(--accent-light);min-height:40px;font-size:14px}
+  button:disabled{color:#77798a;background:#f6f6fa;cursor:default}
+  .letters{gap:6px}.letters button{min-width:35px;min-height:37px;padding:0 9px;color:#504763;background:#fff;border:1px solid #dedde8}
+  .letters button:hover{border-color:var(--accent)}.letters [aria-pressed=true]{background:#443963;border-color:#443963;color:white}
+  .matches[hidden]{display:none}.matches{margin-bottom:14px;border-radius:8px;padding:13px 16px;background:#efeef8}.matches span{color:#55566d}
+  .summary{margin:22px 0 12px}
+  section:not([hidden]){display:grid;grid-template-columns:68px minmax(0,1fr);border-top:1px solid #d9dbe6;padding:6px 0}
+  h2{font-size:30px;font-weight:550;color:#7255b4;padding-top:13px}
+  .row:not([hidden]){display:flex;align-items:center;gap:8px;padding:4px 0;border-bottom:1px solid var(--line)}
+  .row:last-child{border:0}
+  [data-term-link]{display:grid;grid-template-columns:1fr 1.4fr .7fr;align-items:center;gap:16px;min-width:0;flex:1;padding:14px 0;overflow-wrap:anywhere;line-height:1.5}
+  .row a:hover strong{color:var(--accent)}strong{font-size:16px;font-weight:600}
+  [lang=en]{color:#565a70;font-size:14px}.short{gap:4px}
+  small{font-size:12px;background:#edeaf7;color:#574489;padding:3px 7px;border-radius:5px}
+  .direct{display:grid;place-items:center;width:42px;height:42px;border-radius:9px;color:var(--accent);font-size:19px}
+  .direct:hover{background:var(--accent-light)}
+  @media(max-width:760px){
+    header{margin-top:28px}h1{font-size:30px}.letters{gap:5px}.letters button{min-width:34px}
+    .query{padding-left:10px;gap:6px;margin:16px 0 12px}.query input{font-size:16px}
+    section:not([hidden]){grid-template-columns:34px minmax(0,1fr)}h2{font-size:21px}
+    [data-term-link]{grid-template-columns:1fr;gap:4px;padding:12px 0}.short:empty{display:none}
+    .summary{margin-top:14px}.summary p{font-size:13px}
+  }
+</style>

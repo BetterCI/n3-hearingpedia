@@ -215,17 +215,20 @@ const seq=(n:number)=>Array.from({length:n},(_,i)=>i);
   let withFilm=params.get('withFilm')==='1';
   video.hidden=false;
   for(const el of controls)el.value=params.get(el.name)||'';
+  const sections=Array.from(catalog.querySelectorAll('section'),section=>({
+    section,cards:Array.from(section.querySelectorAll('article'),card=>({card,d:card.dataset}))
+  }));
   function filter(update:boolean){
     const values:Record<string,string>=Object.fromEntries(controls.map(el=>[el.name,el.value.trim()]));
     video.setAttribute('aria-pressed',String(withFilm));
     values.withFilm=withFilm?'1':'';
     let total=0;
-    for(const section of catalog.querySelectorAll('section')){
+    for(const {section,cards} of sections){
       let n=0;
-      for(const card of section.querySelectorAll('article')){
-        const d=card.dataset;
-        card.hidden=Boolean((values.group&&values.group!==section.id)||(values.kind&&values.kind!==d.kind)||(values.level&&values.level!==d.level)||(withFilm&&d.video!=='yes')||!directoryMatch(d.terms!,values.q));
-        if(!card.hidden)n++;
+      for(const {card,d} of cards){
+        const hidden=Boolean((values.group&&values.group!==section.id)||(values.kind&&values.kind!==d.kind)||(values.level&&values.level!==d.level)||(withFilm&&d.video!=='yes')||!directoryMatch(d.terms!,values.q));
+        if(card.hidden!==hidden)card.hidden=hidden;
+        if(!hidden)n++;
       }
       section.hidden=!n;
       total+=n;
@@ -240,7 +243,8 @@ const seq=(n:number)=>Array.from({length:n},(_,i)=>i);
     }
   }
   video.onclick=()=>{withFilm=!withFilm;filter(true);};
-  form.oninput=()=>filter(true);
+  form.oninput=event=>{if(!(event as InputEvent).isComposing)filter(true)};
+  form.addEventListener('compositionend',()=>filter(true));
   form.onreset=e=>{
     e.preventDefault();
     withFilm=false;
@@ -268,9 +272,9 @@ const seq=(n:number)=>Array.from({length:n},(_,i)=>i);
   #platforms h2{font-size:18px}
   #platforms a div{padding:13px 17px 15px}
   #platforms svg{height:104px}
-  .tiles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
-  .tiles>a,article{border:1px solid var(--line);border-radius:14px;overflow:hidden;background:white;transition:border-color .2s}
-  .tiles>a:hover,article:hover,article:focus-within{border-color:#b6a6da}
+  .tiles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:var(--grid-gap)}
+  .tiles>a,article{border:1px solid var(--line);border-radius:var(--card-radius);overflow:hidden;background:white;transition:border-color .2s}
+  .tiles>a:is(:hover,:focus-visible),article:is(:hover,:focus-within){border-color:var(--card-highlight);box-shadow:var(--card-shadow)}
   .tiles>a svg{width:100%;height:122px;background:#1f3544}
   #platforms>a:nth-child(4) svg{background:#38283f}
   #platforms>a:nth-child(5) svg{background:#2c284a}
@@ -299,6 +303,9 @@ const seq=(n:number)=>Array.from({length:n},(_,i)=>i);
   @media(max-width:380px){.catalog-title h2{font-size:20px}#with-film:not([hidden]){padding-inline:8px;font-size:12px}}
   article{display:flex;flex-direction:column}
   article[hidden]{display:none}
+  @media screen{
+    #catalog .tiles>article{content-visibility:auto;contain-intrinsic-block-size:auto 335px}
+  }
   article>a{flex:1;outline-offset:-4px}
   .art{height:115px}
   .readings{margin:0 20px;border-top:1px solid var(--line);padding:11px 0;display:flex;gap:4px 13px;flex-wrap:wrap;font-size:12px;color:#665095}

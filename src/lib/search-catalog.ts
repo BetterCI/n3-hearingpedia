@@ -4,6 +4,7 @@ import { modelGroups } from '../data/computational-models';
 import { lessons } from '../lib/film-lessons';
 import { labCatalog } from '../data/lab-catalog';
 import { introductoryPaths, fullLearningPaths } from '../data/paths';
+import { comparisons, comparisonTerms } from '../data/comparisons';
 import { topics } from '../data/topics';
 import type { Resource } from '../lib/resource-search';
 
@@ -59,6 +60,13 @@ export async function searchCatalog() {
   for(const topic of topics){
     const context=related(topic.slugs);
     resources.push({title:topic.title,type:'专题',summary:topic.note,...context,href:url('topics')+'#'+topic.id});
+  }
+  for(const pair of comparisons){
+    const {left,right}=pair;
+    const context=related([left.slug,right.slug]);
+    resources.push({title:pair.title,type:'对比',summary:pair.question,...context,
+      terms:[...context.terms,...comparisonTerms(pair)],
+      href:url('compare')+'#'+pair.id});
   }
   return resources;
 }
