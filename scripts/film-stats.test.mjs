@@ -182,7 +182,7 @@ test('film report excludes page views, combines pages and uses all starts as the
 });
 
 test('film catalogue has contiguous episodes, unique players and local thumbnails', async () => {
-  assert.ok(filmCatalog.length >= 45);
+  assert.ok(filmCatalog.length >= 50);
   assert.equal(new Set(filmCatalog.map(f => f.slug)).size, filmCatalog.length);
   const players = filmCatalog.map(f => f.concept + '#' + filmAnchor(f));
   assert.equal(new Set(players).size, filmCatalog.length);
@@ -206,6 +206,13 @@ test('film catalogue has contiguous episodes, unique players and local thumbnail
     'auditory-filter#film',
     'cochlear-implant-coding-strategies#film',
     'channel-interaction#film',
+  ]);
+  assert.deepEqual(players.slice(45,50), [
+    'frequency-resolution#film',
+    'signal-detection-theory#film',
+    'speech-redundancy#film',
+    'speech-enhancement-and-noise-reduction#film',
+    'hearing-aid-benefit-and-outcomes#film',
   ]);
 });
 

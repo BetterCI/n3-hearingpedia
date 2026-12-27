@@ -1028,5 +1028,127 @@
         "href": "https://www.pexels.com/video/4148339/"
       }
     ]
+  },
+  {
+    "episode": 46,
+    "concept": "frequency-resolution",
+    "slug": "frequency-resolution",
+    "filename": "which-beep-was-higher",
+    "title": "哪一声变高了？",
+    "intro": "外婆带来了第 28 期说好的橘子。候车时，外孙女出了三道听音高的题。最后一题，她们想再听一次。",
+    "trackLabel": "三轮提示音及重放（中英）",
+    "notes": "每轮三个 550 毫秒纯音，间隔 400 毫秒。以 800 Hz 为参照，三轮分别相差 96、20、4 Hz。片中考察先后呈现的音高差异，同时分辨两种频率是另一项任务。耳蜗图放大了位置差异，三个例题不能估出个人阈值。",
+    "sources": [
+      {
+        "label": "频率辨别的不同测量方法 · PubMed",
+        "href": "https://pubmed.ncbi.nlm.nih.gov/7714264/"
+      }
+    ],
+    "footage": [
+      {
+        "label": "Pexels 853830",
+        "href": "https://www.pexels.com/video/853830/"
+      }
+    ]
+  },
+  {
+    "episode": 47,
+    "concept": "signal-detection-theory",
+    "slug": "signal-detection-theory",
+    "filename": "more-taps-better-hearing",
+    "title": "她按得更多，就听得更准吗？",
+    "intro": "同样的八次提示，外孙女按了六次，外婆只按了三次。先记下你的号码，再看看她们各自选了什么。",
+    "trackLabel": "提示音和八次听辨（中英）",
+    "notes": "在合成的候车厅背景中，八个时段各长 1.8 秒。第 2、4、5、8 段含 900 Hz 提示音。两组反应均为剧本示例。外婆命中 3 次，漏报 1 次，正确拒绝 4 次，虚警 0 次。外孙女分别为 4、0、2、2 次。分布曲线只说明反应标准的作用，未用这八次拟合听觉敏感度。",
+    "sources": [
+      {
+        "label": "WISE · 信号检测论和判断标准",
+        "href": "https://wise.cgu.edu/wise-tutorials/tutorial-signal-detection-theory/signal-detection-summary-and-follow-up-questions/"
+      }
+    ],
+    "footage": [
+      {
+        "label": "Pexels 4872859",
+        "href": "https://www.pexels.com/video/4872859/"
+      }
+    ]
+  },
+  {
+    "episode": 48,
+    "concept": "speech-redundancy",
+    "slug": "speech-redundancy",
+    "filename": "the-missing-sound",
+    "title": "广播断了，为什么还能听完整？",
+    "intro": "同一句广播，外婆听见了一个缺口，外孙女却觉得那个词还在。听完第三遍，再对照波形。",
+    "trackLabel": "广播与语音缺口（中英）",
+    "notes": "在同一次英文录音中，删去第 885 到 1085 毫秒的语音。一版保留空白，一版在原处填入 200 毫秒宽带噪声。三条波形使用相同的时间范围和幅度标尺。噪声没有带回原来的语音。语境、语言熟悉程度和回放设备都可能影响听感。",
+    "sources": [
+      {
+        "label": "母语和非母语听者的音位恢复 · PMC",
+        "href": "https://pmc.ncbi.nlm.nih.gov/articles/PMC4908083/"
+      },
+      {
+        "label": "掩蔽语音的知觉恢复 · PMC",
+        "href": "https://pmc.ncbi.nlm.nih.gov/articles/PMC5187421/"
+      }
+    ],
+    "footage": [
+      {
+        "label": "Pexels 853958",
+        "href": "https://www.pexels.com/video/853958/"
+      }
+    ]
+  },
+  {
+    "episode": 49,
+    "concept": "speech-enhancement-and-noise-reduction",
+    "slug": "speech-enhancement-and-noise-reduction",
+    "filename": "quieter-but-clearer",
+    "title": "安静了，怎么反而听不清？",
+    "intro": "外孙女把同一句广播存成三版。先听站台号，再选背景最安静的一版。两次选择一样吗？",
+    "trackLabel": "广播与降噪对比（中英）",
+    "notes": "A 是带噪原声，B 和 C 用不同强度处理同一混合信号。采用 25 毫秒窗、5 毫秒步长的短时傅里叶变换，按频带估计噪声。对齐语音分量的整体均方根后，本例噪声分量约为 −24.5、−31.2、−41.2 dBFS。频谱采用统一色标。外婆的偏好是剧情设定，结果也会受重复收听和顺序影响。",
+    "sources": [
+      {
+        "label": "单麦克风降噪算法与言语可懂度 · PubMed",
+        "href": "https://pubmed.ncbi.nlm.nih.gov/17927437/"
+      }
+    ],
+    "footage": [
+      {
+        "label": "Pexels 17635434",
+        "href": "https://www.pexels.com/video/17635434/"
+      }
+    ]
+  },
+  {
+    "episode": 50,
+    "concept": "hearing-aid-benefit-and-outcomes",
+    "slug": "hearing-aid-benefit-and-outcomes",
+    "filename": "grandma-heard-it-first",
+    "title": "这一次，是外婆叫我上车",
+    "intro": "从晚饭桌上的“六点，还是七点”到候车厅里的一声提醒。外婆自己最在意的，是哪件小事？",
+    "trackLabel": "车站广播与列车声（中英）",
+    "notes": "陈雪清老师以卡通形象出镜。听力师的提问为情景演绎，采用合成配音。真耳测量曲线仅作示意。复诊还需了解个人目标在相似情境下的变化，并结合言语评估。一次听见广播不能代表所有环境中的获益。深圳市龙岗区耳鼻咽喉医院-华南理工大学数字听力健康联合实验室协作出品。",
+    "sources": [
+      {
+        "label": "成人助听器的验证与效果评估 · ASHA",
+        "href": "https://www.asha.org/practice-portal/professional-issues/hearing-aids-for-adults/"
+      },
+      {
+        "label": "成人听力损失与随访建议 · NICE",
+        "href": "https://www.nice.org.uk/guidance/ng98/chapter/recommendations"
+      },
+      {
+        "label": "助听需求和获益评估 · APSO",
+        "href": "https://pmc.ncbi.nlm.nih.gov/articles/PMC9325087/"
+      }
+    ],
+    "footage": [
+      {
+        "label": "Pexels 4872859",
+        "href": "https://www.pexels.com/video/4872859/"
+      }
+    ]
   }
 ]

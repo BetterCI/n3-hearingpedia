@@ -50,6 +50,11 @@ const activities: Record<string, {lab?: string; task: string}> = {
   'auditory-filter': { lab: 'auditory-filter', task: '先听第 19 秒和第 23 秒的两段噪声，再看目标音附近的频谱。进入实验后改变凹口宽度，看看还有多少噪声通过这个听觉通道。' },
   'cochlear-implant-coding-strategies': { lab: 'ci-coding', task: '暂停在第 36 秒，自己挑出最强的三个频带。再看第 56 秒的慢放，对比实验中 CIS 与 ACE 的电极刺激图。' },
   'channel-interaction': { lab: 'spread', task: '从第 53 秒看两条曲线的重叠区域。进入实验后保持扩散宽度不变，增加电极间距，看看重叠部分怎样变化。' },
+  'frequency-resolution': { lab: 'frequency-jnd', task: '从第 15 秒听三轮提示音，每轮选出较高的一声。再做两声比较的实验，留意频率差缩小时哪一轮开始难以判断。' },
+  'signal-detection-theory': { lab: 'detection', task: '从第 17 秒开始，记下听见提示音的号码。再到实验里试试，不太确定时也选“有”，命中和虚警各会怎样变？' },
+  'speech-redundancy': { lab: 'restoration', task: '从第 11 秒听三遍广播，留意 passengers 这个词在哪里断开。再在实验里切换静默和噪声填充，比较两种缺口。' },
+  'speech-enhancement-and-noise-reduction': { lab: 'denoise', task: '从第 15 秒听三个版本，分别记下站台号和背景最安静的一版。再到实验里固定噪声，比较降噪前后哪些字音发生了变化。' },
+  'hearing-aid-benefit-and-outcomes': { lab: 'virtual-real-ear', task: '从第 35 秒看耳道里的测量曲线，再听外婆说出她的目标。到虚拟真耳测量室看看，曲线可以验证什么？哪些变化还需要问外婆？' },
 };
 
 // The film title may be a question rather than the term used to find it.
@@ -69,6 +74,11 @@ const filmKeywords:Record<string,string[]>={
   'auditory-filter':['听觉滤波器','凹口噪声','频率选择性','掩蔽','鸟鸣'],
   'cochlear-implant-coding-strategies':['人工耳蜗','编码策略','八选三','ACE','CIS','魏朝刚'],
   'channel-interaction':['人工耳蜗','通道相互作用','电极','电流扩散','魏朝刚'],
+  'frequency-resolution':['频率分辨率','频率差别阈','音高辨别','外婆的那张车票'],
+  'signal-detection-theory':['信号检测论','命中','漏报','虚警','反应标准','外婆的那张车票'],
+  'speech-redundancy':['语音冗余性','音位恢复','音素恢复','passengers','外婆的那张车票'],
+  'speech-enhancement-and-noise-reduction':['语音增强','降噪','言语可懂度','站台号','外婆的那张车票'],
+  'hearing-aid-benefit-and-outcomes':['助听器获益与效果评估','真耳测量','复诊','陈雪清','外婆的那张车票'],
 };
 
 export const lessons = filmCatalog.map(film => {
