@@ -1,0 +1,97 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import {url} from '../lib/paths';
+import type { Lesson } from '../lib/research/common';
+import type { researchLabs } from '../data/research-labs';
+import '../styles/scene.css';
+import '../styles/research.css';
+interface Props { lab:(typeof researchLabs)[number]; lessons:Lesson[] }
+const {lab,lessons}=Astro.props;
+---
+<BaseLayout title={lab.title+' · Labs'} description={lab.intro}>
+<div class="container asa research" id="research" data-room={lab.id} style={'--signal:'+lab.color}>
+<header>
+  <nav aria-label="实验导航"><a href={url('lab')+'#basic-research'}>← 基础听觉研究</a><span>/</span><a href={url('concepts/'+lab.readings[0].slug)}>{lab.readings[0].title} ↗</a></nav>
+  <div class="as-line"><h1>{lab.title}</h1><span class="as-caution">教学模拟 · 试听前请调低音量</span></div>
+</header>
+<noscript>请启用 JavaScript 进行交互练习。</noscript>
+<div class="as-frame">
+ <nav class="as-scenarios" aria-label="选择实验模块">
+  <div class="as-line"><h2>实验模块</h2><span>{String(lessons.length).padStart(2,'0')}</span></div>
+  {lessons.map((l,i)=><a href={'#'+l.id} data-section={l.id} id={l.id} aria-current={i===0?'page':undefined}><small>{String(i+1).padStart(2,'0')}</small><span>{l.title}</span></a>)}
+ </nav>
+ <div class="as-main">
+  <nav class="as-modes" aria-label="模式">
+    <button data-pane="explore" aria-pressed="true">参数探索</button>
+    <button data-pane="task">正式实验</button>
+    <button data-pane="simulate">模拟被试</button>
+    <button data-pane="report">数据分析</button>
+    <button data-pane="compare" hidden>条件对照</button>
+    <button data-pane="method">方法与词条</button>
+  </nav>
+  <div class="as-heading"><span id="as-index"></span><h2 id="rx-question"></h2></div>
+  <section id="rx-explore">
+    <div class="as-work">
+      <div class="as-monitor">
+        <div class="as-line"><strong id="rx-plot-name"></strong><div class="as-toggle" id="rx-tabs"></div></div>
+        <div id="rx-figure"></div>
+        <div id="as-readings"></div>
+        <div class="as-transport" id="rx-audio"></div>
+      </div>
+      <div class="as-controls">
+        <div class="as-line"><h3>实验参数</h3><button id="rx-reset" class="as-link">复位</button></div>
+        <div id="as-knobs"></div><div id="as-presets"></div>
+      </div>
+    </div>
+    <div class="as-isolate as-line"><button id="rx-export" class="as-link">导出图表 CSV ↓</button><button id="rx-go" class="as-link"></button></div>
+    <div class="as-note"><h3>试一试</h3><p id="rx-guide"></p></div>
+    <p id="rx-note" class="rx-info"></p>
+    <div id="rx-extra"></div>
+  </section>
+  <section id="rx-design" class="as-panel" hidden>
+    <h3 id="rx-kind"></h3><p id="rx-plan"></p><p id="rx-fixed"></p>
+    <div class="as-form">
+      <label>重复轮数<select id="rx-reps">{[1,2,3,5,10].map(n=><option value={n}>{n} 轮</option>)}</select></label>
+      <label>随机种子<input type="number" id="rx-seed" min="1" max="999999" required value="2026"/></label>
+      <button id="rx-random" class="as-link">更换种子</button>
+    </div>
+    <div class="as-note"><h3 id="rx-count"></h3><p id="rx-detail"></p></div>
+    <p id="rx-warning" hidden></p>
+    <div class="as-actions"><button id="rx-resume" hidden>继续上轮</button><button id="rx-start" class="as-primary">开始并播放</button><button id="rx-adjust">调整参数</button></div>
+  </section>
+  <section id="rx-trial" class="as-panel" hidden>
+    <div class="as-line"><h3 id="rx-progress"></h3><button id="rx-stop" class="as-link">结束本轮</button></div>
+    <progress id="rx-bar" max="1" value="0"></progress>
+    <div class="as-blind"><strong id="rx-prompt"></strong><p role="status" id="rx-status"></p>
+      <div id="rx-answers"></div><button id="rx-next" class="as-primary">播放下一次</button>
+    </div>
+    <p>听完再作答，可用数字键。中途离开页面时，未完成的试次需要重播。</p>
+  </section>
+  <section id="rx-report" class="as-panel" hidden>
+    <div class="as-line"><h3>本模块结果</h3><div class="as-toggle"><button data-sample="real">本人作答</button><button data-sample="demo">模拟数据</button></div></div>
+    <p id="rx-summary"></p>
+    <div id="rx-results"></div>
+    <div class="as-actions"><button id="rx-csv" class="as-primary">导出逐试次 CSV</button><button id="rx-repeat">再做一轮</button></div>
+  </section>
+  <section id="rx-compare" class="as-panel" hidden>
+    <h3>冻结一组条件做对照</h3><p>保留当前参数作为 A，回到参数探索改变一个变量，再打开这里查看 B。相同种子可对照同一份输入。</p>
+    <div class="as-actions"><button id="rx-freeze" class="as-primary">保存当前为 A</button><button id="rx-change">调整 B</button><button id="rx-swap">恢复 A</button><button id="rx-both">导出 A / B</button></div>
+    <div id="rx-pair"></div>
+  </section>
+  <section id="rx-method" class="as-panel" hidden>
+   {lessons.map(l=><div data-method={l.id} hidden>
+     <h3>{l.title} · 实验方法</h3>
+     <p>{l.guide}</p>{l.task && <p>{l.task.plan}</p>}<p data-explanation></p>
+     <p><a href={url('concepts/'+l.ref[1])}>阅读《{l.ref[0]}》与参考文献 ↗</a></p>
+     {l.reading && <p>研究背景 · <a href={l.reading[1]} target="_blank" rel="noopener noreferrer">{l.reading[0]} ↗</a></p>}
+   </div>)}
+   <p>本页使用教学参数，未逐项复现论文的方法和数据。试听采用数字相对幅度，设备声压与听者响度均未校准。</p>
+   <p>实验参数与数据仅保留在当前页面。浏览器计时受到设备与系统延迟影响，教学结果不能替代受控测量。</p>
+  </section>
+  <p id="rx-message" role="status" hidden></p>
+  <div class="as-links"><div>{lab.readings.map(r=><a href={url('concepts/'+r.slug)}>{r.title} ↗</a>)}</div></div>
+  <p class="as-foot">仅在本页保存最新一轮记录，刷新前请导出。所有信号和计算均在本机处理。</p>
+ </div>
+</div>
+</div>
+</BaseLayout>

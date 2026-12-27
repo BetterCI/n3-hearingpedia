@@ -33,6 +33,8 @@ import { realEar } from '../../data/real-ear';
 import { immittance } from '../../data/immittance';
 import { oae } from '../../data/oae';
 import { abr } from '../../data/abr';
+import { researchLabs } from '../../data/research-labs';
+import { sceneLab } from '../../data/scene';
 import { speechRoom } from '../../data/speech-room';
 import { vestibular } from '../../data/vestibular';
 import { ciMap } from '../../data/ci-map';
@@ -76,18 +78,22 @@ const remView = realEar.readings.find(r=>r.slug===data.slug)?.view;
 const immittanceView = immittance.readings.find(r=>r.slug===data.slug)?.view;
 const oaeView = oae.readings.find(r=>r.slug===data.slug)?.view;
 const abrView = abr.readings.find(r=>r.slug===data.slug)?.view;
+const sceneView = sceneLab.readings.find(r=>r.slug===data.slug)?.view;
 const speechView = speechRoom.readings.find(r=>r.slug===data.slug)?.view;
 const vestibularView = vestibular.readings.find(r=>r.slug===data.slug)?.view;
 const ciMapView = ciMap.readings.find(r=>r.slug===data.slug)?.view;
 const objectiveView = objective.readings.find(r=>r.slug===data.slug)?.view;
 const caseId = casebook.readings.find(r=>r.slug===data.slug)?.caseId;
 const ciCaseId = ciCases.readings.find(r=>r.slug===data.slug)?.caseId;
+const researchViews = new Map(researchLabs.map(l=>[l.id,l.readings.find(r=>r.slug===data.slug)?.view]));
 const studyLinks = [
   ...studies.filter(study=>study.concept===data.slug),
   ...(audiometry.readings.some(r=>r.slug===data.slug)?[audiometry]:[]),
   ...(immittanceView?[immittance]:[]),
   ...(oaeView?[oae]:[]),
   ...(abrView?[abr]:[]),
+  ...researchLabs.filter(l=>researchViews.get(l.id)),
+  ...(sceneView?[sceneLab]:[]),
   ...(speechView?[speechRoom]:[]),
   ...(vestibularView?[vestibular]:[]),
   ...(ciMapView?[ciMap]:[]),
@@ -101,6 +107,8 @@ const studyHref = (id:string) => url('lab/'+id) + (
   id===immittance.id && immittanceView ? '#'+immittanceView :
   id===oae.id && oaeView ? '#'+oaeView :
   id===abr.id && abrView ? '#'+abrView :
+  researchViews.get(id) ? '#'+researchViews.get(id) :
+  id===sceneLab.id && sceneView ? '#'+sceneView :
   id===speechRoom.id && speechView ? '#'+speechView :
   id===vestibular.id && vestibularView ? '#'+vestibularView :
   id===ciMap.id && ciMapView ? '#'+ciMapView :

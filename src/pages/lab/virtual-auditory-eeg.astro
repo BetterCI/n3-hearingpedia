@@ -1,0 +1,11 @@
+---
+import ResearchRoom from '../../components/ResearchRoom.astro';
+import { eeg } from '../../data/research-labs';
+import { lessons } from '../../lib/research/eeg';
+---
+<ResearchRoom lab={eeg} lessons={lessons} />
+<script>
+  import { lessons } from '../../lib/research/eeg';
+  import { startLab } from '../../scripts/research-room';
+  startLab(lessons);
+</script>

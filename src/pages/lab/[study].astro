@@ -22,7 +22,15 @@ const next=siblings[(index+1)%siblings.length];
 const concept=(await getCollection('concepts')).find(c=>c.data.slug===study.concept);
 if(!concept)throw new Error('Missing lab concept '+study.concept);
 const section = comparisonFor(study.id)?.section;
+const sceneView = ({'virtual-psychoacoustics':'streaming',continuity:'continuity',cocktail:'cocktail',timbre:'grouping'} as Record<string,string>)[study.id];
 const trials=study.group==='trials'||study.id==='virtual-psychoacoustics';
+const research = ({
+  'mandarin-contour':['mandarin-tones','identify','普通话声调感知'],vowels:['mandarin-tones','cues','普通话声调感知'],
+  'active-cochlea':['auditory-models','carfac','听觉计算模型'],tuning:['auditory-models','filters','听觉计算模型'],
+  detection:['attention-memory','focus','听觉注意与记忆'],cocktail:['attention-memory','switch','听觉注意与记忆'],
+  timbre:['music-perception','harmony','音乐感知'],beats:['music-perception','interval','音乐感知'],
+  'eeg-tracking':['auditory-eeg','tracking','听觉脑电'],abr:['auditory-eeg','erp','听觉脑电'],
+} as Record<string,string[]>)[study.id];
 const cluster:Record<string,string[]>={
   'virtual-cochlea':['middle-ear','active-cochlea','transduction','synapse','population','basilar-membrane'],
   'virtual-ci':['programmable-vocoder','ci-coding','steering','spread','electric-range','bilateral-ci'],
@@ -50,6 +58,8 @@ const titles:Record<string,string>={'ci-coding':'CIS 与 ACE 逐轮对照','basi
       </section>
       <aside>
         <h2>继续探索</h2>
+        {research && <a href={url('lab/virtual-'+research[0])+'#'+research[1]}>虚拟{research[2]}实验室 →</a>}
+        {sceneView && <a href={url('lab/virtual-auditory-scene')+'#'+sceneView}>虚拟听觉场景分析实验室 →</a>}
         {['virtual-ci','spread','mismatch','programmable-vocoder','steering'].includes(study.id) && <a href={url('lab/virtual-ci-mapping')+(study.id==='mismatch'?'#bands':study.id==='programmable-vocoder'?'#listen':'#map')}>虚拟人工耳蜗调机室 →</a>}
         {['virtual-ci','spread','electric-range','abr'].includes(study.id) && <a href={url('lab/virtual-ci-objective')+(study.id==='spread'?'#soe':study.id==='electric-range'?'#growth':study.id==='abr'?'#eabr':'#ecap')}>虚拟人工耳蜗客观检查室 →</a>}
         {['cocktail','speech-bands'].includes(study.id) && <a href={url('lab/virtual-speech-audiometry')+'#noise'}>虚拟言语测听室 →</a>}

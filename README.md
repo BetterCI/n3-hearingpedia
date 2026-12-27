@@ -51,7 +51,7 @@
 - 节点完整的学习路径、研究专题和 Three.js 动态三维知识地图。支持旋转、缩放、暂停、概念定位、层面与关系筛选、全屏与退出全屏，以及从词条进入所选节点。
 - KaTeX 公式、Pagefind 中文／英文搜索、移动端导航。
 - 文献 DOI、引用用途与核验范围。词条分别标注审阅状态；预印本单独标注未同行评审。
-- [互动实验](https://betterci.github.io/n3-hearingpedia/lab/)包含 79 个单项实验、13 个综合实验室、虚拟听力学综合病例中心和人工耳蜗综合病例库。自动文献跟踪尚未启用。
+- [互动实验](https://betterci.github.io/n3-hearingpedia/lab/)包含 79 个单项实验、19 个综合实验室、虚拟听力学综合病例中心和人工耳蜗综合病例库。自动文献跟踪尚未启用。
 
 Tonotopy 的中文统一使用 **频位映射关系**。
 
@@ -178,6 +178,10 @@ last_updated 是词条修改日期；literature_checked_at 是记录过检索范
 通过 Fork / Pull Request 提交，附修改目的、对应证据和待核实项。项目维护者协调作者与审阅者。代码和原创内容的开放许可证尚待项目维护者确定；第三方论文与其他资料保留原有权利。
 
 ## 综合实验室与病例练习
+
+基础听觉研究区由场景分析、普通话声调感知、听觉计算模型、听觉注意与记忆、音乐感知、听觉脑电六间实验室组成。行为任务分别保存模拟和本人记录，导出表中的 setup_ 列表示探索参数，实际试次条件由因素列和 variant 决定。计算任务可冻结一组参数并导出对照数据。CARFAC 和 Carney 使用站内复现实验的预计算输出，脑电任务使用合成信号。可运行 `node --test scripts/scene.test.mjs scripts/tones.test.mjs scripts/models.test.mjs scripts/attention.test.mjs scripts/music.test.mjs scripts/eeg.test.mjs` 复查。
+
+- 虚拟听觉场景分析实验室（`lab/virtual-auditory-scene/`）提供八组听觉分组与注意实验。可复用随机种子，分别导出本人报告和教学模拟数据，附 Python 3 分析示例。测试命令为 `node --test scripts/scene.test.mjs`。
 
 [虚拟言语测听室](src/pages/lab/virtual-speech-audiometry.astro) 的 `#pi`、`#srt`、`#words`、`#noise` 依次提供识别曲线、安静阈值追踪、识词计分与噪声下练习。可用 `?case=07&ear=1#pi` 载入第七例左耳。朗读试听使用站内署名录音与合成噪声，不参与模拟计分。用 `node --test scripts/speech-room.test.mjs` 检查[言语模型](src/lib/speech-room.ts)、词条示例、计分区间与混音。
 

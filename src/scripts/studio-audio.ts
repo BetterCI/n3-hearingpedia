@@ -3,7 +3,7 @@ import { fs, type AudioTrack } from '../lib/studio/core';
 export function player() {
   let ctx: AudioContext | undefined;
   let token = 0;
-  let session: { sources: AudioBufferSourceNode[]; volume: GainNode; done: () => void } | undefined;
+  let session: { sources: AudioBufferSourceNode[]; volume: GainNode; start: number; done: (complete: boolean) => void } | undefined;
   function stop() {
     token++;
     if (!session || !ctx) return;
@@ -11,9 +11,9 @@ export function player() {
     session = undefined;
     volume.gain.setTargetAtTime(0, ctx.currentTime, 0.003);
     for (const src of sources) src.stop(ctx.currentTime + 0.02);
-    done();
+    done(false);
   }
-  async function play(track: AudioTrack, scale: number, onEnd: () => void, spatial?: number[][]) {
+  async function play(track: AudioTrack, scale: number, onEnd: (complete: boolean) => void, spatial?: number[][], preGated = false) {
     stop();
     const ticket = token;
     const context = (ctx ??= new AudioContext());
@@ -42,16 +42,18 @@ export function player() {
     });
     const t = context.currentTime + 0.012,
       end = t + track[0].length / fs;
-    volume.gain
+    // Applying a second fade only to the outer intervals would change ABX duplicates.
+    if (preGated) volume.gain.setValueAtTime(scale, t);
+    else volume.gain
       .setValueAtTime(0, t)
       .linearRampToValueAtTime(scale, t + 0.004)
       .setValueAtTime(scale, end - 0.008)
       .linearRampToValueAtTime(0, end);
-    session = { sources, volume, done: onEnd };
+    session = { sources, volume, start: t, done: onEnd };
     sources[0].onended = () => {
       if (session?.sources === sources) {
         session = undefined;
-        onEnd();
+        onEnd(true);
       }
     };
     sources.forEach((src) => src.start(t));
@@ -61,7 +63,8 @@ export function player() {
     if (document.hidden) stop();
   });
   window.addEventListener('pagehide', stop);
-  return { play, stop };
+  const elapsed = () => session && ctx ? Math.max(0, ctx.currentTime - session.start) : 0;
+  return { play, stop, elapsed };
 }
 
 export async function decodeClip(bytes: ArrayBuffer, seconds: number) {

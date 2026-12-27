@@ -1,0 +1,177 @@
+.research .as-scenarios a {
+  gap: 13px;
+}
+.research .as-scenarios small {
+  margin: 0;
+  font-size: 13px;
+}
+.research .as-monitor {
+  min-width: 0;
+}
+.research .as-monitor strong {
+  font-size: 14px;
+  color: #fff;
+}
+.research .as-controls {
+  padding: 15px 17px;
+}
+.research #as-knobs {
+  gap: 11px;
+  padding-block: 12px;
+}
+.research #as-knobs input {
+  margin-top: 6px;
+}
+.research #as-knobs select {
+  padding: 3px 10px;
+  border: 1px solid var(--line);
+  border-radius: 5px;
+  background: white;
+  color: #6048ae;
+}
+#rx-figure {
+  display: flex;
+  justify-content: center;
+  flex-direction: column;
+  flex: 1;
+  margin-top: 10px;
+}
+.rx-graph {
+  width: 100%;
+  min-width: 0;
+}
+.rx-graph svg {
+  width: 100%;
+  max-height: 320px;
+  overflow: visible;
+  display: block;
+}
+.rx-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px 14px;
+  justify-content: center;
+  font-size: 12px;
+  margin: 3px 0 10px;
+}
+.rx-legend i {
+  width: 10px;
+  height: 3px;
+  margin: 0 5px 3px 0;
+  display: inline-block;
+}
+#rx-tabs button,
+#rx-audio button {
+  color: #e5ecfc;
+  background: #ffffff0b;
+  border: 1px solid #ffffff36;
+  font-size: 13px;
+  padding: 6px 10px;
+}
+.research #rx-tabs button[aria-pressed='true'],
+#rx-audio button:hover,
+#rx-tabs button:hover {
+  background: #f5f6ff;
+  color: #252f51;
+}
+#rx-audio {
+  flex-wrap: wrap;
+  gap: 7px;
+}
+#rx-audio button:first-child {
+  color: #1c2740;
+  background: var(--signal);
+  font-weight: 650;
+}
+#rx-audio button[aria-pressed='true'] {
+  color: #17223c;
+  background: white;
+}
+.research .rx-info {
+  font-size: 13px;
+  color: #575e74;
+  margin-block: 12px;
+}
+.research .as-panel h3 {
+  margin-top: 5px;
+}
+.research .as-panel a {
+  color: var(--violet);
+}
+#rx-answers {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 10px;
+  color: #232c43;
+  margin-bottom: 16px;
+}
+#rx-answers button {
+  min-width: 105px;
+}
+#rx-warning,
+#rx-message {
+  padding: 10px;
+  color: #855110;
+  background: #fff3dc;
+  border-radius: 9px;
+}
+.rx-charts {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(295px, 100%), 1fr));
+  gap: 12px;
+  margin-top: 16px;
+}
+.rx-charts .rx-graph {
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  padding: 12px;
+}
+.rx-charts .rx-graph b {
+  font-size: 13px;
+}
+.rx-charts .rx-graph svg {
+  max-height: 225px;
+}
+.research .as-panel .as-table {
+  margin-top: 14px;
+}
+#rx-compare .as-actions,
+#rx-results details {
+  margin-block: 15px;
+}
+.research summary {
+  cursor: pointer;
+}
+@media (max-width: 1070px) {
+  .research .as-scenarios {
+    grid-template-columns: repeat(auto-fit, minmax(125px, 1fr));
+  }
+  .research .as-scenarios a {
+    gap: 6px;
+    justify-content: center;
+  }
+}
+@media (max-width: 760px) {
+  .research .as-scenarios {
+    grid-template-columns: repeat(2, 1fr);
+  }
+  .research .as-scenarios a {
+    min-height: 38px;
+  }
+  .research .as-controls {
+    padding: 12px 14px;
+  }
+  #rx-figure svg {
+    min-height: 152px;
+  }
+  #rx-plot-name {
+    font-size: 13px;
+  }
+  .research .as-modes button {
+    font-size: clamp(11px, 3.3vw, 14px);
+  }
+  .research .as-panel {
+    padding: 13px;
+  }
+}

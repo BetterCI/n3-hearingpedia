@@ -1,0 +1,128 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { sceneLab, scenes } from '../../data/scene';
+import { url, asset } from '../../lib/paths';
+import '../../styles/scene.css';
+const folder = asset('audio/cochlear-implant-sound-perception/');
+const modes = [['explore','自由探索'],['run','正式实验'],['simulate','模拟被试'],['results','数据分析'],['paper','研究复现']];
+const icons = [
+  'M2 16h4m2-7h4m2 7h4m2-7h3M2 9h2m16 7h2',
+  'M3 14v-4m5 7V7m5 13V4m5 16V4m4 13V7',
+  'M2 18h5V6h6v12h4V6h5',
+  'M3 5h17M3 10h17M9 15h11M3 20h17',
+  'M1 9Q4 1 7 9t6 0t6 0t4 0M1 16q3-8 6 0t6 0t6 0t4 0',
+  'M2 12h5m10 0h5M9 9v6m3-10v14m3-10v6',
+  'M12 2v4m0 12v4M2 12h4m12 0h4M12 4a8 8 0 1 0 .01 0M12 10a2 2 0 1 0 .01 0',
+  'M10 7Q4 12 10 17M14 7q6 5 0 10M7 3q-10 9 0 18M17 3q10 9 0 18',
+];
+---
+<BaseLayout title={sceneLab.title+' · Labs'} description={sceneLab.intro}>
+<div class="container asa" id="scene-lab" data-speech={folder+'reference.wav'}>
+  <header>
+    <nav aria-label="实验导航"><a href={url('lab')+'#basic-research'}>← 基础听觉研究</a><span>/</span><a href={url('concepts/auditory-scene-analysis')}>听觉场景分析词条 ↗</a></nav>
+    <div class="as-line">
+      <h1>{sceneLab.title}</h1>
+      <span class="as-caution"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 13v-2a9 9 0 0 1 18 0v2M3 13h5v8H5q-2 0-2-2zM21 13h-5v8h3q2 0 2-2z"/></svg>建议戴耳机，先调低音量</span>
+    </div>
+  </header>
+  <noscript>请启用 JavaScript 以合成声音和记录实验。</noscript>
+  <div class="as-frame">
+    <nav class="as-scenarios" aria-label="选择实验模块">
+      <div class="as-line"><h2>实验模块</h2><span>08</span></div>
+      {scenes.map((s,i)=><a id={s.id} href={'#'+s.id} data-scene={s.id} aria-current={i===0?'page':undefined}>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d={icons[i]}/></svg><span>{s.title}</span><small>0{i+1}</small>
+      </a>)}
+    </nav>
+    <div class="as-main">
+      <nav class="as-modes" aria-label="实验模式">
+        {modes.map(([id,label],i)=><button data-mode={id} aria-pressed={i===0?'true':'false'}>{label}</button>)}
+      </nav>
+      <div class="as-heading"><span id="as-index">01</span><h2 id="as-question">{scenes[0].question}</h2></div>
+      <section id="as-explore">
+        <div class="as-work">
+          <div class="as-monitor">
+            <div class="as-line"><strong id="as-chart-title">声音序列</strong><div class="as-legend"><span id="as-a"></span><span id="as-b"></span></div></div>
+            <div class="as-plot">
+              <canvas id="as-canvas" role="img" aria-label="两路声音随时间的变化"></canvas>
+              <i id="as-cursor" hidden></i>
+            </div>
+            <div id="as-readings"></div>
+            <div class="as-transport">
+              <button id="as-play" class="as-primary">播放声音</button>
+              <div class="as-bar"><i id="as-elapsed"></i></div>
+              <output id="as-time">0.0 / 5.6 s</output>
+            </div>
+          </div>
+          <div class="as-controls">
+            <div class="as-line"><h3>刺激参数</h3><button id="as-reset" class="as-link">复位</button></div>
+            <div id="as-knobs"></div>
+            <div id="as-presets"></div>
+          </div>
+        </div>
+        <div class="as-isolate as-line">
+          <div><span>试听声部</span><div id="as-layers" class="as-toggle"></div></div>
+          <button class="as-link" data-open="run">进入正式实验 →</button>
+        </div>
+        <div class="as-note"><h3>听一听</h3><p id="as-guide"></p></div>
+        <p id="as-license" hidden>使用 Garth Comira 朗读《The Ashiel Mystery》的两段录音，已截取并调整电平与声像。<a href={folder+'LICENSE.txt'}>素材与 CC BY 4.0 许可 ↗</a></p>
+      </section>
+      <section id="as-design" class="as-panel" hidden>
+        <h3 id="as-design-title"></h3>
+        <p id="as-plan"></p>
+        <p id="as-fixed"></p>
+        <div class="as-form">
+          <label>每个条件的重复次数<select id="as-repeats"></select></label>
+          <label>随机种子<input id="as-seed" type="number" min="1" max="999999" step="1" value="1971" required/></label>
+          <button class="as-link" id="as-randomize">换一个种子</button>
+        </div>
+        <div class="as-note"><h3 id="as-trial-count"></h3><p id="as-task"></p></div>
+        <p id="as-existing" hidden></p>
+        <div class="as-actions">
+          <button id="as-resume" class="as-primary" hidden>继续上轮</button>
+          <button id="as-start" class="as-primary">开始实验</button>
+          <button id="as-preview" hidden>单听目标句</button>
+          <button data-open="explore">调整固定参数</button>
+        </div>
+      </section>
+      <section id="as-trial" class="as-panel" hidden>
+        <div class="as-line"><h3 id="as-progress"></h3><button class="as-link" id="as-abort">结束本轮</button></div>
+        <progress id="as-completed" value="0" max="1"></progress>
+        <div class="as-blind">
+          <strong id="as-prompt"></strong><p id="as-phase" role="status"></p>
+          <div id="as-answers"><button data-answer="0"></button><button data-answer="1"></button></div>
+          <button id="as-next" class="as-primary">播放下一次</button>
+        </div>
+        <p id="as-trial-tip"></p>
+      </section>
+      <section id="as-results" class="as-panel" hidden>
+        <div class="as-line"><h3>本模块记录</h3><div class="as-toggle"><button data-source="real">本人作答</button><button data-source="demo">模拟数据</button></div></div>
+        <p id="as-result-status" role="status"></p>
+        <div id="as-empty" class="as-actions"><button data-open="run" class="as-primary">正式实验</button><button data-open="simulate">模拟被试</button></div>
+        <div id="as-data" hidden>
+          <div id="as-analysis"></div>
+          <div class="as-actions"><button id="as-export" class="as-primary">导出 CSV</button><button id="as-python">下载 Python 分析代码</button><button id="as-again">再做一轮</button></div>
+          <details><summary>逐试次记录</summary><div id="as-rows"></div></details>
+        </div>
+      </section>
+      <section id="as-paper" class="as-panel" hidden>
+        <h3>经典范式 · 教学复现</h3>
+        <p id="as-protocol"></p><p id="as-method"></p>
+        <div class="as-actions"><button id="as-recreate" class="as-primary">载入参考练习</button><a id="as-citation" target="_blank" rel="noopener"></a></div>
+        <p>参考练习使用本站的教学参数与种子，方便比较结果。原论文的完整刺激、样本和统计检验未在本页重建。</p>
+      </section>
+      <p id="as-status" role="status" hidden></p>
+      <div class="as-links" aria-label="关联词条和实验">
+        {scenes.map((s,i)=><div data-reading={s.id} hidden={!!i}>
+          {sceneLab.readings.filter(r=>r.view===s.id).map(r=><a href={url('concepts/'+r.slug)}>{r.title} ↗</a>)}
+          <a href={url('lab/'+s.study)}>配套单项实验 →</a>
+          <a href={url('lab/virtual-psychoacoustics')}>心理声学实验室 →</a>
+        </div>)}
+      </div>
+      <p class="as-foot">仅在当前页面内保存本轮记录，刷新前请导出。试听和模拟数据均用于教学。</p>
+    </div>
+  </div>
+</div>
+<script>
+  import '../../scripts/scene';
+</script>
+</BaseLayout>

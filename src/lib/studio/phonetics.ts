@@ -21,7 +21,7 @@ export function pitchAt(path: number[], pos: number) {
   const i = Math.min(path.length - 2, Math.floor(pos * (path.length - 1)));
   return path[i] + (path[i + 1] - path[i]) * (pos * (path.length - 1) - i);
 }
-function vowel(path: number[], f1: number, f2: number, seconds: number) {
+export function vowel(path: number[], f1: number, f2: number, seconds: number) {
   let phase = 0;
   const y = wave(seconds, (t) => {
     const f0 = pitchAt(path, t / seconds);

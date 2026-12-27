@@ -1,4 +1,5 @@
 ---
+import { url } from '../../lib/paths';
 import ExperimentLayout from '../../layouts/ExperimentLayout.astro';
 import LabRange from '../../components/LabRange.astro';
 import LabChoices from '../../components/LabChoices.astro';
@@ -32,6 +33,7 @@ import LabChoices from '../../components/LabChoices.astro';
     <p>A 每隔两拍出现一次，B 每隔四拍出现一次。听成一个整体时，三个音后面接一个空拍。两种听法来自相同的物理序列，注意方向和持续聆听的时间也会影响分组。</p>
   </details>
   <p class="hint">这里播放两个固定频率的等幅纯音，带短暂起止渐变。下图纵向间距随半音差改变。较大的频差和较快的速率通常有利于分离，个体体验可以不同，本演示没有标准答案。</p>
+  <p><a href={url('lab/virtual-auditory-scene')+'#switching'}>到虚拟听觉场景分析实验室，连续记录每次听法切换 →</a></p>
 </ExperimentLayout>
 <style>
   .caption{color:#ced3ea;font-size:13px}

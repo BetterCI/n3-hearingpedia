@@ -1,0 +1,11 @@
+---
+import ResearchRoom from '../../components/ResearchRoom.astro';
+import { music } from '../../data/research-labs';
+import { lessons } from '../../lib/research/music';
+---
+<ResearchRoom lab={music} lessons={lessons} />
+<script>
+  import { lessons } from '../../lib/research/music';
+  import { startLab } from '../../scripts/research-room';
+  startLab(lessons);
+</script>

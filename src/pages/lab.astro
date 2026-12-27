@@ -12,6 +12,8 @@ import { realEar } from '../data/real-ear';
 import { immittance } from '../data/immittance';
 import { oae } from '../data/oae';
 import { abr } from '../data/abr';
+import { researchLabs } from '../data/research-labs';
+import { sceneLab } from '../data/scene';
 import { speechRoom } from '../data/speech-room';
 import { vestibular } from '../data/vestibular';
 import { ciMap } from '../data/ci-map';
@@ -42,6 +44,7 @@ const seq=(n:number)=>Array.from({length:n},(_,i)=>i);
         <nav aria-label="实验目录导航">
           <a href="#catalog">浏览 {entries.length} 个单项实验 ↓</a>
           <a href="#platforms">综合实验室与病例 ↓</a>
+          <a href="#basic-research">基础听觉研究 ↓</a>
         </nav>
       </div>
       <ListeningLinks />
@@ -70,7 +73,12 @@ const seq=(n:number)=>Array.from({length:n},(_,i)=>i);
         </svg>
         <div><h2>{ciCases.title} <span>→</span></h2><p>{ciCases.intro}</p></div>
       </a>
-      {platforms.map((s,i)=><a href={url('lab/'+s.id)}>
+      {platforms.map((s,i)=><>
+        {s.id===sceneLab.id && <header id="basic-research">
+          <h2>基础听觉研究</h2>
+          <p>从听觉现象出发，设计听辨任务，比较计算模型，再用模拟脑电检验分析方法。</p>
+        </header>}
+        <a href={url('lab/'+s.id)}>
         <svg viewBox="0 0 340 120" aria-hidden="true" preserveAspectRatio="xMidYMid slice">
           <path d="M0 30H340M0 60H340M0 90H340M50 0V120M110 0V120M170 0V120M230 0V120M290 0V120" stroke="#ffffff18" fill="none"/>
           {i===0 && seq(11).map(j=><polyline points={seq(86).map(k=>4*k+','+(61+43*Math.exp(-(((4*k-165-3*j)/76)**2))*Math.sin(k*.46-j*.22)).toFixed(1)).join(' ')} fill="none" stroke="#7efbe0" stroke-width="1.4" opacity={.24+.074*j}/>)}
@@ -79,6 +87,15 @@ const seq=(n:number)=>Array.from({length:n},(_,i)=>i);
           </g>)}
           {i===2 && <><path stroke="#a9f4e9" stroke-dasharray="4 4" d="M0 80H340"/><path d={'M20 20'+steps.slice(1).map(y=>'h15V'+y).join('')} stroke="#c1aeff" stroke-width="2.2" fill="none"/>
             {steps.map((y,j)=><circle cx={20+15*j} cy={y} r="3" fill={steps[j+1]<y?'#ffb895':'#ebe3ff'}/>)}</>}
+          {researchLabs.filter(l=>l.id===s.id).map(l=><g>
+            {[0,1,2,3].map(j=><path d={l.icon} fill="none" transform={'translate(0 '+(j*5-6)+')'} stroke={l.color} stroke-width={j===1?3:1.4} opacity={j===1?1:0.3}/>)}
+          </g>)}
+          {s.id===sceneLab.id && <>
+            {seq(6).map(i=><g transform={'translate('+(11+i*56)+' 0)'}>
+              <path d="M0 77L14 39L28 77" stroke="#d7ddfa" stroke-dasharray="3 4" opacity=".55" fill="none"/>
+              {[0,14,28].map(x=><rect x={x-4} y={x===14?34:72} width="10" height="10" rx="4" fill={x===14?'#ffbf8c':'#71efcf'}/>)}
+            </g>)}
+          </>}
           {s.id===audiometry.id && <>
             <path d="M45 27L95 37L145 31L195 45L245 78L295 92" fill="none" stroke="#ff999f" stroke-width="2.6"/>
             <path d="M45 46L95 50L145 42L195 60L245 57L295 74" fill="none" stroke="#8dcaff" stroke-width="2.6"/>
@@ -139,7 +156,7 @@ const seq=(n:number)=>Array.from({length:n},(_,i)=>i);
           </>}
         </svg>
         <div><h2>{s.title} <span>→</span></h2><p>{intros[i]}</p></div>
-      </a>)}
+      </a></>)}
     </section>
     <div id="catalog">
       <div class="catalog-title">
@@ -291,12 +308,16 @@ const seq=(n:number)=>Array.from({length:n},(_,i)=>i);
     #platforms .case-entry{grid-column:span 6}
     #platforms .case-entry svg{height:100%;min-height:115px}
     #platforms a:not(.case-entry){grid-column:span 4}
-    #platforms a:nth-child(n+12){grid-column:span 3}
+    #platforms a:nth-child(n+12):nth-child(-n+15){grid-column:span 3}
   }
   @media(min-width:761px) and (max-width:1000px){
     #platforms{grid-template-columns:repeat(2,minmax(0,1fr))}
-    #platforms a:last-child{grid-column:1/-1;display:grid;grid-template-columns:32% 1fr;align-items:center}
+    #platforms .case-entry{grid-column:span 1;display:block}
+    #platforms a:nth-child(15){grid-column:1/-1}
   }
+  #basic-research{grid-column:1/-1;display:block;padding:23px 0 4px;margin:0;border-top:1px solid var(--line)}
+  #basic-research h2{font-size:24px}
+  #basic-research p{margin:7px 0 0;font-size:14px;color:var(--muted)}
   @media(max-width:930px){
     .tiles{gap:10px}
     #catalog .tiles{grid-template-columns:repeat(2,minmax(0,1fr))}
