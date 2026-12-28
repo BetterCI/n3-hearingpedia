@@ -6,6 +6,7 @@ import NavIcon from '../components/NavIcon.astro';
 import {exploreLinks} from '../data/navigation';
 import ConceptCard from '../components/ConceptCard.astro';
 import DailySound from '../components/DailySound.astro';
+import {collection} from '../museum/catalog';
 import ClinicWelcome from '../components/ClinicWelcome.astro';
 import FeaturedFilms from '../components/FeaturedFilms.astro';
 import {lessons} from '../lib/film-lessons';
@@ -68,6 +69,10 @@ const featured = homepageFeaturedSlugs.map(slug => {
         <ReferenceLinks home />
       </div>
       <DailySound />
+      <a class="museum-portal" href={url('museum')}>
+        <img src={asset('museum/portal.webp')} width="780" height="659" alt=""/>
+        <div><small>n³ Museum of Auditory Illusions</small><h2>听觉错觉博物馆</h2><span>戴上耳机，探索六个展厅的 {collection.length} 件展品。　进入博物馆 →</span></div>
+      </a>
       <ClinicWelcome />
       <nav class="doors" aria-label="开始探索">
         {exploreLinks.filter(item=>doors[item.path]).map(item=><a href={url(item.path)}>
@@ -113,6 +118,14 @@ const featured = homepageFeaturedSlugs.map(slug => {
   </div>
 </BaseLayout>
 <style>
+  .museum-portal{position:relative;isolation:isolate;overflow:hidden;display:block;grid-column:1/-1;background:#060e18;color:#edf8ff;border-radius:18px;padding:28px clamp(22px,4vw,60px)}
+  .museum-portal img{position:absolute;z-index:-1;width:55%;height:auto;top:50%;right:1%;transform:translateY(-50%);transition:filter .3s;mask-image:linear-gradient(90deg,transparent,black 22%)}
+  .museum-portal:hover img{filter:brightness(1.3)}
+  .museum-portal small{font:15px Georgia,serif;color:#9de5ec;letter-spacing:.06em}
+  .museum-portal h2{font:500 clamp(25px,3vw,36px)/1.3 Georgia,SimSun,serif;letter-spacing:.06em;margin:6px 0 12px}
+  .museum-portal span{font-size:14px;color:#d9e6ed}
+  @media(max-width:760px){.museum-portal{padding:18px}.museum-portal span{display:block;max-width:60%;font-size:12px}.museum-portal small{font-size:12px}.museum-portal img{right:-13%;width:69%;opacity:.75}}
+
   .lead .hero-search button{background:#443963;color:white;min-height:40px;padding-inline:18px}.lead .hero-search button:hover{background:#5a4881}
   .welcome{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));align-items:center;gap:22px clamp(30px,5vw,74px);padding:30px 0 0}
   .lead{min-width:0}.lead h1{font-size:clamp(40px,4.5vw,62px);letter-spacing:-.055em;margin:14px 0 15px}

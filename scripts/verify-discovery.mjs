@@ -2,6 +2,7 @@ import {readFile} from 'node:fs/promises';
 import assert from 'node:assert/strict';
 import {prepare, rank} from '../src/lib/resource-search.ts';
 import {comparisons} from '../src/data/comparisons.ts';
+import {collection} from '../src/museum/catalog.ts';
 import {topics,topicGroups} from '../src/data/topics.ts';
 import {cardCover,coverWidths} from '../src/lib/film-covers.ts';
 import {homeDemos, speechFile} from '../src/lib/home-demos.ts';
@@ -10,7 +11,7 @@ import {filmAnchor,filmCatalog,filmSeconds} from '../src/data/film-catalog.ts';
 
 const base=(process.env.BASE_PATH||'/n3-hearingpedia').replace(/\/$/,'');
 const get=async path=>readFile('dist/'+path+'index.html','utf8');
-const navPaths=['explore','films','lab','learn','models','map','glossary','compare','gallery','topics','people','about'];
+const navPaths=['explore','films','lab','museum','learn','models','map','glossary','compare','gallery','topics','people','about'];
 const navFor=html=>html.match(/<nav\b[^>]*id="primary-nav"[^>]*>([\s\S]*?)<\/nav>/)?.[1]||'';
 function checkNavigation(html,destination,mode='page'){
   const links=[...navFor(html).matchAll(/<a\b[^>]*>/g)].map(m=>m[0]);
@@ -26,6 +27,18 @@ for(const path of navPaths)checkNavigation(await get(path+'/'),path);
 const search=await get('search/');
 const rows=JSON.parse(search.match(/<script [^>]*id="resources"[^>]*>(.*?)<\/script>/s)[1]);
 assert.equal(rows.length,new Set(rows.map(r=>r.href)).size,'Duplicate search targets');
+const exhibits=rows.filter(row=>row.type==='展品');
+assert.equal(exhibits.length,collection.length+1);
+const museum=await get('museum/');
+for(const e of collection){
+  const href=base+'/museum/'+e.id+'/';
+  assert.ok(exhibits.some(row=>row.href===href)&&museum.includes('href="'+href+'"'),href);
+  const html=await get('museum/'+e.id+'/');
+  assert.ok(html.includes('id="discovery" hidden')&&html.includes('id="play"'),href);
+  for(const name of e.name)assert.ok(html.includes(name),href+' missing '+name);
+  assert.ok((await get('concepts/'+e.concept+'/')).includes('href="'+href+'"'),e.concept+' missing '+href);
+  assert.ok((await get('lab/'+e.lab+'/')).includes('href="'+href+'"'),e.lab+' missing '+href);
+}
 const items=rows.map(prepare);
 const suggestions=JSON.parse(await readFile('dist/search-index.json','utf8'));
 assert.deepEqual(rows,suggestions,'Quick search and full search have different catalogs');

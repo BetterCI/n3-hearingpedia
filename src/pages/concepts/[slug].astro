@@ -1,4 +1,5 @@
 ---
+import MuseumLinks from '../../museum/Links.astro';
 import 'katex/dist/katex.min.css';
 import { getCollection, render, type CollectionEntry } from 'astro:content';
 import BaseLayout from '../../layouts/BaseLayout.astro';
@@ -203,6 +204,7 @@ if (['reviewed','stable'].includes(data.status) && (!data.reviewer || !data.revi
             <dl><div><dt>词条类型</dt><dd>{kindLabels[data.kind]}</dd></div><div><dt>知识层面</dt><dd>{area.title}</dd></div>{data.key_facts.map(f=><div><dt>{f.label}</dt><dd>{f.value}</dd></div>)}</dl>
             <a class="infobox-map-link" href={url('map')+'?concept='+data.slug}>在三维知识地图中定位 ↗</a>
           </details>
+    <MuseumLinks concept={data.slug} />
           <div class="prose wiki-prose"><Content /></div>
         </div>
         <section class="references" id="references" data-pagefind-ignore>

@@ -1,4 +1,5 @@
 ---
+import { existsSync } from 'node:fs';
 import { asset } from '../lib/paths';
 import analytics from '../data/analytics.json';
 const site = (import.meta.env.PUBLIC_GOATCOUNTER_SITE || analytics.site).trim().replace(/\/$/, '');
@@ -6,7 +7,8 @@ const providers = [
   ...(Number.isSafeInteger(analytics.baiduReportSiteId) ? [{ id: 'baidu', name: '百度统计' }] : []),
   ...(/^https:\/\/[a-z0-9-]+\.goatcounter\.com$/.test(site) ? [{ id: 'goatcounter', name: 'GoatCounter' }] : []),
 ];
-const statsUrl = asset('visitor-stats.json');
+// Deploys can provide a snapshot. Offline builds and pull requests omit it.
+const statsUrl = existsSync('public/visitor-stats.json') ? asset('visitor-stats.json') : undefined;
 ---
 <section class="visitor-stats-panel" aria-label="网站访问统计" hidden>
   <h2>世界各地的读者</h2>

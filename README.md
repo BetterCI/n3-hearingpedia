@@ -6,6 +6,14 @@
 
 网站地址：<https://betterci.github.io/n3-hearingpedia/>
 
+## v1.5.0 · 听觉错觉博物馆
+
+[进入博物馆](https://betterci.github.io/n3-hearingpedia/museum/) · [English](https://betterci.github.io/n3-hearingpedia/museum/?lang=en) · [五分钟精选](https://betterci.github.io/n3-hearingpedia/museum/shepard/?tour=5)
+
+六个展厅、23 件双语展品。首次播放先作答，随后揭晓、改变条件和阅读研究出处。先调低设备音量，按展签选择立体声耳机或音箱。体验因人而异，不作听力或智力评价。护照与收藏仅保存在本机。展签为待专业审阅的教学内容。
+
+[建设与核验记录](docs/museum.md)收录展品目录、文献、设备注意事项、人工试听清单与扩展方法。素材署名见 [credits.txt](public/museum/credits.txt)。运行 `node --test scripts/museum.test.mjs` 复核信号。构建后可用 Playwright 运行 [浏览器检查](scripts/museum-browser.mjs)。
+
 ## v1.4.0 · 研究专题导读
 
 [研究专题](https://betterci.github.io/n3-hearingpedia/topics/)按听觉感知、语音与语言、听觉技术和研究方法组织 12 个专题。可以按方向筛选，用词条、短片或实验名称搜索，再从具体问题进入阅读和实验。例如在[音高与周期性编码](https://betterci.github.io/n3-hearingpedia/topics/#pitch-coding)中，先听去掉基频后的声音，再结合频谱和波形理解听感。

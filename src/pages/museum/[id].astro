@@ -1,0 +1,105 @@
+---
+import {getCollection} from 'astro:content'
+import Shell from '../../museum/Shell.astro'
+import T from '../../museum/Text.astro'
+import {collection,halls,serial,kinds,devices,speechIDs,type Exhibit} from '../../museum/catalog'
+import {guide} from '../../museum/guide'
+import sources from '../../museum/sources.json'
+import {url,asset} from '../../lib/paths'
+import {lessonFor} from '../../lib/film-lessons'
+export const getStaticPaths=()=>collection.map((e,i)=>({params:{id:e.id},props:{e,i}}))
+interface Props {e:Exhibit,i:number}
+const {e,i}=Astro.props
+const lesson=lessonFor(e.film),g=guide[e.id], terms=await getCollection('concepts')
+const term=terms.find(c=>c.data.slug===e.concept)!.data
+const next=collection[(i+1)%collection.length]
+const [min,max,step,p,unit]=e.range
+---
+<Shell exhibit={e}>
+ <article id="room">
+  <div class="heading roomhead">
+   <div><div class="rubric"><span id="ordinal">{serial(i)} / {collection.length}</span>　·　<T t={halls[e.h]}/></div>
+   <h1>{e.title.map((s,k)=><span data-zh={k===0||undefined} data-en={k===1||undefined}>{s}</span>)}</h1></div>
+   <div class="paths"><button id="save" aria-pressed="false">♡ <T t={['收藏','Save']}/></button><button data-open="print"><T t={['纪念卡','Souvenir']}/> ↗</button></div>
+  </div>
+  <div class="bench">
+   <div class="instrument">
+    <div class="screen">
+     <img id="cover" src={asset('museum/'+e.id+'.webp')} alt="" width="720" height="460"/>
+     <canvas id="plot" role="img" aria-label="展品 / Exhibit"></canvas>
+    </div>
+    <div class="transport">
+     <button class="primary" id="play"><T t={['▶ 播放','▶ Play']}/></button>
+     <progress class="meter" max="1" value="0" aria-label="播放进度 / Progress"></progress>
+     <output id="clock">0:00</output>
+     <button data-open="listen"><T t={['音量','Volume']}/></button>
+    </div>
+    <p id="caption"></p>
+   </div>
+   <div class="observation">
+    <div class="rubric"><T t={devices[e.device]}/> · {e.seconds} s</div>
+    <h2 id="question"><T t={e.ask}/></h2>
+    <p class="teacher-note"><T t={['请每位同学独立记录，再举手分享。','Write individually before a show of hands.']}/></p>
+    {speechIDs.includes(e.id)&&<div class="actions languages"><button data-voice="zh" aria-pressed="true">普通话</button><button data-voice="en" aria-pressed="false">English</button></div>}
+    <form id="judgement">
+     <label for="report"><T t={['我的观察 · 仅本页可见','My observation · stays on this page']}/></label>
+     <textarea id="report" rows="2" maxlength="240" aria-labelledby="question"></textarea>
+     <div class="actions"><button id="submit" disabled><T t={['记录观察','Record']}/></button><button id="unsure" disabled type="button"><T t={['暂不确定','Unsure']}/></button></div>
+    </form>
+    <div id="result" hidden>
+      <blockquote id="response"></blockquote>
+      <button id="reveal" class="primary"><T t={['揭晓原理','Reveal']}/> ↓</button>
+      <p id="locked" hidden><T t={['答案已隐藏，可在「模式」中解除。','Answers hidden. Unlock under Modes.']}/></p>
+    </div>
+    <div id="insight" hidden>
+      <h2><T t={e.name}/></h2>
+      <p><T t={g.insight}/></p>
+    </div>
+    <small id="prompt"><T t={['先调低音量，完整体验后即可记录。','Lower the volume first. Finish one play to record.']}/></small>
+   </div>
+  </div>
+  <section id="discovery" hidden>
+    <div class="lab-bench">
+     <div>
+      <h3><T t={['换个条件，再体验一次','Try a different condition']}/></h3>
+      <div class="actions conditions">{e.conditions.map((condition,k)=><button data-condition={k} aria-pressed={k===0?'true':'false'}><T t={condition}/></button>)}</div>
+      {[1,3,4].includes(e.device)&&<div class="actions channels">{[['双耳','Stereo'],['只留左耳','Left only'],['只留右耳','Right only'],['左右交换','Swap']].map((t,k)=><button data-route={['stereo','left','right','swap'][k]} aria-pressed={k===0?'true':'false'}><T t={t}/></button>)}</div>}
+     </div>
+     <div>
+      <label for="dial"><T t={e.control}/>　<output id="setting">{p} {unit}</output></label>
+      <input type="range" min={min} max={max} step={step} value={p} id="dial"/>
+      <div class="actions">
+       <button id="again" class="primary"><T t={['播放所选','Play selection']}/></button>
+       <button id="blind"><T t={['随机盲听','Blind mix']}/></button>
+       <button id="reset"><T t={['复位','Reset']}/></button>
+      </div>
+     </div>
+    </div>
+    <div class="reading">
+      <div>
+       <div class="rubric"><T t={kinds[e.kind]}/> · <T t={['科学展签 · 待同行审阅','Field notes · pending peer review']}/></div>
+       <h2><T t={['为什么会这样？','Why might this happen?']}/></h2>
+       <p><T t={g.mechanism}/></p><p><T t={g.history}/></p>
+       <details>
+        <summary><T t={['刺激方法、局限与原始文献','Methods, limitations & sources']}/></summary>
+        <code>{g.formula}</code>
+        <p><T t={['本站教学参数，时间 t 以秒计，频率以 Hz 计。双通道同一时钟，16 kHz，起止各 12 ms 渐变。','Teaching parameters. Time t in seconds, frequency in Hz. One 16 kHz stereo clock, 12 ms onset and offset fades.']}/></p>
+        <p><T t={g.limit}/></p>
+        <ol>{e.refs.map(k=>{const ref=sources[k as keyof typeof sources];return <li>{ref.authors} ({ref.year}). <a href={'url' in ref?ref.url:'https://doi.org/'+ref.doi}>{ref.title} ↗</a> {'doi' in ref&&<small>DOI {ref.doi}</small>}</li>})}</ol>
+        <button id="export"><T t={['导出本次参数和观察 JSON','Export settings and observation · JSON']}/></button>
+       </details>
+      </div>
+      <aside>
+       <h3><T t={['继续探究','Keep exploring']}/></h3>
+       <a href={url('concepts/'+e.concept)}><T t={[term.title,term.english]}/> ↗</a>
+       <a href={lesson.watch}><T t={['短片 · '+lesson.title,'Film · '+lesson.slug.replaceAll('-',' ')]}/> ↗</a>
+       <a href={url('lab/'+e.lab)}><T t={['进入相关实验','Related experiment']}/> ↗</a>
+       <a href={url('concepts/albert-bregman')}><T t={['人物 · 布雷格曼','Profile · Albert Bregman']}/> ↗</a>
+       <a href={url('map')+'?concept='+e.concept}><T t={['在知识地图中定位','Locate on the atlas']}/> ↗</a>
+      </aside>
+    </div>
+  </section>
+  <nav class="turns"><a href={url('museum')+'#hall-'+(e.h+1)}>← <T t={['展厅','Hall']}/></a><button data-random><T t={['随机发现','Random']}/> ⤨</button><a id="next" href={url('museum/'+next.id)}><T t={['下一件','Next']}/> →</a></nav>
+ </article>
+</Shell>
+<script>import '../../museum/room'</script>

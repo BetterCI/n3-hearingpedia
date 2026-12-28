@@ -1,0 +1,38 @@
+n³ Museum of Auditory Illusions / 听觉错觉博物馆
+原始素材与改编说明 / Media credits
+
+• 舞台、图标、鹦鹉螺、封面、示意图与非语音信号由本项目自行编程生成。
+  Original generative art and signals by n³ Hearingpedia. See scripts/museum-art.mjs,
+  public/museum/sigil.svg and src/museum. No external illustration or font downloads.
+  System fonts only. Project rights retained under the repository's current terms.
+  QR generation uses node-qrcode (MIT), https://github.com/soldair/node-qrcode
+  Artwork is illustrative. Synthesis plots are labelled separately.
+
+• 麦格克展品 / McGurk
+  The McGurk Effect, The Plant Yourself Podcast, 2024.
+  https://commons.wikimedia.org/wiki/File:The_McGurk_Effect.webm
+  https://upload.wikimedia.org/wikipedia/commons/c/cb/The_McGurk_Effect.webm
+  CC BY 3.0 https://creativecommons.org/licenses/by/3.0/
+  Two 4.8-second crops from 0.72 and 5.52 s, resized and tiled at 25 fps.
+  Audio excerpt from the first group, resampled to mono PCM at 16 kHz.
+  lips0.webp, lips1.webp, syllable.wav. CC BY 3.0. No endorsement implied.
+
+• 普通话 / Mandarin
+  Audio-CMN, Yue Tan (HSK 图书馆), 2015. Chen Wang, Yue Tan, Nicolas Vion,
+  Hugo Pierre Lopez. https://github.com/hugolpz/audio-cmn
+  See ../audio/speech-in-noise/LICENSE.txt. Cropped from mandarin.wav, 24.64–25.68 s.
+  zh.wav, zh.json and Mandarin cuts, mixtures and resynthesis remain under
+  CC BY-SA 4.0 https://creativecommons.org/licenses/by-sa/4.0/
+
+• 英语 / English
+  The Ashiel Mystery, read by Garth Comira. LibriSpeech 5703-47212-0000.
+  https://www.openslr.org/12/ and https://github.com/librosa/data/blob/main/audio/5703-47212-0000.ogg
+  See ../audio/cochlear-implant-sound-perception/LICENSE.txt.
+  Cropped from the site's band-limited reference.wav, 1.48–3.12 s.
+  en.wav, en.json and English cuts, mixtures and resynthesis are CC BY 4.0
+  https://creativecommons.org/licenses/by/4.0/
+
+scripts/prepare-museum.py 提取语音、口型和共振峰。两种语料仅作教学对照。
+Burg formant tracks, gating, noise replacement, repetition, interleaving and
+sine resynthesis are educational adaptations. No commercial demo recording
+or music is incorporated. Other site films are linked at their original pages.

@@ -10,6 +10,7 @@ export const exploreLinks:Destination[]=[
   {path:'explore',title:'概念目录',short:'概念',icon:'M3 4Q8 3 12 6Q16 3 21 4V19Q16 18 12 21Q8 18 3 19ZM12 6V21'},
   {path:'films',title:'科普短片',short:'短片',icon:'M3 5H21V19H3ZM10 9L15 12L10 15Z'},
   {path:'lab',title:'听觉实验',short:'实验',icon:'M2 12H5L8 4L12 20L16 8L19 12H22'},
+  {path:'museum',title:'错觉博物馆',short:'博物馆',icon:'M21 13a9 9 0 1 0-9 8 6 6 0 1 0-6-6 3 3 0 1 0 3-3'},
   {path:'learn',title:'学习路线',short:'学习',icon:'M2 9L12 4L22 9L12 14ZM6 11V17Q12 21 18 17V11M22 9V16'},
   {path:'models',title:'计算模型',short:'模型',icon:'M12 2L21 7V17L12 22L3 17V7ZM3 7L12 12L21 7M12 12V22M7.5 4.5L16.5 9.5'},
   {path:'map',title:'知识地图',short:'地图',icon:'M3 5L9 3L15 5L21 3V19L15 21L9 19L3 21ZM9 3V19M15 5V21'}
