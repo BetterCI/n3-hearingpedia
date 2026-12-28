@@ -8,6 +8,7 @@ import {
   echoLag,
   phaseTurn,
   patchCentre,
+  pairSlot,
   note,
   burstTimes,
   type Pair,
@@ -15,7 +16,7 @@ import {
   type Input,
 } from './sound';
 import { type ID } from './catalog';
-import { t } from './visit';
+const t = (zh: string, en: string) => (document.documentElement.lang === 'en' ? en : zh);
 
 export function paint(
   el: HTMLCanvasElement,
@@ -184,7 +185,10 @@ export function paint(
       wave(276, 0);
       line(60, 121, 660, 121, aqua, 7);
       const centers = speech
-        ? [0.2 + patchCentre(!!input?.en), d + 0.6 + patchCentre(!!input?.en)]
+        ? [
+            0.2 + patchCentre(!!input?.en, input?.parallel),
+            d + 0.6 + patchCentre(!!input?.en, input?.parallel),
+          ]
         : [0.45, 1.35, 2.25, 3.15];
       if (speech)
         for (const [x, y] of [
@@ -325,7 +329,7 @@ export function paint(
     }
     case 'phantom': {
       stereo();
-      const slot = input?.en ? 0.6 : 0.32;
+      const slot = pairSlot(input);
       for (let j = 0; j < 2; j++)
         if (ear === 'stereo' || ear === 'swap' || (ear === 'left') === (j === 0)) {
           const k = Math.floor(Math.max(0, time - 0.1) / slot);
@@ -345,6 +349,11 @@ export function paint(
         dot(x, 107, 4, x < 60 + 600 * at ? gold : quiet);
       }
       cursor();
+      if (id === 'song' && m === 2)
+        return t(
+          '两端用原话，中间各遍从不同位置开始。',
+          'Original at both ends. Interior copies start at varying cuts.',
+        );
       return t('每一颗点都对应同一个切片的起点。', 'Each dot starts a copy of the same cut.');
     }
     case 'precedence': {

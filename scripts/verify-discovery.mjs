@@ -31,6 +31,12 @@ assert.equal(rows.length,new Set(rows.map(r=>r.href)).size,'Duplicate search tar
 const exhibits=rows.filter(row=>row.type==='展品');
 assert.equal(exhibits.length,collection.length+1);
 const museum=await get('museum/');
+const study=await get('museum/study/');
+assert.ok(museum.includes(base+'/museum/study/')&&study.includes('id="handoff"')&&study.includes('id="csv"'));
+for(const f of ['records.xlsx','protocol.html']){
+  assert.ok(study.includes(base+'/museum/listening/'+f));
+  assert.ok((await readFile('dist/museum/listening/'+f)).length>1000);
+}
 const atlas=await get('map/');
 for(const e of collection){
   const href=base+'/museum/'+e.id+'/';

@@ -1,5 +1,7 @@
 # n³ Museum of Auditory Illusions · 听觉错觉博物馆
 
+> 以下为 v1.5.0 建馆记录。v1.6.0 的口型、语言材料、时序和试测方法见[第二阶段记录](listening-study.md)。
+
 v1.5.0 · 2026-12-28 · 科学展签待同行审阅
 
 [中文入口](https://betterci.github.io/n3-hearingpedia/museum/) · [English](https://betterci.github.io/n3-hearingpedia/museum/?lang=en) · [五分钟精选](https://betterci.github.io/n3-hearingpedia/museum/shepard/?tour=5) · [素材署名与许可](../public/museum/credits.txt)

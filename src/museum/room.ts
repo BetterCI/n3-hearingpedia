@@ -1,3 +1,4 @@
+import { source, material, type Language } from './media';
 import { collection, speechIDs, tour } from './catalog';
 import { render, route, fs, type Pair, type Input, type Routing } from './sound';
 import { actions } from './touch';
@@ -10,12 +11,12 @@ const [, , , initial, unit] = e.range;
 const plot = $<HTMLCanvasElement>('#plot');
 const report = $<HTMLTextAreaElement>('#report');
 const av = e.h === 3;
-const cache = new Map<string, Input>();
-const faces = new Map<number, HTMLImageElement>();
+let alternate = false,
+  firstSet = false;
 let p = initial,
   m = 0,
   ear: Routing = 'stereo',
-  voice = lang ? 'en' : 'zh';
+  voice: Language = lang ? 'en' : 'zh';
 let playing = false,
   heard = false,
   judged = false,
@@ -34,6 +35,25 @@ function showSettings() {
     const next = tour[tourIndex + 1];
     $<HTMLAnchorElement>('#next').href = base + (next ? next + '/?tour=5' : '');
     if (!next) $('#next').textContent = t('完成精选', 'Finish tour') + ' →';
+  }
+  const available = id !== 'mcgurk' || voice === 'zh';
+  const picker = $('#sample-picker');
+  if (picker) {
+    picker.hidden = !available;
+    for (const el of all('[data-set]'))
+      el.setAttribute('aria-pressed', String(Number(el.dataset.set) === Number(alternate)));
+    $('#material-note').textContent =
+      id === 'mcgurk'
+        ? voice === 'en'
+          ? t('英语演示 · ba-ba · 口型 B 未经音素标定', 'English demo · ba-ba · Mouth B is unlabelled')
+          : (alternate ? 'pa' : 'ba') +
+            t(
+              ' 声音 · A 为原口型，B 为 ka 口型 · 同一普通话说话人',
+              ' audio · A original, B ka · one Mandarin speaker',
+            )
+        : material(e.id, voice, alternate).startsWith('listening/')
+          ? t('FLEURS 平行句切片 · 试测材料', 'FLEURS parallel excerpts · pilot material')
+          : t('馆藏短片段 · 试测材料', 'Original short excerpts · pilot material');
   }
   $('#setting').textContent = p + ' ' + unit;
   input('#dial').value = String(p);
@@ -79,38 +99,11 @@ function ui() {
   showSettings();
   if (signals) draw(lastTime);
 }
-async function loadClip() {
-  const key = id === 'mcgurk' ? 'syllable' : voice;
-  if (!cache.has(key)) {
-    const response = await fetch(assets + key + '.wav');
-    if (!response.ok) throw Error(key);
-    const bytes = await response.arrayBuffer(),
-      view = new DataView(bytes);
-    // WAV headers may contain LIST chunks. Locate PCM instead of assuming 44 bytes.
-    if (view.getUint32(24, true) !== fs || view.getUint16(22, true) !== 1 || view.getUint16(34, true) !== 16)
-      throw Error('PCM');
-    let offset = 12;
-    while (view.getUint32(offset) !== 0x64617461) offset += 8 + view.getUint32(offset + 4, true);
-    const length = view.getUint32(offset + 4, true) / 2;
-    const clip = Float32Array.from({ length }, (_, i) => view.getInt16(offset + 8 + i * 2, true) / 32768);
-    const tracks = id === 'sine' ? await (await fetch(assets + key + '.json')).json() : undefined;
-    cache.set(key, { clip, tracks, en: key === 'en' });
-  }
-  return cache.get(key)!;
-}
 async function prepare() {
   const mine = ++token;
-  const clip = speechIDs.includes(e.id) || id === 'mcgurk' ? await loadClip() : undefined;
-  if (id === 'mcgurk' && m !== 2) {
-    const k = +(m === 0 || m === 3);
-    if (!faces.has(k)) {
-      const img = new Image();
-      img.src = assets + 'lips' + k + '.webp';
-      await img.decode();
-      faces.set(k, img);
-    }
-    if (mine === token) face = faces.get(k);
-  }
+  const loaded = await source(assets, e.id, voice, alternate, m);
+  const clip = loaded.input;
+  if (mine === token) face = loaded.face;
   if (mine !== token) throw Error('Cancelled');
   data = clip;
   signals = route(render(e.id, p, m, data), ear);
@@ -179,6 +172,7 @@ function judge(unknown: boolean) {
   if (!heard) return;
   stop();
   firstVoice = voice;
+  firstSet = alternate;
   unsure = unknown;
   judged = true;
   $('#response').textContent = report.value.trim();
@@ -229,16 +223,30 @@ all('[data-route]').forEach(
       refresh();
     }),
 );
+function changeSample() {
+  if (revealed) refresh();
+  else {
+    reset();
+    ui();
+  }
+}
+all('[data-set]').forEach(
+  (el) =>
+    (el.onclick = () => {
+      const next = el.dataset.set === '1';
+      if (next !== alternate) {
+        alternate = next;
+        changeSample();
+      }
+    }),
+);
 all('[data-voice]').forEach(
   (el) =>
     (el.onclick = () => {
       if (el.dataset.voice === voice) return;
-      voice = el.dataset.voice!;
-      if (revealed) refresh();
-      else {
-        reset();
-        ui();
-      }
+      voice = el.dataset.voice as Language;
+      alternate = false;
+      changeSample();
     }),
 );
 input('#dial').oninput = (ev) => {
@@ -298,8 +306,10 @@ btn('#export').onclick = () => {
         {
           exhibit: e.id,
           sourceRate: fs,
-          stimulusLanguage: speechIDs.includes(e.id) ? voice : e.id === 'mcgurk' ? 'ba' : null,
-          firstLanguage: speechIDs.includes(e.id) ? firstVoice : undefined,
+          stimulusLanguage: speechIDs.includes(e.id) || e.id === 'mcgurk' ? voice : null,
+          material: material(e.id, voice, alternate),
+          firstMaterial: material(e.id, firstVoice, firstSet),
+          firstLanguage: speechIDs.includes(e.id) || e.id === 'mcgurk' ? firstVoice : undefined,
           firstCondition: e.conditions[0],
           firstParameter: initial,
           condition: e.conditions[m],
