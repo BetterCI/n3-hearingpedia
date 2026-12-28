@@ -24,18 +24,23 @@ import '../../museum/study.css'
  <noscript>请启用 JavaScript。 Enable JavaScript.</noscript>
  <div id="alert" role="status" aria-live="polite"></div>
  <form id="setup">
- <header><div class="eyebrow-study">01　/　<T t={['主持人设置','Facilitator']}/></div>
- <h1><T t={['聆听与观察','Listening study']}/></h1>
- <p><T t={['先设定场次，再将屏幕交给参与者。作答期间隐藏展签和条件。','Set the session before handing over the screen. Exhibit names and conditions stay hidden during responses.']}/></p></header>
- <div class="st-grid">
-  <div>
-   <h2><T t={['试次安排','Trial design']}/></h2>
+ <header><h1><T t={['听觉盲测','Listening study']}/></h1>
+ <p><T t={['只想听听？','Just listening?']}/> <a href={url('museum')}><T t={['回博物馆','Back to the museum']}/> →</a></p></header>
+ <div class="duo">
    <label><T t={['范围','Scope']}/><select id="scope">
     <option value="all" data-zh-label="全馆 · 23 件" data-en-label="All 23 exhibits">全馆 · 23 件</option>
     <option value="speech" data-zh-label="语言筛选 · 5 项" data-en-label="Speech · 5 tasks">语言筛选 · 5 项</option>
     <option value="av" data-zh-label="视听音节 · 分说话人" data-en-label="AV syllables · by talker">视听音节 · 分说话人</option>
     {collection.map((e,i)=><option value={e.id} data-zh-label={(i+1)+' · '+e.name[0]} data-en-label={(i+1)+' · '+e.name[1]}>{e.name[0]}</option>)}
    </select></label>
+   <label><T t={['输出设备','Playback system']}/><select id="device" required>
+    <option value="wired" data-zh-label="有线立体声耳机" data-en-label="Stereo · wired">有线立体声耳机</option>
+    <option value="wireless" data-zh-label="无线立体声耳机" data-en-label="Stereo · wireless">无线立体声耳机</option>
+    <option value="speakers" data-zh-label="两侧音箱" data-en-label="Spaced speakers">两侧音箱</option>
+   </select></label>
+ </div>
+ <details id="advanced"><summary><T t={['高级设置','Advanced settings']}/></summary>
+   <label><T t={['场次代号 · 不填姓名','Session code · no names']}/><input id="session" required maxlength="18" pattern="[A-Za-z][A-Za-z0-9_]{1,17}" autocomplete="off" spellcheck="false" autocorrect="off"/></label>
    <div class="duo"><label><T t={['刺激语言','Speech']}/><select id="language">
    <option value="zh" data-zh-label="普通话" data-en-label="Mandarin">普通话</option><option value="en" data-zh-label="英语" data-en-label="English">English</option><option value="both" data-zh-label="两种语言" data-en-label="Both">两种语言</option>
    </select></label>
@@ -53,28 +58,18 @@ import '../../museum/study.css'
     <label class="choice"><input type="checkbox" id="permission"/><T t={['确认已取得说话人许可','Speaker permission confirmed']}/></label>
     <output id="loaded"></output>
    </details>
-  </div>
-  <div>
-   <h2><T t={['记录与设备','Session & equipment']}/></h2>
-   <label><T t={['场次代号 · 不填姓名','Session code · no names']}/><input id="session" required maxlength="18" pattern="[A-Za-z][A-Za-z0-9_]{1,17}" autocomplete="off" spellcheck="false" autocorrect="off"/></label>
-   <label><T t={['输出设备','Playback system']}/><select id="device" required>
-    <option value="wired" data-zh-label="有线立体声耳机" data-en-label="Stereo · wired">有线立体声耳机</option>
-    <option value="wireless" data-zh-label="无线立体声耳机" data-en-label="Stereo · wireless">无线立体声耳机</option>
-    <option value="speakers" data-zh-label="两侧音箱" data-en-label="Spaced speakers">两侧音箱</option>
-   </select></label>
+ </details>
    <p class="fine" id="advice"></p>
    <div class="buttons"><button type="button" data-ear="left"><T t={['左耳试音','Left ear']}/></button><button type="button" data-ear="right"><T t={['右耳试音','Right ear']}/></button></div>
    <label class="volume"><T t={['音量','Gain']}/><input id="level" type="range" min="1" max="50" value="14"/><output id="gain">14%</output></label>
    <label class="choice"><input id="checked" type="checkbox" required/><T t={['已检查左右声道，音量舒适，关闭音效增强。','Channels checked, volume comfortable and enhancements off.']}/></label>
-  </div>
- </div>
- <div class="foot"><output id="plan" aria-live="polite"></output><button class="primary" id="handoff"><T t={['交给参与者 →','Hand over →']}/></button></div>
+ <div class="foot"><output id="plan" aria-live="polite"></output><button class="primary" id="handoff"><T t={['开始盲测 →','Start study →']}/></button></div>
  <div class="links"><a href={asset('museum/listening/protocol.html')} target="_blank" rel="noopener"><T t={['主持手册与空白记录表','Protocol & blank forms']}/> ↗</a>
  <a href={asset('museum/listening/records.xlsx')} download><T t={['记录工作簿','Workbook']}/> ↓</a>
  <a href={asset('museum/credits.txt')}><T t={['素材与许可','Media & licences']}/></a></div>
  </form>
  <form id="consent" class="focusbox" hidden>
- <div class="eyebrow-study">02　/　<T t={['参与说明','Before you start']}/></div>
+ <div class="eyebrow-study"><T t={['参与说明','Before you start']}/></div>
  <h1><T t={['听到什么，就写什么。','Report what you notice.']}/></h1>
  <p id="count"></p>
  <p><T t={['每段只播放一次。看向屏幕中央，独立记录，可以不确定或跳过。你可以随时停止并清除记录。没有听力或智力评分。','Each clip plays once. Look at the centre and report independently. You may be unsure, skip or stop and discard your responses. There is no hearing or intelligence score.']}/></p>
@@ -115,7 +110,7 @@ import '../../museum/study.css'
   <div class="foot"><button id="skip"><T t={['跳过本次','Skip trial']}/></button><button id="finish"><T t={['提前结束','End early']}/></button><button data-discard><T t={['退出并清除','Withdraw & erase']}/></button></div>
  </section>
  <section class="focusbox" id="pause" hidden><h2 id="pause-title"></h2><p><T t={['可以休息一下，准备好再继续。','Take a break. Continue when ready.']}/></p><div class="buttons"><button id="resume" class="primary"><T t={['继续','Continue']}/></button><button id="endbreak"><T t={['结束','End']}/></button><button data-discard><T t={['退出并清除','Withdraw & erase']}/></button></div></section>
- <section class="focusbox" id="end" hidden><div class="eyebrow-study">04　/　<T t={['本场结束','Session closed']}/></div>
+ <section class="focusbox" id="end" hidden><div class="eyebrow-study"><T t={['本场结束','Session closed']}/></div>
  <h1><T t={['谢谢你的观察。','Thank you.']}/></h1><p id="summary"></p>
  <p><T t={['交回主持人。CSV 和 JSON 含条件。盲编码表仅含场次、序号与原话。请在参与者离开后保存并清除本场。','Return the screen. CSV and JSON include conditions. Masked reports contain only session, trial and response. Save privately and clear this session.']}/></p>
  <div class="buttons"><button id="csv" class="primary">CSV ↓</button><button id="json">JSON ↓</button><button id="coding"><T t={['盲编码表','Masked reports']}/> ↓</button><button data-discard><T t={['清除并重置','Erase & reset']}/></button></div></section>

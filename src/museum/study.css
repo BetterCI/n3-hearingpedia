@@ -303,3 +303,22 @@
     justify-content: flex-start;
   }
 }
+.study #setup {
+  max-width: 650px;
+  margin: auto;
+}
+.study #setup h1 {
+  font-size: clamp(30px, 4vw, 46px);
+}
+.study #setup a {
+  color: var(--ice);
+}
+#advanced {
+  margin: 0 0 12px;
+  border-bottom: 1px solid var(--edge);
+  padding-bottom: 6px;
+}
+#advanced summary {
+  padding: 10px 0;
+  font-size: 15px;
+}

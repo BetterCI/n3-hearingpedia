@@ -73,9 +73,9 @@ function write() {
   }
   renderBook();
 }
-export function stamp() {
-  if (id && !mode('kiosk') && !book.seen.includes(id)) {
-    book.seen.push(id);
+export function stamp(key = id) {
+  if (key && !mode('kiosk') && !book.seen.includes(key)) {
+    book.seen.push(key);
     write();
   }
 }

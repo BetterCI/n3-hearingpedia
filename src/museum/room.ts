@@ -11,8 +11,8 @@ const [, , , initial, unit] = e.range;
 const plot = $<HTMLCanvasElement>('#plot');
 const report = $<HTMLTextAreaElement>('#report');
 const av = e.h === 3;
-let alternate = false,
-  firstSet = false;
+let alternate = false;
+let first: { voice: Language; alternate: boolean; m: number; p: number; ear: Routing } | undefined;
 let p = initial,
   m = 0,
   ear: Routing = 'stereo',
@@ -25,16 +25,17 @@ let playing = false,
 let signals: Pair | undefined, data: Input | undefined, face: HTMLImageElement | undefined;
 let token = 0,
   lastTime = 0,
-  unsure = false,
-  firstVoice = voice;
+  unsure = false;
 const five = new URLSearchParams(location.search).get('tour') === '5';
 const tourIndex = tour.indexOf(e.id);
 function showSettings() {
   if (five && tourIndex >= 0) {
     $('#ordinal').textContent = '5 min · ' + (tourIndex + 1) + ' / ' + tour.length;
     const next = tour[tourIndex + 1];
-    $<HTMLAnchorElement>('#next').href = base + (next ? next + '/?tour=5' : '');
-    if (!next) $('#next').textContent = t('完成精选', 'Finish tour') + ' →';
+    for (const link of all<HTMLAnchorElement>('#next, [data-open-next]')) {
+      link.href = base + (next ? next + '/?tour=5' : '');
+      if (!next) link.textContent = t('完成精选', 'Finish tour') + ' →';
+    }
   }
   const available = id !== 'mcgurk' || voice === 'zh';
   const picker = $('#sample-picker');
@@ -86,10 +87,13 @@ function ui() {
   $('#result').hidden = !judged;
   $('#prompt').hidden = heard || judged;
   $('#locked').hidden = !mode('hide') || revealed;
-  $('#reveal').hidden = mode('hide') || revealed;
+  $('#reveal').hidden = mode('hide') || blind;
+  $('#reveal').setAttribute('aria-expanded', String(revealed));
+  $('#reveal').textContent = revealed
+    ? t('收起原理 ↑', 'Hide explanation ↑')
+    : t('看看原理 ↓', 'How it works ↓');
   $('#insight').hidden = $('#discovery').hidden = !revealed;
-  btn('#submit').disabled = !heard || !report.value.trim();
-  btn('#unsure').disabled = !heard;
+  btn('#submit').disabled = !report.value.trim();
   if (unsure) $('#response').textContent = t('暂不确定', 'Unsure');
   btn('#play').textContent = playing
     ? t('■ 停止', '■ Stop')
@@ -119,6 +123,7 @@ function listen(random = false) {
   if (random) {
     m = (m + 1 + Math.floor(Math.random() * (e.conditions.length - 1))) % e.conditions.length;
     blind = true;
+    $('#reveal').hidden = true;
     $('#discovery').hidden = true;
     $('#insight').hidden = true;
   }
@@ -142,7 +147,11 @@ function listen(random = false) {
     (complete) => {
       token++;
       playing = false;
-      if (complete) heard = true;
+      if (complete) {
+        first ??= { voice, alternate, m, p, ear };
+        heard = true;
+        stamp();
+      }
       if (!complete) $('#clock').textContent = '0:00';
       if (complete && signals) $('#clock').textContent = format(signals[0].length / fs);
       if (blind) {
@@ -169,14 +178,9 @@ btn('#blind').onclick = () => {
   listen(true);
 };
 function judge(unknown: boolean) {
-  if (!heard) return;
-  stop();
-  firstVoice = voice;
-  firstSet = alternate;
   unsure = unknown;
   judged = true;
   $('#response').textContent = report.value.trim();
-  stamp();
   ui();
   if (!mode('hide')) btn('#reveal').focus({ preventScroll: true });
 }
@@ -185,17 +189,17 @@ $('#judgement').onsubmit = (ev) => {
   if (report.value.trim()) judge(false);
 };
 report.oninput = () => {
-  btn('#submit').disabled = !heard || !report.value.trim();
+  btn('#submit').disabled = !report.value.trim();
 };
 btn('#unsure').onclick = () => judge(true);
 btn('#reveal').onclick = () => {
-  if (!judged || mode('hide')) return;
-  stop();
-  revealed = true;
-  lastTime = 0;
-  $('#clock').textContent = '0:00';
+  if (mode('hide') || blind) return;
+  revealed = !revealed;
+  if (!playing) lastTime = 0;
   ui();
-  $('#room').scrollIntoView({ block: 'start' });
+  if (revealed && !signals && !playing) refresh();
+  if (revealed && matchMedia('(max-width: 900px)').matches && !playing)
+    $('#reveal').scrollIntoView({ block: 'start' });
 };
 function refresh() {
   notice();
@@ -281,6 +285,8 @@ function reset() {
   notice();
   revealed = false;
   judged = false;
+  first = undefined;
+  $<HTMLDetailsElement>('#notes').open = false;
   heard = false;
   unsure = false;
   blind = false;
@@ -308,16 +314,17 @@ btn('#export').onclick = () => {
           sourceRate: fs,
           stimulusLanguage: speechIDs.includes(e.id) || e.id === 'mcgurk' ? voice : null,
           material: material(e.id, voice, alternate),
-          firstMaterial: material(e.id, firstVoice, firstSet),
-          firstLanguage: speechIDs.includes(e.id) || e.id === 'mcgurk' ? firstVoice : undefined,
-          firstCondition: e.conditions[0],
-          firstParameter: initial,
+          firstMaterial: first ? material(e.id, first.voice, first.alternate) : null,
+          firstLanguage: speechIDs.includes(e.id) || e.id === 'mcgurk' ? first?.voice : undefined,
+          firstCondition: first ? e.conditions[first.m] : null,
+          firstParameter: first?.p ?? null,
+          firstEar: first?.ear ?? null,
           condition: e.conditions[m],
           control: e.control,
           parameter: p,
           unit,
           ear,
-          firstReport: $('#response').textContent,
+          firstReport: judged ? $('#response').textContent : null,
           references: e.refs,
         },
         null,

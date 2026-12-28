@@ -31,6 +31,7 @@ assert.equal(rows.length,new Set(rows.map(r=>r.href)).size,'Duplicate search tar
 const exhibits=rows.filter(row=>row.type==='展品');
 assert.equal(exhibits.length,collection.length+1);
 const museum=await get('museum/');
+assert.ok(museum.includes('id="hear"')&&museum.includes('id="another"'));
 const study=await get('museum/study/');
 assert.ok(museum.includes(base+'/museum/study/')&&study.includes('id="handoff"')&&study.includes('id="csv"'));
 for(const f of ['records.xlsx','protocol.html']){
@@ -41,7 +42,9 @@ const atlas=await get('map/');
 for(const e of collection){
   const href=base+'/museum/'+e.id+'/';
   assert.ok(exhibits.some(row=>row.href===href)&&museum.includes('href="'+href+'"'),href);
+  assert.ok(museum.includes('data-hear="'+e.id+'"'),href+' missing direct playback');
   const html=await get('museum/'+e.id+'/');
+  assert.ok(html.includes('id="reveal"')&&html.includes('id="notes"'),href+' missing optional notes');
   assert.ok(html.includes('id="discovery" hidden')&&html.includes('id="play"'),href);
   for(const name of e.name)assert.ok(html.includes(name),href+' missing '+name);
   assert.ok((await get('concepts/'+e.concept+'/')).includes('href="'+href+'"'),e.concept+' missing '+href);

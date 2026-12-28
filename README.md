@@ -6,7 +6,11 @@
 
 网站地址：<https://betterci.github.io/n3-hearingpedia/>
 
-## v1.6.0 · 听觉错觉博物馆第二阶段
+## v1.6.1 · 听觉错觉博物馆
+
+[直接听](https://betterci.github.io/n3-hearingpedia/museum/) · [English](https://betterci.github.io/n3-hearingpedia/museum/?lang=en)
+
+点首页播放按钮或展品封面就能听。点标题看详情，听感记录和原理说明都可以跳过。以下入口用于正式试测。
 
 [聆听与观察](https://betterci.github.io/n3-hearingpedia/museum/study/) · [English](https://betterci.github.io/n3-hearingpedia/museum/study/?lang=en) · [双语主持手册与空表](https://betterci.github.io/n3-hearingpedia/museum/listening/protocol.html) · [记录工作簿](https://betterci.github.io/n3-hearingpedia/museum/listening/records.xlsx)
 
@@ -16,7 +20,7 @@
 
 [进入博物馆](https://betterci.github.io/n3-hearingpedia/museum/) · [English](https://betterci.github.io/n3-hearingpedia/museum/?lang=en) · [五分钟精选](https://betterci.github.io/n3-hearingpedia/museum/shepard/?tour=5)
 
-六个展厅、23 件双语展品。首次播放先作答，随后揭晓、改变条件和阅读研究出处。先调低设备音量，按展签选择立体声耳机或音箱。体验因人而异，不作听力或智力评价。护照与收藏仅保存在本机。展签为待专业审阅的教学内容。
+六个展厅、23 件双语展品。可自由播放、记录听感、改变条件和阅读研究出处。先调低设备音量，按展签选择立体声耳机或音箱。体验因人而异，不作听力或智力评价。护照与收藏仅保存在本机。展签为待专业审阅的教学内容。
 
 [建设与核验记录](docs/museum.md)收录展品目录、文献、设备注意事项、人工试听清单与扩展方法。素材署名见 [credits.txt](public/museum/credits.txt)。运行 `node --test scripts/museum.test.mjs` 复核信号。构建后可用 Playwright 运行 [浏览器检查](scripts/museum-browser.mjs)。
 

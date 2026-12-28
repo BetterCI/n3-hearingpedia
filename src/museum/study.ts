@@ -127,6 +127,13 @@ if (!scope.value) scope.value = 'all';
 $<HTMLInputElement>('seed').value = String(token());
 session.value = 'S' + String(token()).padStart(8, '0');
 $<HTMLSelectElement>('language').value = en() ? 'en' : 'zh';
+setup.addEventListener(
+  'invalid',
+  (event) => {
+    if ((event.target as HTMLElement).closest('#advanced')) $<HTMLDetailsElement>('advanced').open = true;
+  },
+  true,
+);
 setup.oninput = () => {
   settings();
   warn();

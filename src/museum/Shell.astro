@@ -71,7 +71,7 @@ const poster=asset('museum/'+(e?.id||'nautilus')+'.webp')
  </dialog>
  <dialog id="passport" aria-labelledby="passport-heading">
   <h2 id="passport-heading"><T t={['参观护照','Passport']}/> · <span class="counter">0</span> / {collection.length}</h2>
-  <p><T t={['听完并提交观察后盖章。进度与收藏只保存在本机。','Finish and record an observation for a stamp. Progress and favourites stay on this device.']}/></p>
+  <p><T t={['听完自动盖章。进度与收藏只保存在本机。','Listen to the end for a stamp. Progress and favourites stay on this device.']}/></p>
   <p id="secret" hidden><T t={['六厅集章纪念 · 你解锁了黄金鹦鹉螺纪念卡。','Six halls visited! Your golden nautilus print is unlocked.']}/></p>
   <div class="actions"><button data-open="print"><T t={['制作纪念卡','Make a souvenir']}/></button><button id="clear"><T t={['清除记录','Clear stamps and favourites']}/></button></div>
   <div class="stamps">{collection.map((item,i)=><a style={'--ice:'+colors[item.h]} data-stamp={item.id} href={url('museum/'+item.id)}><b>{serial(i)}</b><T t={item.title}/><span></span></a>)}</div>
