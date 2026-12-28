@@ -80,6 +80,16 @@ export async function loadSet(file: File): Promise<LocalSet> {
     faces: [await decode(d.faces[0]), await decode(d.faces[1])],
   };
 }
+export async function loadSpeech(base: string, key: string, language: Language, tracks: boolean) {
+  const cacheKey = base + key;
+  if (!clips.has(cacheKey)) {
+    const clip = pcm(await (await request(cacheKey + '.wav')).arrayBuffer());
+    clips.set(cacheKey, { clip, en: language === 'en', parallel: key.startsWith('listening/') });
+  }
+  const input = clips.get(cacheKey)!;
+  if (tracks && !input.tracks) input.tracks = await (await request(cacheKey + '.json')).json();
+  return input;
+}
 export async function source(
   base: string,
   id: ID,
@@ -99,13 +109,7 @@ export async function source(
       face: m === 2 ? undefined : local.faces[index],
     };
   }
-  const cacheKey = base + key;
-  if (!clips.has(cacheKey)) {
-    const clip = pcm(await (await request(cacheKey + '.wav')).arrayBuffer());
-    clips.set(cacheKey, { clip, en: language === 'en', parallel: key.startsWith('listening/') });
-  }
-  const input = clips.get(cacheKey)!;
-  if (id === 'sine' && !input.tracks) input.tracks = await (await request(cacheKey + '.json')).json();
+  const input = await loadSpeech(base, key, language, id === 'sine');
   if (id !== 'mcgurk' || m === 2) return { key, input };
   const url = base + (language === 'en' ? 'lips' + index : index ? 'listening/ka' : key) + '.webp';
   if (!images.has(url)) images.set(url, await face(url));

@@ -6,9 +6,13 @@
 
 网站地址：<https://betterci.github.io/n3-hearingpedia/>
 
-## v1.6.1 · 听觉错觉博物馆
+## v1.7.0 · 听觉错觉博物馆
 
 [直接听](https://betterci.github.io/n3-hearingpedia/museum/) · [English](https://betterci.github.io/n3-hearingpedia/museum/?lang=en)
+
+[语音冗余特别展区](https://betterci.github.io/n3-hearingpedia/museum/speech/) · [English](https://betterci.github.io/n3-hearingpedia/museum/speech/?lang=en) · [算法与听辨说明](docs/speech.md)
+
+用同一句普通话或英语对比正弦波、原子、马赛克、噪声声码、间断和局部倒放语音。点击任意一种即可播放，点“原声”对照。
 
 点首页播放按钮或展品封面就能听。点标题看详情，听感记录和原理说明都可以跳过。以下入口用于正式试测。
 

@@ -96,6 +96,7 @@ const [min,max,step,p,unit]=e.range
       </div>
       <aside>
        <h3><T t={['继续探究','Keep exploring']}/></h3>
+       {speechIDs.includes(e.id)&&<a href={url('museum/speech')+'?method='+(e.id==='sine'?'sine':e.id==='restoration'?'interrupted':'atomic')}><T t={['语音冗余 · 六种声音对照','Speech redundancy · Six versions']}/> ↗</a>}
        <a href={url('museum/study')+'?item='+e.id}><T t={['开设独立盲测','Set up a listening study']}/> ↗</a>
        <a href={url('concepts/'+e.concept)}><T t={[term.title,term.english]}/> ↗</a>
        <a href={lesson.watch}><T t={['短片 · '+lesson.title,'Film · '+lesson.slug.replaceAll('-',' ')]}/> ↗</a>

@@ -5,10 +5,10 @@ import {url,asset} from '../lib/paths'
 import {collection,colors,serial,type Exhibit} from './catalog'
 import '../styles/global.css'
 import './museum.css'
-interface Props { exhibit?:Exhibit }
-const {exhibit:e}=Astro.props
+interface Props { exhibit?:Exhibit; speech?:boolean }
+const {exhibit:e,speech=false}=Astro.props
 const canonical=new URL(Astro.url.pathname,Astro.site)
-const title=e?e.title.join(' · ')+' | 听觉错觉博物馆':'听觉错觉博物馆 · n³ Museum of Auditory Illusions'
+const title=speech?'语音冗余 · Speech redundancy | 听觉错觉博物馆':e?e.title.join(' · ')+' | 听觉错觉博物馆':'听觉错觉博物馆 · n³ Museum of Auditory Illusions'
 const poster=asset('museum/'+(e?.id||'nautilus')+'.webp')
 ---
 <!doctype html>
@@ -17,7 +17,7 @@ const poster=asset('museum/'+(e?.id||'nautilus')+'.webp')
  <meta charset="utf-8"/>
  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"/>
  <meta name="theme-color" content="#060e18" />
- <meta name="description" content={e?e.ask.join(' '):'你听到的世界，究竟有多少是大脑创造的？How much of what you hear is created by your brain?'} />
+ <meta name="description" content={speech?'同一句话，六种声音。试听正弦波、原子、马赛克、声码、间断和局部倒放语音。 Compare six transformations of Mandarin and English recordings.':e?e.ask.join(' '):'你听到的世界，究竟有多少是大脑创造的？How much of what you hear is created by your brain?'} />
  <title>{title} · n³ Hearingpedia</title>
  <link rel="canonical" href={canonical} />
  <link rel="sitemap" type="application/xml" href={asset('sitemap.xml')}/>

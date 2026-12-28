@@ -1,3 +1,4 @@
+import { speechLabels } from '../museum/speech-data';
 import { collection } from '../museum/catalog';
 import { getCollection } from 'astro:content';
 import { url } from '../lib/paths';
@@ -73,6 +74,9 @@ export async function searchCatalog() {
       href:url('compare')+'#'+pair.id});
   }
   resources.push({type:'展品',title:'听觉错觉博物馆',summary:'你听到的世界，究竟有多少是大脑创造的？',terms:['museum','auditory illusions','听觉幻觉'],domains:[],href:url('museum')});
+  resources.push({type:'展品',title:'语音冗余 · 六种声音对照',english:'Speech redundancy',
+    summary:'试听普通话和英语原声，切换正弦波、原子、马赛克、声码、间断和局部倒放语音。',
+    terms:['语音冗余性','声音处理','声码器','noise vocoded speech',...Object.values(speechLabels).flatMap(x=>x.name)],domains:[],href:url('museum/speech')});
   for(const e of collection)resources.push({type:'展品',title:e.title[0]+' · '+e.name[0],english:e.name[1],
     summary:e.ask[0],terms:['博物馆',e.id,...e.title,...e.name],domains:bySlug.get(e.concept)!.categories,href:url('museum/'+e.id)});
   return resources;
