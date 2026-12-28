@@ -1,4 +1,6 @@
 ---
+import {collection} from '../museum/catalog';
+import {profiles} from '../museum/profiles';
 import { getCollection } from 'astro:content';
 import '../styles/atlas-labels.css';
 import BaseLayout from '../layouts/BaseLayout.astro';
@@ -7,6 +9,7 @@ import { knowledgeAreas, kindLabels } from '../data/knowledge';
 import { knowledgeRelations, relationTypes } from '../data/relations';
 const concepts=(await getCollection('concepts')).sort((a,b)=>a.data.order-b.data.order);
 const bySlug=Object.fromEntries(concepts.map(c=>[c.data.slug,c]));
+const museumNodes=[...new Set(collection.flatMap(e=>[e.concept,profiles[e.id].slug]))];
 const payload={nodes:concepts.map(c=>({id:c.data.slug,title:c.data.title,english:c.data.english,aliases:c.data.aliases,summary:c.data.summary,kind:kindLabels[c.data.kind],area:c.data.knowledge_area,url:url('concepts/'+c.data.slug)})),edges:knowledgeRelations,areas:knowledgeAreas,types:relationTypes};
 ---
 <BaseLayout title="Map · 三维知识地图" description="通过三维知识地图探索听觉科学，按知识层面筛选、搜索概念节点，并查看类型、表征、机制、测量、分析与应用之间的关联及对应词条。"><div class="container">
@@ -34,6 +37,10 @@ const payload={nodes:concepts.map(c=>({id:c.data.slug,title:c.data.title,english
         <span class="detail-kind" id="atlas-detail-kind">{knowledgeAreas.length} 个知识层面</span>
         <p id="atlas-detail-summary">点击发光节点或使用上方搜索。节点均匀分布于两个半球，颜色区分知识层面，关联区分类型、表征、机制、测量、分析与应用。</p>
         <a id="atlas-detail-link" class="atlas-read" href={url('explore')}>浏览百科词条 ↗</a>
+        {museumNodes.map(slug=><nav class="atlas-exhibits" data-exhibits={slug} hidden aria-label="听觉错觉博物馆">
+          {collection.filter(e=>e.concept===slug||profiles[e.id].slug===slug).map(e=>
+            <a href={url('museum/'+e.id)}>展品 · {e.title[0]} ↗</a>)}
+        </nav>)}
         <div class="detail-relations-heading"><h3>相邻概念</h3><span id="atlas-neighbor-count">—</span></div>
         <ul id="atlas-neighbors" class="atlas-neighbors"><li class="atlas-empty">选中节点后，在这里逐条查看关系。</li></ul>
         <button id="atlas-clear" type="button" class="atlas-clear" hidden>清除选择，返回全网</button>
@@ -52,6 +59,9 @@ const payload={nodes:concepts.map(c=>({id:c.data.slug,title:c.data.title,english
   initKnowledgeMap();
 </script>
 <style>
+.atlas-exhibits:not([hidden]){display:flex;flex-wrap:wrap;gap:0 14px;margin-top:10px}
+.atlas-exhibits a{font-size:12px;color:#a3e7f2;line-height:2.35}
+.atlas-exhibits a:hover{text-decoration:underline}
 .atlas-line-legend{display:flex;gap:12px 22px;flex-wrap:wrap;padding:0 23px 17px;background:#0e1b2c;color:#9cafc8;font-size:11px}.atlas-line-legend>span{display:inline-flex;align-items:center;gap:8px}.atlas-line-legend i{display:inline-block;width:28px;border-top:var(--line-width) solid #b7d3e9;border-radius:2px}.atlas:fullscreen .atlas-line-legend,.atlas.is-expanded .atlas-line-legend{flex-shrink:0}@media(max-width:760px){.atlas-line-legend{padding:0 18px 15px;gap:10px 16px;font-size:10px}}
 .atlas-fullscreen{flex-shrink:0;background:#253f5c;border:1px solid #6286aa40;border-radius:7px;color:#d5e6f8;padding:9px 12px;font:inherit;font-size:11px;cursor:pointer;white-space:nowrap}.atlas-fullscreen:hover{background:#31536e}.atlas-fullscreen:focus-visible{outline:2px solid #b2e7fa;outline-offset:3px}.atlas-fullscreen:disabled{cursor:wait}
 .atlas:fullscreen,.atlas.is-expanded{display:flex;flex-direction:column;width:100%;height:100dvh;max-width:none;border:0;border-radius:0;box-sizing:border-box;background:#091325}.atlas.is-expanded{position:fixed;inset:0;z-index:1000}.atlas:fullscreen::backdrop{background:#091325}:global(html.atlas-fullscreen-open){overflow:hidden}

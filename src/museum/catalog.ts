@@ -192,7 +192,7 @@ export const collection = [
     '音程|Interval',
     [1, 16, 1, 7, 'st'],
     'stream bistability',
-    'albert-bregman',
+    'auditory-scene-analysis',
     scene,
     'albert-bregman',
   ),
