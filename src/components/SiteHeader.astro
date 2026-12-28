@@ -102,7 +102,8 @@ const groups=[
   window.addEventListener('pageshow',()=>{dismiss();refreshTop()});
 </script>
 <style>
-  .nav-links a[href$="/museum/"]{color:#11666b;font-weight:700}
+  @media(min-width:921px) and (max-width:1230px){.header-inner{padding-inline:15px!important;gap:12px!important}nav,.nav-links{gap:clamp(7px,1vw,12px)!important}.header-search kbd,.header-search span{display:none}.header-search{padding:0 8px}}
+  .nav-links a[href$="/worlds/"],.nav-links a[href$="/museum/"]{color:#11666b;font-weight:700}
   @media(min-width:921px){nav,.nav-links{gap:clamp(10px,1.4vw,19px)}}
   @media(min-width:921px) and (max-width:1100px){nav,.nav-links{gap:11px!important}.header-inner{gap:14px!important}}
 

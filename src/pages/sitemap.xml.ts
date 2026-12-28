@@ -6,6 +6,7 @@ import { studies } from '../data/studies';
 import { domains } from '../data/domains';
 import { url } from '../lib/paths';
 
+import { routes } from '../worlds/catalog';
 export const prerender = true;
 
 // Discover static content pages without executing their templates. Dynamic
@@ -26,6 +27,7 @@ export const GET: APIRoute = async ({ site }) => {
   const entries: { path: string; lastmod?: string }[] = [
     ...staticPaths.map(path => ({ path })),
     ...works.map(w => ({path:'museum/invisible/'+w.key})),
+    {path:'worlds'},...routes.map(r=>({path:'worlds/'+r.path})),
     ...collection.map(e => ({path:'museum/'+e.id})),
     ...studies.map(s => ({ path: `lab/${s.id}` })),
     ...domains.map(domain => ({ path: `domains/${domain.id}` })),

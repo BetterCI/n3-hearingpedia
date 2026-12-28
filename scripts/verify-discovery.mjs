@@ -13,7 +13,7 @@ import {filmAnchor,filmCatalog,filmSeconds} from '../src/data/film-catalog.ts';
 
 const base=(process.env.BASE_PATH||'/n3-hearingpedia').replace(/\/$/,'');
 const get=async path=>readFile('dist/'+path+'index.html','utf8');
-const navPaths=['explore','films','lab','museum','learn','models','map','glossary','compare','gallery','topics','people','about'];
+const navPaths=['explore','films','lab','worlds','museum','learn','models','map','glossary','compare','gallery','topics','people','about'];
 const navFor=html=>html.match(/<nav\b[^>]*id="primary-nav"[^>]*>([\s\S]*?)<\/nav>/)?.[1]||'';
 function checkNavigation(html,destination,mode='page'){
   const links=[...navFor(html).matchAll(/<a\b[^>]*>/g)].map(m=>m[0]);

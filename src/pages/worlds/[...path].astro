@@ -1,0 +1,125 @@
+---
+import SiteHeader from '../../components/SiteHeader.astro';
+import T from '../../museum/Text.astro';
+import {url,asset} from '../../lib/paths';
+import {routes,worlds,species} from '../../worlds/catalog';
+import {lessons} from '../../lib/film-lessons';
+import {getCollection} from 'astro:content';
+import '../../styles/global.css';
+import '../../worlds/worlds.css';
+export function getStaticPaths(){
+ return [{params:{path:undefined}},...routes.map(({path})=>({params:{path}}))];
+}
+const route=routes.find(r=>r.path===Astro.params.path);
+const w=route?.w||worlds[0];
+const site=new URL(Astro.url.pathname,Astro.site);
+const root=url('worlds');
+const title=(route?route.name.join(' · ')+' | ':'听觉世界模拟器 · ')+'n³ Hearing Worlds';
+const description=route?w.question.join(' ')+' '+w.answer.join(' '):'同一个世界，千万种听法。八个主题，十二种声景。One World. Countless Ways to Hear.';
+const articles=(await getCollection('concepts')).map(c=>c.data);
+const films=worlds.map(item=>lessons.find(l=>item.concepts.includes(l.concept))||lessons[0]);
+const cover=asset('worlds/'+(route?.scene||'owl')+'.webp');
+const land=!route;
+---
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8"/><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"/>
+<title>{title} · n³ Hearingpedia</title>
+<meta name="theme-color" content="#0b1c1a"/><meta name="description" content={description}/>
+<link rel="canonical" href={site}/><link rel="sitemap" type="application/xml" href={asset('sitemap.xml')}/>
+<link rel="icon" type="image/svg+xml" href={asset('worlds/mark.svg')}/>
+<meta property="og:title" content={title}/><meta property="og:image" content={new URL(cover,Astro.site)}/><meta property="og:url" content={site}/>
+<link rel="preload" as="image" href={cover}/>
+<script is:inline>try{if((new URL(location.href).searchParams.get('lang')||localStorage.getItem('n3:language'))==='en')document.documentElement.lang='en'}catch{}</script>
+</head>
+<body class="hw" data-route={route?.path||''} data-root={root} data-base={url()} data-canonical={new URL(root,Astro.site)}>
+<a class="skip-link" href="#main"><T t={['跳到正文','Skip to content']}/></a>
+{land&&<SiteHeader/>}
+<main id="main" tabindex="-1">
+<header class="helm">
+ <a class="crest" href={root}><img src={asset('worlds/mark.svg')} alt="" width="38" height="38"/>n³ Hearing Worlds</a>
+ <nav>
+ <button id="directory"><T t={['世界目录','Worlds']}/></button>
+ <button id="book"><T t={['探索护照','Passport']}/></button>
+ <button id="prefs"><T t={['试听设置','Settings']}/></button>
+ <button id="lang">EN</button>
+ <button class="panic" id="stop" hidden><i></i><T t={['急停','Stop']}/></button>
+ </nav>
+</header>
+{land&&<div id="landing">
+<section class="arrival">
+ <img class="wild" src={cover} alt="" fetchpriority="high"/>
+ <div class="aural" aria-hidden="true"><i></i><i></i><i></i></div>
+ <div class="invitation">
+  <div class="kicker"><i></i><T t={['听觉世界模拟器','Interactive sound atlas']}/></div>
+  <h1><T t={['同一个世界，','One World.']}/><br/><em><T t={['千万种听法。','Countless Ways to Hear.']}/></em></h1>
+  <p><T t={['如果换一双耳朵，你会听见什么？','What would you hear with a different pair of ears?']}/></p>
+  <div class="travel"><button class="launch" data-start="bat"><svg width="19" height="19" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 2L22 12 5 22Z" fill="currentColor"/></svg><T t={['开始聆听','Start listening']}/></button>
+  <a href="#atlas"><T t={['浏览八个世界','Explore eight worlds']}/> ↓</a></div>
+  <small><T t={['建议佩戴耳机，从舒适的低音量开始','Headphones recommended. Start at low volume.']}/></small>
+ </div>
+ <a class="callout" href={root+'animal/?ear=owl'}><i></i><T t={['仓鸮 · 暗夜定位','Barn owl · Locate in the dark']}/> ↗</a>
+</section>
+<section class="identity wide">
+ <div><small>01 / 08</small><h2><T t={['选择一双耳朵','Choose your ears']}/></h2></div>
+ <div class="faces">{species.map(([id,name],i)=><a href={root+'animal/?ear='+id}><i style={'background-position:'+i%4*100/3+'% '+Math.floor(i/4)*50+'%'}></i><T t={[...name]}/></a>)}</div>
+</section>
+</div>}
+<div id="studio" class="wide" hidden={land}>
+ <section class="chapter">
+  <div><div class="kicker" id="number">n³ HEARING WORLDS</div><h1 id="title"><T t={[...(route?.name||w.name)]}/></h1>
+  <p id="question"><T t={[...w.question]}/></p></div>
+  <div class="line tools"><select id="mode" aria-label="模式 / Mode"></select><button id="favorite">☆</button><button id="share"><T t={['分享','Share']}/></button><button id="project"><T t={['全屏','Full screen']}/></button></div>
+ </section>
+ <div id="lesson"></div>
+ <div class="stagegrid">
+  <div class="cinema">
+   <div class="picture">
+    <img id="backdrop" alt="" src={route?cover:undefined}/>
+    <canvas id="field" width="1200" height="660" hidden aria-label="声场投影 / Projected sound field"></canvas>
+    <div id="points"></div><button id="view3d" aria-pressed="false">3D</button>
+    <button id="pickScene"></button><div id="caption"></div>
+   </div>
+   <div class="transport">
+    <button id="play" class="launch"><T t={['播放','Play']}/></button>
+    <div id="progress"><canvas width="960" height="82" id="wave"></canvas><span class="cursor"></span>
+    <input type="range" id="seek" min="0" max="1000" value="0" aria-label="进度 / Seek"/></div>
+    <output id="clock">0:00</output><button id="loop" aria-pressed="true"><T t={['循环','Loop']}/></button>
+   </div>
+   <div class="line monitor"><span id="status" role="status"></span><label><T t={['音量','Volume']}/><input type="range" id="volume" min="0" max="50" value="24"/></label></div>
+  </div>
+  <aside class="desk">
+   <div class="line apart"><h2><T t={['平行听觉世界','Parallel Hearing Worlds']}/></h2><button id="blind"><T t={['盲听','Blind']}/></button></div>
+   <div id="paths"></div>
+   <div id="compareTools" class="line"></div>
+   <p id="limits"></p>
+   <div class="line"><button id="build"><T t={['设计一双耳朵','Build your own ears']}/></button><button id="input"><T t={['我的声音','My audio']}/></button><button id="reset"><T t={['复位','Reset']}/></button></div>
+  </aside>
+ </div>
+ <div id="tabs" class="line"></div>
+ <section id="panel"></section>
+ <div id="analysis"></div>
+ <section id="reading">
+  <h2><T t={['沿着声音继续探索','Follow the science']}/></h2>
+  {worlds.map((item,i)=><div class="line resources" hidden={item!==w} data-world={item.id}>
+    {item.concepts.map(slug=>{const c=articles.find(a=>a.slug===slug)!;return <a href={url('concepts/'+slug)}><T t={[c.title,c.english]}/> ↗</a>})}
+    <a href={url('lab/'+item.lab)}><T t={['互动实验','Experiment']}/> ↗</a><a href={url('models')}><T t={['计算模型','Models']}/> ↗</a>
+    <a href={films[i].watch}><T t={['科普短片','Film']}/> ↗</a><a href={url('gallery')+'?article='+item.concepts[0]}><T t={['科学插图','Figures']}/> ↗</a>
+    <a href={url('learn')+'#intro-'+(i===3?'cochlear-implant':i===2?'hearing-assessment':'sound-hearing')}><T t={['学习路线','Learning path']}/> ↗</a>
+    <a href={url('map')+'?concept='+item.concepts[0]}><T t={['知识地图','Map']}/> ↗</a>
+  </div>)}
+ </section>
+</div>
+<section class="wide" id="atlas">
+ <div class="line apart"><div><div class="kicker">N³ / FIELD GUIDE</div><h2><T t={['八个听觉世界','Eight hearing worlds']}/></h2></div><button id="scenes"><T t={['全部 12 个声景','All 12 scenes']}/> ↗</button></div>
+ <div class="atlas-grid">{worlds.map((item,i)=><a href={root+item.id+'/'}>
+ <img loading="lazy" src={asset('worlds/'+item.scene+'.webp')} width="828" height="462" alt=""/>
+ <span>0{i+1}</span><h3><T t={[...item.name]}/></h3><p><T t={[...item.question]}/></p></a>)}</div>
+</section>
+<footer class="wide line apart"><a href={url()}>← n³ Hearingpedia</a><a href={url('museum')}><T t={['听觉错觉博物馆','Auditory Illusions']}/></a><a href={url('hospital')}><T t={['虚拟听力与平衡中心','Hearing & Balance']}/></a><button id="credits"><T t={['来源与许可','Sources & credits']}/></button></footer>
+<dialog aria-labelledby="dialog-title"><div class="line apart"><h2 id="dialog-title"></h2><button id="close" aria-label="关闭 / Close">×</button></div><div id="modal"></div></dialog>
+<noscript>请启用 JavaScript 使用本地音频引擎。 Enable JavaScript to use local audio.</noscript>
+</main>
+<script>import '../../worlds/experience';</script>
+</body></html>
