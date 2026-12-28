@@ -1,0 +1,10 @@
+---
+import Shell from '../../../museum/Shell.astro'
+import Invisible from '../../../museum/Invisible.astro'
+import {works} from '../../../museum/invisible-data'
+export function getStaticPaths(){
+ return works.map(piece=>({params:{work:piece.key},props:{piece}}))
+}
+const {piece}=Astro.props
+---
+<Shell world piece={piece}><Invisible piece={piece}/></Shell>

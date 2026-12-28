@@ -1,5 +1,6 @@
 import type { APIRoute } from 'astro';
 import { getCollection } from 'astro:content';
+import { works } from '../museum/invisible-data';
 import { collection } from '../museum/catalog';
 import { studies } from '../data/studies';
 import { domains } from '../data/domains';
@@ -24,6 +25,7 @@ export const GET: APIRoute = async ({ site }) => {
   const concepts = await getCollection('concepts');
   const entries: { path: string; lastmod?: string }[] = [
     ...staticPaths.map(path => ({ path })),
+    ...works.map(w => ({path:'museum/invisible/'+w.key})),
     ...collection.map(e => ({path:'museum/'+e.id})),
     ...studies.map(s => ({ path: `lab/${s.id}` })),
     ...domains.map(domain => ({ path: `domains/${domain.id}` })),

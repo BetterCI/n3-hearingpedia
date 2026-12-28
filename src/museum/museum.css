@@ -209,6 +209,9 @@ html:lang(en) .foyer .rubric {
   gap: 0 clamp(10px, 1.5vw, 22px);
   text-wrap: nowrap;
 }
+.foyer .paths a[href='#invisible'] {
+  color: #99e7ed;
+}
 .foyer .paths a[href='#speech'] {
   color: #ffd19a;
 }

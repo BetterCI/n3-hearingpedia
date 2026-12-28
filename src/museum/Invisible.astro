@@ -1,0 +1,146 @@
+---
+import T from './Text.astro'
+import { url, asset } from '../lib/paths'
+import { prints } from './speech-shapes'
+import { works, wings, studies, type Work } from './invisible-data'
+interface Props { piece?: Work; standalone?:boolean; speechOnly?:boolean }
+const {piece,standalone=false,speechOnly=false}=Astro.props
+const Title=standalone?'h1':'h2'
+const Name=piece?'h1':'h3'
+const home=url('museum/invisible')
+const items=piece?[piece]:speechOnly?works.filter(w=>w.wing===0):works
+const next=piece&&works[(works.indexOf(piece)+1)%works.length]
+---
+<section id="invisible" class:list={['world',{solo:piece,standalone}]} data-single={piece?.key}>
+ {piece?<div class="collection-nav">
+   <a href={home+'#work-'+piece.key}>← <T t={['十件声音作品','All ten works']}/></a>
+   <a href={home+'#wing-'+piece.wing}><T t={wings[piece.wing]}/></a>
+ </div>:<header>
+   <div class="rubric">N³ &nbsp; / &nbsp; <T t={['研究声音特展','Research in sound']}/></div>
+   <div class="line">
+     <Title><T t={speechOnly?['声音的接缝','Between the seams']:['听见看不见的世界','Hearing the invisible']}/></Title>
+     {standalone?<a href={url('museum')+'#invisible'}>← <T t={['回到展厅','Museum']}/></a>:<a href={home}><T t={speechOnly?['听全部十件','All ten works']:['单独打开','Open collection']}/> ↗</a>}
+   </div>
+   <p><T t={['从 Josh McDermott 和合作者的研究出发。点图试听，点按钮换个听法。','Inspired by the research of Josh McDermott and colleagues. Tap a print to listen or a button to compare.']}/></p>
+   {!speechOnly&&<nav aria-label="特展 / Collection">{wings.map((wing,i)=><a href={'#wing-'+i}><i>0{i+1}</i> <T t={wing}/> ↓</a>)}</nav>}
+ </header>}
+ {wings.map((wing,n)=>{
+   const group=items.filter(w=>w.wing===n)
+   return group.length>0&&<section id={'wing-'+n} class="wing">
+    {!piece&&!speechOnly&&<div class="line"><h2><i>0{n+1}</i><T t={wing}/></h2>
+     {n===0?<a href={standalone?url('museum/speech'):'#speech'}><T t={['另听六种语音','Six more transformations']}/> ↗</a>:<a href="#invisible"><T t={['特展','Collection']}/> ↑</a>}</div>}
+    <div class:list={['wall',{duet:group.length===2}]}>
+    {group.map((work)=><article id={'work-'+work.key} data-work={work.key} style={'--ice:'+prints[work.key].ink}>
+     <button class="quick artwork" type="button" aria-pressed="false" aria-label={work.name.join(' / ')}>
+       <img src={asset('museum/invisible/'+work.key+'.webp')} width="720" height="460" loading={piece||standalone&&n===0?'eager':'lazy'} alt=""/>
+       <canvas width="720" height="460" aria-hidden="true" hidden></canvas>
+       <span class="cue" aria-hidden="true">▶</span>
+       <progress hidden class="meter" value="0" max="1" aria-label="进度 / Progress"></progress>
+     </button>
+     <div class="legend">
+      <div class="line title-row">
+       <Name>{piece?<T t={work.name}/>:<a class="permalink" href={url('museum/invisible/'+work.key)}><T t={work.name}/> <span aria-hidden="true">↗</span></a>}</Name>
+       {work.speech&&<button type="button" class="tongue"><span lang="zh-CN">普通话</span> ⇄ <span lang="en">EN</span></button>}
+      </div>
+      <p class="ask"><T t={work.ask}/></p>
+      <div class="alternates" role="group" aria-label="点选试听 / Tap to play">
+        {work.sounds.map(([,zh,en],i)=><button type="button" data-sound={i} aria-pressed="false"><span class="choice"><T t={[zh,en]}/></span><span class="letter" aria-hidden="true">{'ABCDEFG'[i]}</span></button>)}
+      </div>
+      <output class="error" role="status"></output>
+      <details>
+       <summary><T t={['声音是怎么做的？','How was it made?']}/></summary>
+       <div class="notes">
+       <b><T t={studies[work.kind]}/> · <T t={work.source?['调用作者代码','Authors’ code']:['本馆重建','Museum implementation']}/></b>
+       <p><T t={work.explain}/></p><p><T t={work.how}/></p>
+       <a href={'https://doi.org/'+work.doi}>{work.cite} ↗</a>
+       <div class="refs">
+       {work.source&&<a href={work.source}><T t={['作者代码','Author code']}/> ↗</a>}
+       <a href={url('concepts/'+work.concept)}><T t={['相关词条','Encyclopedia']}/> ↗</a>
+       <a href={asset('museum/credits.txt')}><T t={['材料与许可','Credits']}/> ↗</a>
+       </div>
+       </div>
+      </details>
+     </div>
+    </article>)}
+    </div>
+   </section>
+ })}
+ {next&&<div class="collection-nav end"><a href={url('museum')}><T t={['博物馆','Museum']}/></a><a href={url('museum/invisible/'+next.key)}><T t={['下一件','Next']}/>　<T t={next.name}/> →</a></div>}
+</section>
+<script>import './invisible-player'</script>
+<style>
+.world{--ice:#9ee5ec;border-top:1px solid var(--edge);padding:42px 0 56px}
+.world.standalone,.world.solo{border:none;max-width:1100px;margin:auto;padding-top:32px}
+.line,.collection-nav,.refs,nav,.alternates{display:flex;gap:6px 16px;align-items:baseline;flex-wrap:wrap}
+.line,.collection-nav{justify-content:space-between}
+.world header .line{margin-top:9px}
+.world header :is(h1,h2){font:500 clamp(30px,3.4vw,46px)/1.26 var(--font-serif)}
+.world p{line-height:1.65;color:#c8d6df;margin:8px 0 12px}
+.world header p{font-size:clamp(15px,1.3vw,18px)}
+.world a:not(.permalink),summary{color:var(--sub);font-size:14px;padding:8px 0}
+nav{gap:0 26px}
+.world nav a:not(.permalink){font-size:15px;color:#d4e4ea}
+.world i{font:italic 17px Georgia;color:var(--ice);margin-right:9px}
+.world .wing{margin-top:38px}
+.wing + .wing{border-top:1px solid var(--edge);padding-top:32px}
+.wing h2{font:500 clamp(23px,2.2vw,30px)/1.24 var(--font-serif)}
+.wall{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:30px clamp(16px,2.5vw,36px);margin-top:16px;align-items:start}
+article{grid-column:span 2;min-width:0;scroll-margin-top:15px}
+.duet article,.wall article:nth-child(4),.wall article:nth-child(5){grid-column:span 3}
+.world .artwork{aspect-ratio:1.82}
+.world .artwork img,.world .artwork canvas{inset:0;height:100%;width:100%;object-fit:contain;background:transparent}
+.world .artwork canvas{pointer-events:none;mix-blend-mode:screen}
+.world .artwork img{mask-image:linear-gradient(90deg,transparent,#000 12% 88%,transparent)}
+.world .artwork[aria-pressed=true] .cue,.world .artwork:hover .cue{background:var(--ice);color:var(--bg)}
+.title-row{gap:4px 10px;margin-top:12px;align-items:center}
+.title-row h3{font:500 clamp(20px,1.65vw,24px)/1.34 var(--font-serif)}
+.permalink span{font:14px var(--font);color:var(--ice)}
+.world .ask{font-size:15px;line-height:1.5;margin:6px 0 14px}
+.world .tongue{padding:6px 0;min-height:36px;color:var(--ice);font-size:14px}
+.world .alternates{gap:7px}
+.tongue span{opacity:.64}
+.tongue[data-voice=zh] span:first-child,.tongue[data-voice=en] span:last-child{opacity:1;text-decoration:underline;text-underline-offset:5px}
+.alternates button{transition:none;min-height:42px;border-radius:20px;border:1px solid #384a5b;padding:6px 13px;color:#e0ecf1;font-size:14px}
+.alternates button[aria-current=true],.alternates button:hover{color:var(--ice);border-color:var(--ice)}
+.alternates button[aria-pressed=true]{background:var(--ice);color:#07121c}
+.world details{margin-top:5px}
+.world summary{cursor:pointer;width:fit-content;min-height:38px}
+.world summary:hover,.world a:hover{color:var(--ice)}
+.notes{font-size:15px;padding:8px 0}
+.notes b{color:var(--ice);font-size:14px}
+.error:not(:empty){display:block;color:#ffbe9c;margin-top:8px}
+.letter,:global(.hide) .choice,:global(.hide) .world details{display:none}
+:global(.hide) .letter{display:inline}
+:global(.teacher) .world .ask{font-size:20px}
+.solo .wall{display:block;margin:0}
+.solo article{display:grid;grid-template-columns:1.25fr 1fr;gap:4%;align-items:start;padding:42px 0}
+.solo .artwork{aspect-ratio:1.56}
+.solo .title-row h1{font:500 clamp(29px,3vw,42px)/1.22 var(--font-serif)}
+.solo .ask{font-size:18px;margin:16px 0 24px}
+.solo .alternates button{font-size:16px;min-height:44px}
+.solo .legend{align-self:center}
+.solo .end{border-top:1px solid var(--edge);padding-top:15px}
+@media(max-width:930px){
+.wall{grid-template-columns:repeat(2,minmax(0,1fr))}
+.world .wall article{grid-column:span 1}
+.solo article{display:block;max-width:620px;margin:auto;padding:0 0 32px}
+.solo .wing{margin-top:0}
+.solo .artwork{aspect-ratio:1.95}
+}
+@media(max-width:620px){
+.world.standalone,.world.solo{padding-top:16px}
+.world .wing{margin-top:22px}
+.solo .wing{margin-top:0}
+.wall{display:block}
+article+article{margin-top:24px}
+nav{gap:0 15px}
+.world i{font-size:15px;margin-right:5px}
+.world .artwork{aspect-ratio:2.03}
+.world .title-row{margin-top:8px}
+.world .alternates button{min-height:44px}
+.world .alternates:has(button:nth-child(4):last-child){display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
+.world .alternates:has(button:nth-child(4):last-child) button{padding-inline:5px}
+.world header p{margin-bottom:4px}
+.world .wing+.wing{padding-top:22px}
+}
+</style>
