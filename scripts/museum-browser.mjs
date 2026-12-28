@@ -54,10 +54,46 @@ async function lobby(device) {
   await snap(page, device + '-en');
   assert.equal(await page.locator('html').getAttribute('lang'), 'en');
   await page.locator('#lang').click();
-  await page.locator('.foyer .primary').click();
+  assert.ok(await page.locator('.rail .halt').isDisabled());
+  await page.click('#hear');
+  await page.waitForFunction(() => document.querySelector('#playing').value > 0);
+  assert.equal(new URL(page.url()).pathname, new URL(root).pathname);
+  assert.ok((await page.getAttribute('#current', 'href')).endsWith('/shepard/'));
+  await snap(page, device + '-playing');
+  await page.click('#another');
+  await page.waitForFunction(() => document.querySelector('#playing').value > 0);
+  assert.ok(!(await page.getAttribute('#current', 'href')).endsWith('/shepard/'));
+  await page.click('#hear');
+  assert.ok(await page.locator('.rail .halt').isDisabled());
+  await page.click('[data-hear="shepard"] + a');
   await page.waitForURL('**/museum/shepard/');
   await snap(page, device + '-1');
   await page.close();
+}
+async function gallery(device) {
+  const page = await open(device);
+  await page.goto(root + (device === 'mobile' ? '?lang=en' : ''));
+  for (const e of collection) {
+    const card = page.locator('[data-hear="' + e.id + '"]');
+    await card.click();
+    await page.waitForFunction(() => document.querySelector('.sounding progress')?.value > 0);
+    assert.equal(await page.locator('.sounding').count(), 1);
+    assert.equal(await page.locator('.sounding').getAttribute('data-hear'), e.id);
+    if (e.h === 3) {
+      assert.ok(await card.locator('canvas').isVisible());
+      await page.waitForTimeout(530);
+      await snap(page, device + '-quick-' + e.id);
+    }
+    if (e.id === 'mcgurk') {
+      await page.waitForFunction(() => document.querySelector('.rail .halt').disabled);
+      assert.ok((await page.locator('[data-seal="mcgurk"]').textContent()).includes('✓'));
+    }
+  }
+  await page.keyboard.press('Escape');
+  assert.equal(await page.locator('.sounding').count(), 0);
+  assert.equal(new URL(page.url()).pathname, new URL(root).pathname);
+  await page.close();
+  console.log('OK 23 direct plays', device);
 }
 async function walk(device, e) {
   const page = await open(device);
@@ -65,7 +101,8 @@ async function walk(device, e) {
   try {
     await page.goto(root + e.id + '/' + (device === 'mobile' ? '?lang=en' : ''));
     assert.equal(await page.locator('#discovery').isVisible(), false);
-    assert.equal(await page.locator('#unsure').isDisabled(), true);
+    assert.ok(await page.locator('#report').isHidden());
+    assert.ok(await page.locator('#reveal').isVisible());
     assert.equal(await page.locator('.rail .halt').isDisabled(), true);
     await snap(page, key);
     await page.click('#play');
@@ -73,15 +110,21 @@ async function walk(device, e) {
       timeout: 20000,
     });
     if (e.h === 3) await snap(page, key + '-stimulus');
-    await page.waitForFunction(() => !document.querySelector('#unsure').disabled, null, { timeout: 45000 });
-    await page.fill('#report', 'a < b | 观察');
-    await page.click('#submit');
+    await page.waitForFunction(() => document.querySelector('.rail .halt').disabled, null, {
+      timeout: 45000,
+    });
+    assert.equal(await page.locator('.counter').innerText(), '1');
+    if (device === 'mobile') {
+      await page.click('#notes summary');
+      await page.fill('#report', 'a < b | 观察');
+      await page.click('#submit');
+      assert.match(await page.locator('#response').innerText(), /a < b/);
+    }
     await page.click('#reveal');
     await page.waitForSelector('#discovery');
-    assert.match(await page.locator('#response').innerText(), /a < b/);
     assert.equal(await page.locator('#plot').isVisible(), true);
     assert.equal(await page.locator('#insight h2').innerText(), e.name[+(device === 'mobile')]);
-    await page.locator('details').evaluate((el) => (el.open = true));
+    await page.locator('#discovery details').evaluate((el) => (el.open = true));
     await page.evaluate(() => scrollTo(0, 0));
     await snap(page, key + '-after', true);
     await page.click('[data-condition="1"]');
@@ -144,7 +187,7 @@ async function controls() {
   for (const side of ['left', 'right']) {
     await page.click('[data-ear=' + side + ']');
     await page.waitForFunction(() => document.querySelector('#listen progress').value > 0);
-    await page.click('#listen .halt');
+    await page.locator('#listen .halt').evaluate((button) => button.click());
   }
   await page.locator('#level').press('ArrowLeft');
   await page.click('#listen .close');
@@ -159,13 +202,17 @@ async function controls() {
   await page.click('#play');
   await page.waitForFunction(() => document.querySelector('.instrument progress').value > 0);
   await page.click('.rail .halt');
-  assert.ok(await page.locator('#unsure').isDisabled());
+  assert.equal(await page.locator('.counter').innerText(), '0');
+  await page.click('#reveal');
+  assert.ok(await page.locator('#discovery').isVisible());
+  await page.click('#reveal');
   await page.click('[data-open=mode]');
   await page.check('#teacher');
   assert.ok(await page.locator('#hide').isChecked());
   await page.click('#mode .close');
   await page.click('#play');
-  await page.waitForFunction(() => !document.querySelector('#unsure').disabled);
+  await page.waitForFunction(() => document.querySelector('.rail .halt').disabled);
+  await page.click('#notes summary');
   await page.click('#unsure');
   assert.ok(await page.locator('#locked').isVisible());
   assert.ok(await page.locator('#reveal').isHidden());
@@ -211,6 +258,7 @@ try {
   await home.waitForFunction(() => [...document.images].filter((i) => i.src).every((i) => i.complete));
   await snap(home, 'lobby', true);
   await home.close();
+  await Promise.all([gallery('desktop'), gallery('mobile')]);
   if (!quick) {
     await controls();
     const queue = ['desktop', 'mobile'].flatMap((device) => collection.map((e) => [device, e]));

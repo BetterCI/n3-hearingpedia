@@ -154,7 +154,7 @@ html:has(.museum) {
   mask-image: radial-gradient(ellipse 52% 52%, black 74%, transparent);
 }
 .shell-art img,
-.plate img,
+.quick img,
 .screen img {
   display: block;
   width: 100%;
@@ -342,12 +342,12 @@ html:lang(en) .foyer .rubric {
   display: block;
   min-width: 0;
 }
-.plate img {
+.quick img {
   border-radius: 5px;
   aspect-ratio: 720/460;
   transition: filter 0.28s;
 }
-.plate:hover img {
+.quick:hover img {
   filter: brightness(1.32);
 }
 .plate > div {
@@ -895,4 +895,111 @@ html:lang(en) .foyer .rubric {
   .roomhead h1 {
     font-size: 26px;
   }
+}
+
+/* Covers play in place. Their captions stay ordinary links. */
+.museum .quick {
+  display: block;
+  width: 100%;
+  position: relative;
+  border-radius: 8px;
+  overflow: hidden;
+  color: var(--ice);
+}
+.quick .cue {
+  position: absolute;
+  inset: auto auto 10px 10px;
+  display: grid;
+  place-items: center;
+  width: 38px;
+  height: 38px;
+  font-size: 14px;
+  border-radius: 50%;
+  background: #04101bd9;
+  border: 1px solid #d4ecff80;
+}
+.quick.sounding .cue,
+.quick:hover .cue {
+  background: var(--ice);
+  color: #04101b;
+}
+.quick canvas {
+  position: absolute;
+  width: 100%;
+  height: 91.3%;
+  inset: 4.35% 0;
+  background: #081523;
+}
+.quick.sounding:has(canvas) img {
+  visibility: hidden;
+}
+.quick .meter {
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  height: 4px;
+}
+.museum .now {
+  min-height: 32px;
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  color: var(--ice);
+  font-size: 15px;
+  max-width: 320px;
+}
+.now .meter {
+  max-width: 116px;
+}
+.museum #reveal,
+.museum #next {
+  display: inline-flex;
+  align-items: center;
+  color: var(--ice);
+  min-height: 44px;
+  white-space: nowrap;
+  font-size: 16px;
+}
+.museum #notes summary {
+  color: var(--sub);
+  font-size: 14px;
+  cursor: pointer;
+  padding: 10px 0;
+}
+.museum #prompt {
+  margin: 0 0 8px;
+}
+#caption:empty {
+  display: none;
+}
+@media (max-width: 740px) {
+  .museum .now {
+    justify-content: center;
+    margin: auto;
+    min-height: 34px;
+  }
+  .shell-art {
+    max-width: min(100%, 41svh);
+  }
+  .quick .cue {
+    width: 32px;
+    height: 32px;
+    font-size: 12px;
+    bottom: 7px;
+    left: 7px;
+  }
+  .museum #next {
+    font-size: 14px;
+  }
+}
+.museum #hear {
+  min-width: 9em;
+}
+@media (max-width: 740px) {
+  .museum #hear {
+    min-width: 8em;
+  }
+}
+#discovery[hidden] + .turns [data-open-next] {
+  display: none;
 }

@@ -35,30 +35,32 @@ const [min,max,step,p,unit]=e.range
      <button class="primary" id="play"><T t={['▶ 播放','▶ Play']}/></button>
      <progress class="meter" max="1" value="0" aria-label="播放进度 / Progress"></progress>
      <output id="clock">0:00</output>
-     <button data-open="listen"><T t={['音量','Volume']}/></button>
+     <a id="next" href={url('museum/'+next.id)}><T t={['下一件','Next']}/> →</a>
     </div>
     <p id="caption"></p>
    </div>
    <div class="observation">
-    <div class="rubric"><T t={devices[e.device]}/> · {e.seconds} s</div>
+    <div class="rubric"><T t={devices[e.device]}/> · <T t={['体验约 '+e.seconds+' 秒','About '+e.seconds+' s to explore']}/></div>
     <h2 id="question"><T t={e.ask}/></h2>
     <p class="teacher-note"><T t={['请每位同学独立记录，再举手分享。','Write individually before a show of hands.']}/></p>
     {(speechIDs.includes(e.id)||e.id==='mcgurk')&&<div class="actions languages"><button data-voice="zh" aria-pressed="true">普通话</button><button data-voice="en" aria-pressed="false">English</button><span id="sample-picker"><button data-set="0" aria-label="素材一 / Set one">I</button><button data-set="1" aria-label="素材二 / Set two">II</button></span></div>}
+    <button id="reveal" aria-expanded="false" aria-controls="insight discovery"><T t={['看看原理','How it works']}/> ↓</button>
+    <p id="locked" hidden><T t={['课堂模式已隐藏原理。','Explanations are hidden for class.']}/></p>
+    <details id="notes"><summary><T t={['记下听感（可选）','Add a note (optional)']}/></summary>
     <form id="judgement">
      <label for="report"><T t={['我的观察 · 仅本页可见','My observation · stays on this page']}/></label>
      <textarea id="report" rows="2" maxlength="240" aria-labelledby="question"></textarea>
-     <div class="actions"><button id="submit" disabled><T t={['记录观察','Record']}/></button><button id="unsure" disabled type="button"><T t={['暂不确定','Unsure']}/></button></div>
+     <div class="actions"><button id="submit" disabled><T t={['记录观察','Record']}/></button><button id="unsure" type="button"><T t={['暂不确定','Unsure']}/></button></div>
     </form>
     <div id="result" hidden>
       <blockquote id="response"></blockquote>
-      <button id="reveal" class="primary"><T t={['揭晓原理','Reveal']}/> ↓</button>
-      <p id="locked" hidden><T t={['答案已隐藏，可在「模式」中解除。','Answers hidden. Unlock under Modes.']}/></p>
     </div>
+    </details>
     <div id="insight" hidden>
       <h2><T t={e.name}/></h2>
       <p><T t={g.insight}/></p><small id="material-note"></small>
     </div>
-    <small id="prompt"><T t={['先调低音量，完整体验后即可记录。','Lower the volume first. Finish one play to record.']}/></small>
+    <small id="prompt"><T t={['请从小音量开始。','Start at a low volume.']}/></small>
    </div>
   </div>
   <section id="discovery" hidden>
@@ -103,7 +105,7 @@ const [min,max,step,p,unit]=e.range
       </aside>
     </div>
   </section>
-  <nav class="turns"><a href={url('museum')+'#hall-'+(e.h+1)}>← <T t={['展厅','Hall']}/></a><button data-random><T t={['随机发现','Random']}/> ⤨</button><a id="next" href={url('museum/'+next.id)}><T t={['下一件','Next']}/> →</a></nav>
+  <nav class="turns"><a href={url('museum')+'#hall-'+(e.h+1)}>← <T t={['展厅','Hall']}/></a><button data-random><T t={['随机发现','Random']}/> ⤨</button><a data-open-next href={url('museum/'+next.id)}><T t={['下一件','Next']}/> →</a></nav>
  </article>
 </Shell>
 <script>import '../../museum/room'</script>

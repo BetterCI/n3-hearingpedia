@@ -11,8 +11,13 @@ import {url,asset} from '../../lib/paths'
    <h1><T t={['听觉错觉博物馆','Museum of Auditory Illusions']}/></h1>
    <p><T t={['你听到的世界，究竟有多少是大脑创造的？','How much of what you hear is created by your brain?']}/></p>
    <div class="actions">
-    <a class="primary" href={url('museum/'+collection[0].id)}><T t={['开始参观','Start tour']}/> <span>→</span></a>
-    <button data-random><T t={['随机体验','Surprise me']}/> ⤨</button>
+    <button class="primary" id="hear"><T t={['▶ 直接听','▶ Listen']}/></button>
+    <button id="another"><T t={['换一个','Shuffle']}/> ⤨</button>
+   </div>
+   <div class="now">
+    <small id="quiet"><T t={['请从小音量开始','Start at a low volume']}/></small>
+    <a id="current" hidden href={url('museum/'+collection[0].id)} aria-live="polite"></a>
+    <progress id="playing" hidden max="1" value="0" class="meter" aria-label="播放进度 / Progress"></progress>
    </div>
    <div class="paths">
     <a href="#atlas"><T t={['自由探索','Explore']}/> ↓</a>
@@ -28,7 +33,7 @@ import {url,asset} from '../../lib/paths'
  </section>
  <section id="atlas">
   <div class="heading"><div><div class="rubric">01 — 06 &nbsp; / &nbsp; Gallery map</div><h2><T t={['展厅导览','Explore the halls']}/></h2></div>
-  <button data-open="listen"><T t={['戴上耳机 · 先试音','Headphones · Test sound']}/> ↗</button></div>
+  <button data-open="listen"><T t={['耳机试音','Headphones · Test sound']}/> ↗</button></div>
   <div class="plan">
    <svg viewBox="0 0 1080 220" preserveAspectRatio="none" aria-hidden="true">
     {Array.from({length:13},(_,i)=><path d={'M-40 '+(138+i*3)+' C 170 '+(-140+i*6)+' 295 '+(342-i*6)+' 538 108 S 880 '+(264-i*4)+' 1120 '+(38+i*4)} fill="none" stroke="#68b0c9" stroke-opacity=".17"/>)}
@@ -40,16 +45,23 @@ import {url,asset} from '../../lib/paths'
  {halls.map((hall,i)=><section id={'hall-'+(i+1)} style={'--ice:'+colors[i]}>
    <div class="heading"><h2><em>{serial(i)}</em> <T t={hall}/></h2><a href="#atlas"><T t={['导览','Map']}/> ↑</a></div>
    <div class="prints">
-    {collection.filter(e=>e.h===i).map(e=><a class="plate" href={url('museum/'+e.id)}>
+    {collection.filter(e=>e.h===i).map(e=><div class="print-item">
+     <button class="quick" data-hear={e.id}>
       <img loading="lazy" width="720" height="460" src={asset('museum/'+e.id+'.webp')} alt=""/>
+      <span class="cue" aria-hidden="true">▶</span>
+      {e.h===3&&<canvas hidden aria-hidden="true"></canvas>}
+      <progress hidden max="1" value="0" class="meter" aria-hidden="true"></progress>
+     </button>
+     <a class="plate" href={url('museum/'+e.id)}>
       <div><span class="number">{serial(collection.indexOf(e))}</span><h3><T t={e.title}/></h3><span class="go">↗</span></div>
-      <small><T t={devices[e.device]}/> · {e.seconds} s <span data-seal={e.id}></span></small>
-    </a>)}
+      <small><T t={devices[e.device]}/> <span data-seal={e.id}></span></small>
+    </a></div>)}
    </div>
  </section>)}
  </div>
 </Shell>
 <script>
+ import '../../museum/quick'
  const canvas=document.querySelector<HTMLCanvasElement>('#waves')!
  const ctx=canvas.getContext('2d')!
  let onscreen=true,frame=0

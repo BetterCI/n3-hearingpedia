@@ -36,7 +36,9 @@ async function test(scope, lang, count) {
   await p.goto(url + '?item=' + scope + '&lang=' + lang);
   await p.waitForFunction(() => document.querySelector('#session').value);
   assert.equal(await btn('scope').inputValue(), scope);
+  assert.ok(await btn('seed').isHidden());
   if (scope !== 'all') {
+    await p.locator('#advanced > summary').click();
     await btn('design').selectOption('paired');
     await btn('language').selectOption('both');
     const local = 'artifacts/phase2/T99.n3av';

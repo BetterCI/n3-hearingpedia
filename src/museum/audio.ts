@@ -3,7 +3,7 @@ let context: AudioContext | undefined;
 let active: { source: AudioBufferSourceNode; gain: GainNode } | undefined;
 let raf = 0,
   serial = 0;
-const meters = document.querySelectorAll<HTMLProgressElement>('.meter');
+const meters = document.querySelectorAll<HTMLProgressElement>('dialog .meter, .instrument .meter, #trial .meter');
 const stops = document.querySelectorAll<HTMLButtonElement>('.halt');
 const level = document.querySelector<HTMLInputElement>('#level')!;
 let lastEnd: (() => void) | undefined;
