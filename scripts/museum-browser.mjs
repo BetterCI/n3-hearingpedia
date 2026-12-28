@@ -113,7 +113,7 @@ async function walk(device, e) {
     await page.waitForFunction(() => document.querySelector('.rail .halt').disabled, null, {
       timeout: 45000,
     });
-    assert.equal(await page.locator('.counter').innerText(), '1');
+    assert.equal(await page.locator('.rail .counter').textContent(), '1');
     if (device === 'mobile') {
       await page.click('#notes summary');
       await page.fill('#report', 'a < b | 观察');
@@ -202,7 +202,7 @@ async function controls() {
   await page.click('#play');
   await page.waitForFunction(() => document.querySelector('.instrument progress').value > 0);
   await page.click('.rail .halt');
-  assert.equal(await page.locator('.counter').innerText(), '0');
+  assert.equal(await page.locator('.rail .counter').textContent(), '0');
   await page.click('#reveal');
   assert.ok(await page.locator('#discovery').isVisible());
   await page.click('#reveal');
