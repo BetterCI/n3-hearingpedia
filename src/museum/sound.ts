@@ -3,7 +3,7 @@ import { fft } from '../lib/studio/dsp.ts';
 import type { ID } from './catalog.ts';
 export { fs };
 export type Pair = [Float32Array, Float32Array];
-export type Input = { clip: Float32Array; tracks?: number[][]; en: boolean };
+export type Input = { clip: Float32Array; tracks?: number[][]; en: boolean; parallel?: boolean };
 export type Routing = 'stereo' | 'left' | 'right' | 'swap';
 export const frames = (s: number) => Math.round(fs * s);
 export const note = (n: number) => 261.625565 * 2 ** (n / 12);
@@ -14,7 +14,9 @@ export const scaleNote = (k: number, side: number, mode: number) => {
   return major[reverse ^ side ? 7 - n : n];
 };
 export const phaseTurn = (f: number, c: number) => tau * clamp(0.5 + (f - c) / (0.12 * c));
-export const patchCentre = (en: boolean) => (en ? 1.1 : 0.36);
+export const patchCentre = (en: boolean, parallel = false) =>
+  parallel ? (en ? 1.65 : 0.85) : en ? 1.1 : 0.36;
+export const pairSlot = (input?: Input) => (input?.parallel ? 0.32 : input?.en ? 0.6 : 0.32);
 export const burstTimes = [0.8, 1.8, 2.8];
 export const crossing = 1.6;
 export const knockTimes = [0.5, 1.5, 2.5];
@@ -112,7 +114,7 @@ function words(id: ID, p: number, m: number, input: Input): Pair {
     const a = x.slice(),
       noise = material(band(93, en ? 4500 : 3900, 0.6), d, 0.44);
     for (let i = 0; i < a.length; i++) {
-      const mask = gate(i / fs - patchCentre(en) + p / 2000, p / 1000, 0.004);
+      const mask = gate(i / fs - patchCentre(en, input.parallel) + p / 2000, p / 1000, 0.004);
       if (m < 2) a[i] *= 1 - mask;
       if (m === 0 || m === 2) a[i] += noise[i] * mask;
     }
@@ -128,17 +130,27 @@ function words(id: ID, p: number, m: number, input: Input): Pair {
   }
   if (id === 'phantom') {
     const units = (
-      en
-        ? [
-            [0.76, 1.03],
-            [1.04, 1.63],
-          ]
-        : [
-            [0, 0.3],
-            [0.3, 0.603],
-          ]
+      input.parallel
+        ? en
+          ? [
+              [0, 0.29],
+              [0.29, 0.53],
+            ]
+          : [
+              [0, 0.22],
+              [0.22, 0.48],
+            ]
+        : en
+          ? [
+              [0.76, 1.03],
+              [1.04, 1.63],
+            ]
+          : [
+              [0, 0.3],
+              [0.3, 0.603],
+            ]
     ).map(([s, e]) => x.slice(frames(s), frames(e)));
-    const slot = en ? 0.6 : 0.32,
+    const slot = pairSlot(input),
       n = m === 2 ? 2 : 2 * p;
     const make = (ear: number) => {
       const y = blank(n * slot + 0.2);
@@ -148,11 +160,22 @@ function words(id: ID, p: number, m: number, input: Input): Pair {
     return [make(0), make(1)];
   }
   const unit =
-    id === 'song' ? x : en ? x.slice(frames(0.765), frames(1.03)) : x.slice(frames(0.3), frames(0.61));
-  const dt = unit.length / fs + (m === 2 ? 0.36 : id === 'song' ? 0.25 : 0.025);
+    id === 'song' || input.parallel
+      ? x
+      : en
+        ? x.slice(frames(0.765), frames(1.03))
+        : x.slice(frames(0.3), frames(0.61));
+  const dt = unit.length / fs + (id === 'song' ? 0.25 : m === 2 ? 0.36 : 0.025);
   const count = m === 1 ? 1 : p,
     y = blank(dt * count + 0.2);
-  for (let i = 0; i < count; i++) place(y, 0.1 + dt * i, unit);
+  for (let i = 0; i < count; i++) {
+    // Matched count and duration. Extra fades slightly change energy. Vary the internal temporal order on intervening copies only.
+    if (id === 'song' && m === 2 && i > 0 && i < count - 1) {
+      const offset = Math.floor(unit.length * [0.48, 0.28, 0.71][(i - 1) % 3]);
+      place(y, 0.1 + dt * i, unit.subarray(offset));
+      place(y, 0.1 + dt * i + (unit.length - offset) / fs, unit.subarray(0, offset));
+    } else place(y, 0.1 + dt * i, unit);
+  }
   return [y, y];
 }
 export function render(id: ID, p: number, m = 0, input?: Input): Pair {

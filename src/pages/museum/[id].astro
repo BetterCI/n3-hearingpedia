@@ -43,7 +43,7 @@ const [min,max,step,p,unit]=e.range
     <div class="rubric"><T t={devices[e.device]}/> · {e.seconds} s</div>
     <h2 id="question"><T t={e.ask}/></h2>
     <p class="teacher-note"><T t={['请每位同学独立记录，再举手分享。','Write individually before a show of hands.']}/></p>
-    {speechIDs.includes(e.id)&&<div class="actions languages"><button data-voice="zh" aria-pressed="true">普通话</button><button data-voice="en" aria-pressed="false">English</button></div>}
+    {(speechIDs.includes(e.id)||e.id==='mcgurk')&&<div class="actions languages"><button data-voice="zh" aria-pressed="true">普通话</button><button data-voice="en" aria-pressed="false">English</button><span id="sample-picker"><button data-set="0" aria-label="素材一 / Set one">I</button><button data-set="1" aria-label="素材二 / Set two">II</button></span></div>}
     <form id="judgement">
      <label for="report"><T t={['我的观察 · 仅本页可见','My observation · stays on this page']}/></label>
      <textarea id="report" rows="2" maxlength="240" aria-labelledby="question"></textarea>
@@ -56,7 +56,7 @@ const [min,max,step,p,unit]=e.range
     </div>
     <div id="insight" hidden>
       <h2><T t={e.name}/></h2>
-      <p><T t={g.insight}/></p>
+      <p><T t={g.insight}/></p><small id="material-note"></small>
     </div>
     <small id="prompt"><T t={['先调低音量，完整体验后即可记录。','Lower the volume first. Finish one play to record.']}/></small>
    </div>
@@ -94,6 +94,7 @@ const [min,max,step,p,unit]=e.range
       </div>
       <aside>
        <h3><T t={['继续探究','Keep exploring']}/></h3>
+       <a href={url('museum/study')+'?item='+e.id}><T t={['开设独立盲测','Set up a listening study']}/> ↗</a>
        <a href={url('concepts/'+e.concept)}><T t={[term.title,term.english]}/> ↗</a>
        <a href={lesson.watch}><T t={['短片 · '+lesson.title,'Film · '+lesson.slug.replaceAll('-',' ')]}/> ↗</a>
        <a href={url('lab/'+e.lab)}><T t={['进入相关实验','Related experiment']}/> ↗</a>

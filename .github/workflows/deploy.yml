@@ -37,7 +37,8 @@ jobs:
       - run: pnpm install --frozen-lockfile
       - run: pnpm check
       - run: node scripts/verify-basilar-membrane.mjs
-      - run: node --test scripts/museum.test.mjs scripts/fetch-visitor-stats.test.mjs scripts/baidu-visitor-stats.test.mjs scripts/visitor-stats-ui.test.mjs scripts/film-stats.test.mjs scripts/concept-publication.test.mjs scripts/learning-context.test.mjs
+      - run: node scripts/listening-handout.mjs --check
+      - run: node --test scripts/museum.test.mjs scripts/listening.test.mjs scripts/fetch-visitor-stats.test.mjs scripts/baidu-visitor-stats.test.mjs scripts/visitor-stats-ui.test.mjs scripts/film-stats.test.mjs scripts/concept-publication.test.mjs scripts/learning-context.test.mjs
       - name: Restore encrypted Baidu OAuth state
         if: github.event_name != 'pull_request'
         uses: actions/cache/restore@v4

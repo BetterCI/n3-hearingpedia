@@ -36,3 +36,37 @@ scripts/prepare-museum.py 提取语音、口型和共振峰。两种语料仅作
 Burg formant tracks, gating, noise replacement, repetition, interleaving and
 sine resynthesis are educational adaptations. No commercial demo recording
 or music is incorporated. Other site films are linked at their original pages.
+
+第二阶段 / Phase 2 · listening/ · N3-AV-2.0
+
+• 普通话真人口型 / Mandarin audiovisual syllables, one native talker.
+  Stephen Politzer-Ahles & Lei Pan, Skilled musicians are indeed subject
+  to the McGurk effect (2019). https://doi.org/10.1098/rsos.181868
+  OSF project https://osf.io/5ezcp/ (Stimuli and DMDX script)
+  BA_ba.wmv https://osf.io/download/v2mk3/ → ba.wav, ba.webp
+  PA_pa.wmv https://osf.io/download/295eh/ → pa.wav, pa.webp
+  KA_ka.wmv https://osf.io/download/t7rbz/ → ka.webp
+  Lower face cropped, real frames selected at 25 fps, quiet boundaries
+  held, three syllables aligned by estimated burst, filtered by fades and
+  resampled to mono PCM. Audio and mouth are recombined on demand.
+  CC BY 4.0 https://creativecommons.org/licenses/by/4.0/
+  同一人三次发音，裁切、对齐和重组。英语演示沿用上方 CC BY 3.0 来源。
+  The English-language demonstration retains the separate CC BY 3.0 licence above.
+
+• 双语语音切片 / Parallel speech excerpts from FLEURS (Google, Conneau
+  et al.), validation split, cmn_hans_cn and en_us, CC BY 4.0
+  https://huggingface.co/datasets/google/fleurs
+  https://creativecommons.org/licenses/by/4.0/
+  Snapshot 70bb2e84b976b7e960aa89f1c648e09c59f894dd
+  File keys (ZH / EN), original WAV stems and cut times in seconds
+  restoration 1648   12669688310041695222 0.64–3.42 / 12428655597216442259 0.78–3.60
+  song        1560   11081214312128087497 4.78–6.60 / 10765076284259209003 2.22–4.58
+  verbal      1559   10364886378944165104 4.74–5.34 / 10305808618795196942 3.27–3.97
+  sine        1593   12271166592937959079 0.68–3.23 / 10567709020684252271 0.98–3.60
+  phantom     1593   12271166592937959079 1.35–1.83 / 10567709020684252271 1.68–2.21
+  High-pass, cropped, faded and gain adjusted. *-zh.wav and *-en.wav
+  plus estimated sine-*.json tracks. Playback adds interruption, repetition,
+  temporal rearrangement, interleaving or sinusoidal resynthesis.
+  仅使用语音，切片与音频处理详见 scripts/prepare-listening.py。
+  Neither source implies endorsement. Personal rights may apply in addition
+  to copyright. No local study recordings or human participant data included.

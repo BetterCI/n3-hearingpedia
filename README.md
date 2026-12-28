@@ -6,6 +6,12 @@
 
 网站地址：<https://betterci.github.io/n3-hearingpedia/>
 
+## v1.6.0 · 听觉错觉博物馆第二阶段
+
+[聆听与观察](https://betterci.github.io/n3-hearingpedia/museum/study/) · [English](https://betterci.github.io/n3-hearingpedia/museum/study/?lang=en) · [双语主持手册与空表](https://betterci.github.io/n3-hearingpedia/museum/listening/protocol.html) · [记录工作簿](https://betterci.github.io/n3-hearingpedia/museum/listening/records.xlsx)
+
+全馆 23 项可独立试测。麦格克效应新增同一位普通话母语者的 ba、pa 和 ka 口型，可在本机导入已获授权的额外说话人。五项语言任务新增中英平行选段。两种语言的材料与设备条件有别，主观效应待真人验证。见[语料许可、操作方法与验证边界](docs/listening-study.md)。
+
 ## v1.5.0 · 听觉错觉博物馆
 
 [进入博物馆](https://betterci.github.io/n3-hearingpedia/museum/) · [English](https://betterci.github.io/n3-hearingpedia/museum/?lang=en) · [五分钟精选](https://betterci.github.io/n3-hearingpedia/museum/shepard/?tour=5)

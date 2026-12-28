@@ -31,7 +31,7 @@ export function stop() {
 }
 export async function play(
   prepare: () => Promise<Pair>,
-  tick: (time: number, duration: number) => void,
+  tick: (time: number, duration: number, sampleRate: number) => void,
   finish: (complete: boolean) => void,
 ) {
   stop();
@@ -67,7 +67,7 @@ export async function play(
           : ctx.currentTime - (ctx.outputLatency || 0);
       const t = Math.min(buffer.duration, Math.max(0, now - start));
       meters.forEach((p) => (p.value = t / buffer.duration));
-      tick(t, buffer.duration);
+      tick(t, buffer.duration, ctx.sampleRate);
       if (t < buffer.duration && ctx.currentTime - start < buffer.duration + 1)
         raf = requestAnimationFrame(draw);
       else {

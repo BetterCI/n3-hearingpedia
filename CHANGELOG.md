@@ -1,5 +1,11 @@
 # 更新记录
 
+## v1.6.0 · 普通话视听材料与全馆盲测 · 2026-12-28
+
+- 麦格克展品加入真实普通话口型、两套发音与四种视听条件，保留独立的英语演示。五项语言任务新增双语语音材料与对照。
+- [试测入口](https://betterci.github.io/n3-hearingpedia/museum/study/)支持 23 项首轮或分轮试测、已授权本地说话人包、无提示作答及本地 CSV 和 JSON 导出。
+- 发布[双语主持手册](public/museum/listening/protocol.html)、[记录表](public/museum/listening/records.xlsx)和[语料审查记录](docs/listening-study.md)。真人效应强度及跨说话人稳定性待验证。
+
 ## v1.5.0 · 听觉错觉博物馆 · 2026-12-28
 
 - [进入博物馆](https://betterci.github.io/n3-hearingpedia/museum/)。六个展厅有 23 件双语展品，可先试听并记录判断，再比较条件、查看物理刺激与分层解释。可从首页、导航、词条、实验、人物、短片和知识地图进入。
