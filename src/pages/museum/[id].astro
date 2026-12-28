@@ -3,6 +3,7 @@ import {getCollection} from 'astro:content'
 import Shell from '../../museum/Shell.astro'
 import T from '../../museum/Text.astro'
 import {collection,halls,serial,kinds,devices,speechIDs,type Exhibit} from '../../museum/catalog'
+import {profiles} from '../../museum/profiles'
 import {guide} from '../../museum/guide'
 import sources from '../../museum/sources.json'
 import {url,asset} from '../../lib/paths'
@@ -12,6 +13,8 @@ interface Props {e:Exhibit,i:number}
 const {e,i}=Astro.props
 const lesson=lessonFor(e.film),g=guide[e.id], terms=await getCollection('concepts')
 const term=terms.find(c=>c.data.slug===e.concept)!.data
+const {slug,topic}=profiles[e.id]
+const person=terms.find(c=>c.data.slug===slug)!.data
 const next=collection[(i+1)%collection.length]
 const [min,max,step,p,unit]=e.range
 ---
@@ -94,7 +97,7 @@ const [min,max,step,p,unit]=e.range
        <a href={url('concepts/'+e.concept)}><T t={[term.title,term.english]}/> ↗</a>
        <a href={lesson.watch}><T t={['短片 · '+lesson.title,'Film · '+lesson.slug.replaceAll('-',' ')]}/> ↗</a>
        <a href={url('lab/'+e.lab)}><T t={['进入相关实验','Related experiment']}/> ↗</a>
-       <a href={url('concepts/albert-bregman')}><T t={['人物 · 布雷格曼','Profile · Albert Bregman']}/> ↗</a>
+       <a href={url('concepts/'+slug)}><T t={[topic[0]+' · '+person.title,topic[1]+' · '+person.english]}/> ↗</a>
        <a href={url('map')+'?concept='+e.concept}><T t={['在知识地图中定位','Locate on the atlas']}/> ↗</a>
       </aside>
     </div>

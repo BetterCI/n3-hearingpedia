@@ -2,6 +2,7 @@ import {readFile} from 'node:fs/promises';
 import assert from 'node:assert/strict';
 import {prepare, rank} from '../src/lib/resource-search.ts';
 import {comparisons} from '../src/data/comparisons.ts';
+import {profiles} from '../src/museum/profiles.ts';
 import {collection} from '../src/museum/catalog.ts';
 import {topics,topicGroups} from '../src/data/topics.ts';
 import {cardCover,coverWidths} from '../src/lib/film-covers.ts';
@@ -30,6 +31,7 @@ assert.equal(rows.length,new Set(rows.map(r=>r.href)).size,'Duplicate search tar
 const exhibits=rows.filter(row=>row.type==='展品');
 assert.equal(exhibits.length,collection.length+1);
 const museum=await get('museum/');
+const atlas=await get('map/');
 for(const e of collection){
   const href=base+'/museum/'+e.id+'/';
   assert.ok(exhibits.some(row=>row.href===href)&&museum.includes('href="'+href+'"'),href);
@@ -37,6 +39,13 @@ for(const e of collection){
   assert.ok(html.includes('id="discovery" hidden')&&html.includes('id="play"'),href);
   for(const name of e.name)assert.ok(html.includes(name),href+' missing '+name);
   assert.ok((await get('concepts/'+e.concept+'/')).includes('href="'+href+'"'),e.concept+' missing '+href);
+  const profile=profiles[e.id].slug;
+  assert.ok(html.includes('href="'+base+'/concepts/'+profile+'/"')&&
+    (await get('concepts/'+profile+'/')).includes('href="'+href+'"'),profile+' ↔ '+e.id);
+  for(const slug of [e.concept,profile]){
+    const group=atlas.split('data-exhibits="'+slug+'"')[1]?.split('</nav>')[0];
+    assert.ok(group?.includes('href="'+href+'"'),'map '+slug+' missing '+href);
+  }
   assert.ok((await get('lab/'+e.lab+'/')).includes('href="'+href+'"'),e.lab+' missing '+href);
 }
 const items=rows.map(prepare);
@@ -225,6 +234,10 @@ for(const film of filmCatalog){
   assert.equal(pick.watch,base+'/concepts/'+film.concept+'/#'+filmAnchor(film));
   const tile=directory.split('data-episode="'+film.episode+'"')[1]?.split('</article>')[0];
   assert.ok(tile?.includes('href="'+pick.watch+'"')&&tile.includes('href="'+pick.practice+'"'),film.slug+' activity mismatch');
+  for(const e of collection.filter(e=>e.film===film.slug)){
+    const href=base+'/museum/'+e.id+'/';
+    assert.ok(tile.includes('href="'+href+'"')&&(await get('concepts/'+film.concept+'/')).includes('href="'+href+'"'),film.slug+' missing '+href);
+  }
   assert.ok(tile.includes(pick.lab?'实验 · '+pick.lab:'看观察题'),film.slug+' activity label');
 }
 // Check generated URLs rather than just the fallback JPG that older clients see.

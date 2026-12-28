@@ -106,7 +106,9 @@ v1.5.0 · 2026-12-28 · 科学展签待同行审阅
 
 ## 验收与复查
 
-使用 Node 24，在独立工作树运行 pnpm install --frozen-lockfile、pnpm check、node --test scripts/*.test.mjs、pnpm build 和 pnpm verify。全套 428 项测试通过，包含 30 项博物馆测试。站点地图 334 个 URL，搜索目录 448 个条目，校验 55,447 个内部链接，无失效链接。另由 scripts/verify-discovery.mjs 核验展品目录、英中名称、词条与实验返回链接。
+使用 Node 24，在独立工作树运行 pnpm install --frozen-lockfile、pnpm check、node --test scripts/*.test.mjs、pnpm build 和 pnpm verify。全套 428 项测试通过，包含 30 项博物馆测试。站点地图 334 个 URL，搜索目录 448 个条目，校验 55,548 个内部链接，无失效链接。另由 scripts/verify-discovery.mjs 核验展品目录、英中名称及词条、实验、短片、人物、知识地图的返回链接。23 件展品关联 9 个主题词条、9 位研究者、16 部短片和 15 项实验。人物链接按延伸阅读主题选择，发现者与原始出处另列在展签里。
+
+桌面中文和移动英文各完成 23 件展品的播放、提交、揭晓、比较以及复位流程。另在 390 与 1440 像素宽度逐个定位 18 个相关地图节点，检查展品入口及切换与清除选择。Chrome 48 kHz 音频图中抽查左右耳检查信号，非指定通道为零，哈金斯音高两通道有输出，停止后归零。
 
 浏览器测试使用 pnpm preview 和 node scripts/museum-browser.mjs。可用 MUSEUM_PREVIEW 指定带末尾斜杠的站点根，PLAYWRIGHT_PATH 指向本机 Playwright 包，CHANNEL 默认 chrome。截图写到被 Git 忽略的 artifacts/museum-views/。无头浏览器静音输出，实际创建 AudioContext 并推进播放时钟。测试不代表已经用真机耳机或真人听辨完成有效性研究。
 
@@ -142,7 +144,7 @@ v1.5.0 · 2026-12-28 · 科学展签待同行审阅
 
 教师模式默认锁住揭晓。课堂随机只在不依赖耳机或分开音箱的展品中抽取。展览模式关闭记录和收藏，闲置两分钟返回入口。它是网页展览模式，实体馆仍需配置系统级单应用锁定、输出限幅、设备清洁和现场巡检。投影全屏由浏览器管理，跨页后可能需要重新进入。使用本机存储的护照只记录展品编号，观察文字仅在当前页和主动下载的 JSON 中。无后台收集、参与者身份或临床评分。
 
-- 目录、展签和文献分别在 src/museum/catalog.ts、guide.ts、sources.json，新增稳定 ID 后补齐 sound.ts、display.ts、touch.ts 及对应测试。优先扩展同一个纯函数刺激库和双语元数据。不要复用已发布的 ID。可按展厅拆分数据与图形模块，保留类型检查及静态路由。
+- 目录、展签和文献分别在 src/museum/catalog.ts、guide.ts、sources.json，人物主题映射在 profiles.ts。新增稳定 ID 后补齐 sound.ts、display.ts、touch.ts 及对应测试。优先扩展同一个纯函数刺激库和双语元数据。不要复用已发布的 ID。可按展厅拆分数据与图形模块，保留类型检查及静态路由。
 - scripts/museum-art.mjs 生成艺术图。scripts/prepare-museum.py 从署名文件指向的 WebM 和现有站内录音提取语音、帧图集及 Burg 轨迹。构建使用已提交的资产，不在构建时联网或依赖 Python。生成脚本需 numpy、soundfile、praat-parselmouth 和 imageio-ffmpeg。
 - 优先补充经授权的普通话视听音节、不同说话人的平行句与独立听者筛选，再做实体耳机与音箱的校准试验。需要研究数据时应另行设计知情同意、招募、试次随机化、延迟校准及分析方案。当前报告只表示个人体验。
 
