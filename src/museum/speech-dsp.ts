@@ -1,13 +1,11 @@
 // Signal-processing demonstrations, not research-grade replications.
-import { fs, rms, tau, random, gate, gauss } from '../lib/studio/core.ts';
-import { bank, band, vocode } from '../lib/studio/dsp.ts';
+import { fs, rms, random, gate } from '../lib/studio/core.ts';
+import { band, vocode } from '../lib/studio/dsp.ts';
 import { replica, type Input } from './sound.ts';
 
 export const boundaries = [
   100, 200, 300, 400, 510, 630, 770, 920, 1080, 1270, 1480, 1720, 2000, 2320, 2700, 3150, 3700, 4400,
 ];
-export const atomHop = fs / 400;
-export const sigma = 0.0015;
 export const methods = ['sine', 'atomic', 'mosaic', 'vocoder', 'interrupted', 'reversed'] as const;
 export type Method = (typeof methods)[number];
 export type Version = Method | 'original';
@@ -21,36 +19,19 @@ export const settings: Record<Method, number[]> = {
 };
 export const defaults: Record<Method, number> = {
   sine: 3,
-  atomic: 1,
+  atomic: 3,
   mosaic: 80,
   vocoder: 4,
   interrupted: 6,
   reversed: 80,
 };
 
-export type Atom = { sample: number; frequency: number; amplitude: number };
-export function atoms(x: Float32Array, count: number) {
-  const bands = bank(x, 32, 100, 150, 6000);
-  const events: Atom[] = [];
-  for (let sample = atomHop / 2; sample < x.length; sample += atomHop) {
-    const order = bands.slice().sort((a, b) => b.env[sample] - a.env[sample]);
-    for (const { l, h, env } of order.slice(0, count)) {
-      events.push({ sample, frequency: Math.sqrt(l * h), amplitude: env[sample] });
-    }
-  }
-  return events;
-}
-export function atomic(x: Float32Array, count: number) {
-  const y = new Float32Array(x.length);
-  const r = Math.ceil(4 * sigma * fs);
-  const kernel = Float64Array.from({ length: 2 * r + 1 }, (_, i) => gauss((i - r) / (sigma * fs)));
-  for (const { sample, frequency, amplitude } of atoms(x, count)) {
-    // A common phase reference avoids cancellations between neighbouring atoms of one channel.
-    const omega = (tau * frequency) / fs;
-    for (let j = Math.max(0, sample - r); j <= Math.min(y.length - 1, sample + r); j++)
-      y[j] += amplitude * kernel[j - sample + r] * Math.cos(omega * j);
-  }
-  return y;
+// MATLAB renders the atomic versions offline from the same six recordings.
+// Never silently substitute an unprocessed clip if a rendition is missing.
+type SpeechInput = Input & { atomicChannels?: number };
+export function atomicKey(key: string, count = defaults.atomic) {
+  if (!settings.atomic.includes(count)) throw Error('Unknown atomic selection');
+  return key + '-atomic-' + count;
 }
 
 export function blocks(x: Float32Array, noise: Float32Array, size: number) {
@@ -96,7 +77,7 @@ export function reversed(x: Float32Array, ms: number) {
   });
 }
 
-export function transform(input: Input, kind: Version, p = kind === 'original' ? 0 : defaults[kind]) {
+export function transform(input: SpeechInput, kind: Version, p = kind === 'original' ? 0 : defaults[kind]) {
   if (kind !== 'original' && !settings[kind].includes(p)) throw Error('Unknown speech setting');
   const x = input.clip;
   switch (kind) {
@@ -105,7 +86,8 @@ export function transform(input: Input, kind: Version, p = kind === 'original' ?
     case 'sine':
       return replica(input, p);
     case 'atomic':
-      return atomic(x, p);
+      if (input.atomicChannels !== p) throw Error('AtomicSound12 output required');
+      return x;
     case 'mosaic':
       return mosaic(x, p);
     case 'vocoder':
@@ -116,7 +98,7 @@ export function transform(input: Input, kind: Version, p = kind === 'original' ?
       return reversed(x, p);
   }
 }
-export function speechSignal(input: Input, kind: Version, p?: number) {
+export function speechSignal(input: SpeechInput, kind: Version, p?: number) {
   const y = transform(input, kind, p).map((v, i, a) => v * gate(i / fs, (a.length - 1) / fs, 0.008));
   const peak = y.reduce((a, x) => Math.max(a, Math.abs(x)), 0);
   if (!Number.isFinite(peak) || peak < 1e-9) throw Error('Invalid speech signal');

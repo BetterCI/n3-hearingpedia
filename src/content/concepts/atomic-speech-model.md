@@ -8,7 +8,7 @@ tags: ["ASM"]
 aliases: ["ASM"]
 batch: 2
 status: "draft"
-last_updated: "2026-10-09"
+last_updated: "2026-12-29"
 literature_checked_at: "2026-10-09"
 authors: ["AI 辅助编写"]
 references: ["kong-atomic-2025","meng-get-2023","mallat-1993"]
@@ -124,7 +124,9 @@ ASM 用局部化事件研究信息稀疏度；一般时频字典方法也可写�
 
 ## 计算实现与开放资源
 
-[GET 声码器作者仓库](https://github.com/BetterCI/GETVocoder) 提供相关高斯单元和刺激图合成入口，但不是已经核验的完整 ASM 实验复现包。原子语音模型的正式论文是确定分带、欠采样、事件选择和率统计口径的主要依据。本文不将匹配追踪工具或 GET 仓库直接标成 ASM 官方实现。[1](#ref-kong-atomic-2025)[2](#ref-meng-get-2023)
+[AtomicSound 公开仓库](https://github.com/BetterCI/AtomicSound/tree/a23d8ad5649f910c9222380fd50a5bd3973b7797)提供 MATLAB 主程序和示例。本站博物馆用该程序处理普通话和英语录音。示例脚本每帧保留 32 带中的 2 带，展区默认保留 3 带，两者均采用每秒 100 帧的设置。这里的 3/32 是每帧的选带比例，不能直接解释成保留了多少语音信息。公开代码与论文所用条件需要分别核对。[1](#ref-kong-atomic-2025)
+
+[GET 声码器作者仓库](https://github.com/BetterCI/GETVocoder) 提供相关高斯单元和刺激图合成入口。原子语音模型的正式论文是确定研究分带、欠采样、事件选择和率统计口径的主要依据。[1](#ref-kong-atomic-2025)[2](#ref-meng-get-2023)
 
 复现可先保存事件表，每行包括时间、分析带、权重、载频、宽度和耳别，再合成声波。事件表支持核查总数、时间空缺、耳间重叠和峰值；还可分离选择阶段与合成阶段的错误。若处理后统一音量，应记录增益，检查削波及是否改变弱事件的相对贡献。
 

@@ -1,8 +1,9 @@
 ---
 import T from './Text.astro'
-import {url} from '../lib/paths'
+import {url,asset} from '../lib/paths'
 import {speechLabels} from './speech-data'
-import {methods} from './speech-dsp'
+import {prints} from './speech-shapes'
+import {methods,defaults} from './speech-dsp'
 import {lessonFor} from '../lib/film-lessons'
 interface Props {standalone?:boolean}
 const {standalone=false}=Astro.props
@@ -16,15 +17,29 @@ const Heading=standalone?'h1':'h2'
   </div>
   {standalone?<a href={url('museum')+'#speech'}>← <T t={['回到展厅','Museum']}/></a>:<a id="speech-link" href={url('museum/speech')}><T t={['单独打开','Open exhibit']}/> ↗</a>}
  </header>
- <p class="lead"><T t={['同一句话，换掉不同的声音线索。你还能听懂多少？','One sentence, different clues. How much can you still understand?']}/></p>
- <div class="listening-desk">
-  <div class="cuts">
-   {methods.map(key=><button type="button" data-speech={key}>
-    <span aria-hidden="true" class="triangle">▶</span>
-    <span><T t={speechLabels[key].name}/><small data-zh lang="en">{speechLabels[key].name[1]}</small></span>
-   </button>)}
-  </div>
-  <div class="compare">
+ <div class="intro">
+  <p class="lead"><T t={['同一句话，换掉不同的声音线索。你还能听懂多少？','One sentence, different clues. How much can you still understand?']}/></p>
+   <div class="controls">
+    <button id="speech-original" type="button" class="primary" data-speech="original"><span class="triangle" aria-hidden="true">▶</span><T t={['原声','Original']}/></button>
+    <button type="button" id="speech-more"><T t={['换一句','Next phrase']}/> <small id="speech-count">1 / 3</small></button>
+    <div class="voice-pair" role="group" aria-label="语音语言 / Speech language"><button type="button" data-spoken="zh">普通话</button><button type="button" data-spoken="en">English</button></div>
+   </div>
+ </div>
+ <div class="cuts prints">
+  {methods.map((key,i)=><button type="button" data-speech={key} style={'--ice:'+prints[key].ink}>
+   <span class="quick">
+    <img src={asset('museum/speech-'+key+'.webp')} loading={standalone?'eager':'lazy'} width="720" height="460" alt=""/>
+    <canvas width="720" height="460" hidden aria-hidden="true"></canvas>
+    <span aria-hidden="true" class="cue triangle">▶</span>
+    <progress class="meter" hidden max="1" value="0" aria-hidden="true"></progress>
+   </span>
+   <span class="caption">
+    <i aria-hidden="true">{'ABCDEF'[i]}</i>
+    <span><T t={speechLabels[key].name}/>{key==='atomic'&&<span id="speech-ratio">{defaults.atomic}/32</span>}<small data-zh lang="en">{speechLabels[key].name[1]}</small></span>
+   </span>
+  </button>)}
+ </div>
+ <div class="compare">
    <div class="speech-graph">
     <canvas id="speech-spectrum" width="840" height="240" role="img" aria-label="输出语音频谱图 / Spectrogram of the output"></canvas>
     <span class="sweep" hidden></span>
@@ -35,12 +50,6 @@ const Heading=standalone?'h1':'h2'
     <progress id="speech-meter" class="meter" max="1" value="0" aria-label="播放进度 / Progress"></progress>
     <output id="speech-time"></output>
    </div>
-   <div class="controls">
-    <button id="speech-original" type="button" class="primary" data-speech="original"><span class="triangle" aria-hidden="true">▶</span><T t={['原声','Original']}/></button>
-    <button type="button" id="speech-more"><T t={['换一句','Next phrase']}/> <small id="speech-count">1 / 3</small></button>
-    <div class="voice-pair" role="group" aria-label="语音语言 / Speech language"><button type="button" data-spoken="zh">普通话</button><button type="button" data-spoken="en">English</button></div>
-   </div>
-  </div>
  </div>
  <p id="speech-error" role="status"></p>
  <details id="speech-text"><summary><T t={['看原句','Read the sentence']}/></summary><p id="speech-transcript"></p></details>
@@ -55,12 +64,13 @@ const Heading=standalone?'h1':'h2'
     </div>
     <p id="speech-note"></p>
     <a id="speech-reference" href={'https://doi.org/'+speechLabels.atomic.doi}>{speechLabels.atomic.cite}</a>
+    <a id="speech-code" href="https://github.com/BetterCI/AtomicSound/blob/a23d8ad5649f910c9222380fd50a5bd3973b7797/AtomicSound12.m"><T t={['生成代码 · BetterCI/AtomicSound','Rendering code · BetterCI/AtomicSound']}/> ↗</a>
     <a id="speech-abstract" href="https://acousticalsociety.org/wp-content/uploads/2020/10/PAS_148_4.pdf#page=306">Meng (2020). Perception of atomic speech. 4aSCa10 ↗</a>
    </div>
    <div>
     <h3><T t={['同一句话，线索不止一种','More than one clue']}/></h3>
     <p><T t={['听清几个词，可能靠节奏、频谱，也可能靠你熟悉的语言。先听原句会改变下一遍的听感。试试换一句。','Rhythm, spectral shape and familiar language can all help. Hearing the original can prime a later response. Try a new phrase.']}/></p>
-    <p><T t={['图中从左到右是时间，从下到上是频率。颜色越亮，输出信号在那里的频谱幅度越大。这里演示信号处理，不给听力打分。','Time runs left to right. Frequency increases upward. Brighter colours show larger spectral magnitudes in the output. These are signal processing examples with no hearing score.']}/></p>
+    <p><T t={['封面是艺术图形，播放时光迹的亮度随声音强弱变化。下方声谱图从左到右是时间，从下到上是频率。颜色越亮，输出语音在那里的频谱幅度越大。体验不给听力打分。','The cover art lights up with the sound level. In the spectrogram below the covers, time runs left to right and frequency increases upward. Brighter colours show larger spectral magnitudes. There is no hearing score.']}/></p>
     <div class="more-links">
      <a href={url('concepts/speech-redundancy')}><T t={['语音冗余性','Speech redundancy']}/> ↗</a>
      <a href={url('concepts/atomic-speech-model')}><T t={['原子语音模型','Atomic speech model']}/> ↗</a>
@@ -82,23 +92,32 @@ const Heading=standalone?'h1':'h2'
 .speech header a,.more-links a{font-size:14px;color:var(--sub);padding-block:8px}
 .speech #speech-title{font:500 clamp(31px,3.3vw,46px)/1.25 var(--font-serif);letter-spacing:.02em;margin-top:8px}
 .speech p{color:#c5d4dd;line-height:1.7;margin:10px 0 16px}
-.speech .lead{font-size:clamp(15px,1.45vw,19px);margin-bottom:24px}
-.listening-desk,.explain{display:grid;grid-template-columns:1fr 1.05fr;gap:clamp(20px,4vw,60px);margin-bottom:23px}
-.listening-desk>*,.explain>*{min-width:0}
-.cuts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
-.speech .cuts button{display:flex;align-items:center;text-align:left;gap:14px;border:1px solid #30414f;border-radius:10px;padding:13px;background:#0b1925;line-height:1.35;color:#eaf1f4}
-.speech .cuts button:hover{border-color:#628394}
-.speech .cuts button[aria-current=true]{border-color:#cc9e72;background:#231f20;color:var(--ice)}
-.cuts .triangle{font-size:14px;color:var(--ice);flex:none}
-.cuts small{display:block;font:13px/1.3 var(--font);color:#adc0cf;margin-top:3px}
-.speech-graph{height:clamp(128px,13vw,173px);position:relative;background:#071221;overflow:hidden;border-radius:9px}
+.intro{display:flex;justify-content:space-between;gap:8px 24px;align-items:center;flex-wrap:wrap;margin:6px 0 22px}
+.speech .lead{font-size:clamp(15px,1.38vw,18px);margin:0;line-height:1.5}
+.explain{display:grid;grid-template-columns:1fr 1.05fr;gap:clamp(20px,4vw,60px);margin-bottom:23px}
+.explain>*{min-width:0}
+.speech .cuts{grid-template-columns:repeat(3,minmax(0,1fr));gap:24px 22px}
+.speech .cuts button{display:block;text-align:left;min-width:0;align-self:start;line-height:1.35;color:#eaf1f4;border-radius:6px}
+.cuts .quick{aspect-ratio:1.92;display:block;position:relative;overflow:hidden}
+.cuts .quick img,.cuts .quick canvas{width:100%;height:100%;object-fit:contain;inset:0;background:transparent}
+.cuts .quick img{mask-image:linear-gradient(90deg,transparent,#000 15% 85%,transparent)}
+.cuts .quick canvas{mix-blend-mode:screen;pointer-events:none}
+.cuts .caption{display:flex;align-items:baseline;gap:11px;margin:11px 0 0 3px;font:500 clamp(17px,1.54vw,21px)/1.25 var(--font-serif)}
+.cuts #speech-ratio{display:inline-block;margin-left:.52em;color:var(--ice);font:italic .81em Georgia;white-space:nowrap}
+.cuts .caption i{font:italic 17px Georgia;color:var(--ice)}
+.cuts .caption small{display:block;color:var(--sub);font:14px/1.35 var(--font);margin-top:4px}
+.cuts button[aria-current=true] .caption,.cuts button:hover .caption{color:var(--ice)}
+.cuts button[aria-pressed=true] .cue,.cuts button:hover .cue{color:var(--bg);background:var(--ice)}
+.cuts button:hover img{filter:brightness(1.15)}
+.speech .compare{margin:26px 0 15px}
+.speech-graph{height:clamp(102px,12vw,155px);position:relative;background:#071221;overflow:hidden;border-radius:7px}
 .speech-graph canvas{display:block;width:100%;height:100%}
 .sweep{position:absolute;left:0;inset-block:0;width:1px;background:white;box-shadow:0 0 8px #ffba78}
 .axes{pointer-events:none;position:absolute;inset:6px auto 6px 7px;display:flex;flex-direction:column;justify-content:space-between;font:11px monospace;text-shadow:0 1px 4px black}
 .speech-progress{margin:12px 0;color:var(--ice);font-size:14px;flex-wrap:nowrap}
 .speech-progress output{font:12px monospace;color:var(--sub)}
 .speech-progress b{font-weight:500}
-.speech .controls{justify-content:space-between;gap:9px}
+.speech .controls{gap:clamp(16px,2.4vw,34px)}
 .speech .controls button{font-size:15px;min-height:44px}
 .speech .controls .primary{gap:8px;padding:8px 16px}
 .speech .controls small{display:inline;color:var(--sub);font-size:12px}
@@ -118,15 +137,38 @@ const Heading=standalone?'h1':'h2'
 .more-links{gap:3px 16px}
 :global(.museum.hide) .speech details,:global(.museum.hide) .speech #speech-original{display:none}
 @media(max-width:920px){
-.listening-desk,.explain{grid-template-columns:1fr;gap:16px}
-.speech{padding-block:26px}
-.speech .cuts button{font-size:15px;padding:12px 10px;gap:9px}
-.speech .cuts small{font-size:12px}
-.speech .cuts{gap:7px}
-.speech .lead{margin:8px 0 18px}
+.explain{grid-template-columns:1fr;gap:16px}
+.speech{padding-block:24px}
+.speech .intro{margin-bottom:15px}
 .speech .controls button{font-size:14px}
 .speech .controls .primary{padding:8px 13px}
-.speech .speech-graph{height:clamp(94px,28vw,168px)}
+.speech .cuts{gap:20px 14px}
+.speech .cuts .quick{aspect-ratio:720/460}
+.cuts .caption{gap:8px;margin:8px 0 0}
+.cuts .caption small{font-size:13px}
 }
-@media(max-width:389px){.speech .controls button,.speech .controls small{font-size:13px}.speech .controls .primary{padding-inline:9px}.speech .controls small{display:none}.speech .cuts button{padding-inline:7px}.speech .cuts small{font-size:11px}}
+@media(max-width:690px){
+.speech .cuts{grid-template-columns:repeat(2,minmax(0,1fr));gap:17px 12px}
+.speech .intro{margin:7px 0 12px;gap:10px}
+.speech .controls{width:100%;justify-content:space-between;gap:8px}
+.speech .speech-graph{height:clamp(90px,28vw,135px)}
+.speech .compare{margin-top:19px}
+.speech .cuts .caption i{font-size:14px}
+.speech .cuts .caption small{font-size:12px;margin-top:2px}
+.speech .cuts .caption{font-size:16px;gap:6px;margin-top:6px}
+.speech .cuts .quick .cue{width:28px;height:28px;bottom:4px;left:4px;font-size:11px}
+.speech .cuts .quick{aspect-ratio:1.75}
+.speech header a{font-size:13px}
+.speech .rubric{font-size:10px;letter-spacing:.08em}
+.speech .lead{font-size:14px}
+}
+@media(max-width:389px){
+.speech .controls button,.speech .controls small{font-size:13px}
+.speech .controls .primary{padding-inline:9px}
+.speech .controls small{display:none}
+.speech .cuts .caption small{font-size:11px}
+.speech .cuts .caption{font-size:15px}
+.speech #speech-title{font-size:26px}
+.speech .rubric{max-width:190px}
+}
 </style>

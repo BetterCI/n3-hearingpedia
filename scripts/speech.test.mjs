@@ -1,3 +1,5 @@
+import { prints, project, aperture } from '../src/museum/speech-shapes.ts';
+import sharp from 'sharp';
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
@@ -9,8 +11,7 @@ import {
   settings,
   defaults,
   speechSignal,
-  atoms,
-  atomHop,
+  atomicKey,
   blocks,
   boundaries,
   interrupted,
@@ -56,11 +57,19 @@ for (const language of ['zh', 'en'])
         assert.ok(speechLabels[k].doi.startsWith('10.'));
         let prev;
         for (const p of settings[k]) {
-          const y = speechSignal(input, k, p);
+          const sample =
+            k === 'atomic'
+              ? {
+                  ...input,
+                  atomicChannels: p,
+                  clip: pcm(Uint8Array.from(readFileSync(atomicKey(stem, p) + '.wav')).buffer),
+                }
+              : input;
+          const y = speechSignal(sample, k, p);
           verify(y, clip);
           assert.ok(rms(y.map((v, i) => v - original[i])) > 0.01, k);
           if (prev) assert.ok(rms(y.map((v, i) => v - prev[i])) > 0.002, k + ' ineffective setting ' + p);
-          if (p === defaults[k]) assert.deepEqual(y, speechSignal(input, k));
+          if (p === defaults[k]) assert.deepEqual(y, speechSignal(sample, k));
           prev = y;
         }
       }
@@ -78,22 +87,13 @@ test('Sine reconstruction selects moving resonance tracks in order', () => {
     freqs.forEach((f, k) => assert.ok(k < p ? power(y, f) > 8 : power(y, f) < 0.2));
   }
 });
-test('Gaussian atoms sample the dominant tone channel at 400 steps per second', () => {
-  const clip = signal(1000);
-  for (const p of settings.atomic) {
-    const events = atoms(clip, p);
-    assert.equal(events.length, 400 * p);
-    for (let i = 20; i < 400; i++) {
-      const group = events.slice(i * p, (i + 1) * p);
-      assert.ok(group.every((e) => e.sample === (i + 0.5) * atomHop));
-      assert.ok(Math.abs(group[0].frequency - 1000) < 70);
-      assert.equal(new Set(group.map((e) => e.frequency)).size, p);
-      assert.ok(group.every((e, j) => !j || group[j - 1].amplitude >= e.amplitude));
-    }
-  }
-  const y = speechSignal({ clip }, 'atomic');
-  const centre = atoms(clip, 1)[100].frequency;
-  assert.ok(power(y, centre) > 20 * power(y, 2000));
+test('AtomicSound12 uses 3/32 by default and never falls back to the original', () => {
+  assert.equal(defaults.atomic, 3);
+  assert.equal(atomicKey('sine-zh'), 'sine-zh-atomic-3');
+  assert.throws(() => atomicKey('sine-zh', 9));
+  const clip = signal(620);
+  assert.throws(() => speechSignal({ clip }, 'atomic'), /AtomicSound12/);
+  assert.throws(() => speechSignal({ clip, atomicChannels: 1 }, 'atomic', 3), /AtomicSound12/);
 });
 test('Mosaic matches RMS of each tile including the partial last tile', () => {
   assert.equal(boundaries.length, 18);
@@ -135,4 +135,28 @@ test('Periodic gaps and segment boundaries', () => {
   }
   assert.throws(() => speechSignal({ clip: x }, 'atomic', 99));
   assert.throws(() => speechSignal({ clip: new Float32Array(2048) }, 'original'));
+});
+
+test('Six distinct museum prints and registered light paths', async () => {
+  const files = new Set();
+  for (const key of methods) {
+    const raw = readFileSync('public/museum/speech-' + key + '.webp');
+    const info = await sharp(raw).metadata();
+    assert.deepEqual([info.width, info.height, info.format], [720, 460, 'webp']);
+    files.add(raw.toString('base64'));
+    const { layers } = prints[key];
+    let visible = 0;
+    for (let k = 0; k < layers; k++)
+      for (let i = 0; i <= 100; i++)
+        for (let j = 0; j <= 10; j++) {
+          const u = i / 100,
+            v = j / 5 - 1;
+          if (!aperture(key, u, v)) continue;
+          const [x, y] = project(key, u, v, k);
+          assert.ok(x > 0 && x < 720 && y > 0 && y < 460, key + ' light outside canvas at ' + x + ', ' + y);
+          visible++;
+        }
+    assert.ok(visible > 500);
+  }
+  assert.equal(files.size, methods.length);
 });

@@ -35,8 +35,10 @@ const museum=await get('museum/');
 assert.ok(museum.includes('id="hear"')&&museum.includes('id="another"'));
 const speech=await get('museum/speech/');
 for(const html of [museum,speech]){
-  for(const kind of ['sine','atomic','mosaic','vocoder','interrupted','reversed','original'])
+  for(const kind of ['sine','atomic','mosaic','vocoder','interrupted','reversed','original']){
     assert.ok(html.includes('data-speech="'+kind+'"'),kind+' direct speech playback');
+    if(kind!=='original')assert.ok(html.includes(base+'/museum/speech-'+kind+'.webp'),kind+' speech print');
+  }
 }
 assert.ok(museum.includes('href="#speech"')&&museum.includes(base+'/museum/speech/'));
 checkNavigation(speech,'museum','location');

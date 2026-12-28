@@ -9,7 +9,7 @@ interface Props { exhibit?:Exhibit; speech?:boolean }
 const {exhibit:e,speech=false}=Astro.props
 const canonical=new URL(Astro.url.pathname,Astro.site)
 const title=speech?'语音冗余 · Speech redundancy | 听觉错觉博物馆':e?e.title.join(' · ')+' | 听觉错觉博物馆':'听觉错觉博物馆 · n³ Museum of Auditory Illusions'
-const poster=asset('museum/'+(e?.id||'nautilus')+'.webp')
+const poster=asset('museum/'+(speech?'speech-atomic':e?.id||'nautilus')+'.webp')
 ---
 <!doctype html>
 <html lang="zh-CN">
