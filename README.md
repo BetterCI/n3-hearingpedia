@@ -6,6 +6,12 @@
 
 网站地址：<https://betterci.github.io/n3-hearingpedia/>
 
+## v1.9.0 · 听觉世界模拟器
+
+[开始聆听](https://betterci.github.io/n3-hearingpedia/worlds/) · [English](https://betterci.github.io/n3-hearingpedia/worlds/?lang=en) · [展览模式](https://betterci.github.io/n3-hearingpedia/worlds/?kiosk=1) · [依据、许可和试听表](docs/worlds.md)
+
+八个主题共用十二个声音场景。先以低音量试听，再用 A–D 切换条件。支持双语语句、听力图编辑、三维声场投影、声码器事件图、能量匹配及本地音频。研究模式显示计算参数，模型尚待专业审阅。
+
 ## v1.8.0 · 听觉错觉博物馆
 
 [直接听](https://betterci.github.io/n3-hearingpedia/museum/) · [English](https://betterci.github.io/n3-hearingpedia/museum/?lang=en)
