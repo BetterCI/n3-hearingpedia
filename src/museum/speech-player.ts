@@ -1,10 +1,19 @@
 import { $, all, assets, base, btn, lang, mode, t, translate } from './visit';
 import { play, stop } from './audio';
 import { loadSpeech, type Language } from './media';
+import { illuminate } from './speech-light';
 import { fs } from './sound';
 import { frame } from '../lib/studio/dsp';
 import { excerpts, speechLabels } from './speech-data';
-import { defaults, settings, methods, speechSignal, type Method, type Version } from './speech-dsp';
+import {
+  atomicKey,
+  defaults,
+  settings,
+  methods,
+  speechSignal,
+  type Method,
+  type Version,
+} from './speech-dsp';
 
 const standalone = $('#speech').dataset.standalone === 'yes';
 const params = standalone ? new URLSearchParams(location.search) : new URLSearchParams();
@@ -33,7 +42,10 @@ let shown: Float32Array | undefined;
 function label() {
   const data = speechLabels[method];
   const name = translate(data.name);
-  $('#speech-now').textContent = version === 'original' ? t('原声', 'Original') : name;
+  const ratio = preset.atomic + '/32';
+  $('#speech-now').textContent =
+    version === 'original' ? t('原声', 'Original') : version === 'atomic' ? name + ' · ' + ratio : name;
+  $('#speech-ratio').textContent = ratio;
   for (const b of cuts) {
     const selected = b.dataset.speech === version;
     b.setAttribute('aria-current', String(selected));
@@ -51,7 +63,7 @@ function label() {
   const ref = $<HTMLAnchorElement>('#speech-reference');
   ref.href = 'https://doi.org/' + data.doi;
   ref.textContent = data.cite + ' ↗';
-  $('#speech-abstract').hidden = method !== 'atomic';
+  $('#speech-code').hidden = $('#speech-abstract').hidden = method !== 'atomic';
   for (const [i, b] of all('[data-preset]').entries()) {
     const p = settings[method][i];
     b.textContent = p + translate(data.unit);
@@ -62,7 +74,8 @@ function link() {
   const url = new URL(base + 'speech/', location.origin);
   url.searchParams.set('method', method);
   if (index) url.searchParams.set('clip', excerpts[index].id);
-  if (preset[method] !== defaults[method]) url.searchParams.set('p', String(preset[method]));
+  if (method === 'atomic' || preset[method] !== defaults[method])
+    url.searchParams.set('p', String(preset[method]));
   url.searchParams.set('voice', voice);
   url.searchParams.set('lang', lang ? 'en' : 'zh');
   if (standalone) history.replaceState(null, '', url);
@@ -105,13 +118,16 @@ async function prepare(token: number) {
   const kind = version,
     p = kind === 'original' ? 0 : preset[kind];
   const cut = kind + '/' + p;
-  const input = await loadSpeech(assets, key, voice, kind === 'sine');
+  const input = await loadSpeech(assets, kind === 'atomic' ? atomicKey(key, p) : key, voice, kind === 'sine');
   if (token !== revision) return input.clip; // The audio engine also discards cancelled requests.
   if (cachedKey !== key) {
     cache.clear();
     cachedKey = key;
   }
-  if (!cache.has(cut)) cache.set(cut, speechSignal(input, kind, p));
+  if (!cache.has(cut)) {
+    const source = kind === 'atomic' ? { ...input, atomicChannels: p } : input;
+    cache.set(cut, speechSignal(source, kind, p));
+  }
   const y = cache.get(cut)!;
   plot(y);
   $('#speech-time').textContent = (y.length / fs).toFixed(1) + ' s';
@@ -140,20 +156,36 @@ function listen(next: Version, toggle = false) {
   meter.value = 0;
   label();
   link();
+  const art = cuts.find((b) => b.dataset.speech === next)!;
+  const progress = art.querySelector('progress');
+  const overlay = art.querySelector('canvas');
+  let output: Float32Array;
+  if (progress) {
+    progress.value = 0;
+    progress.hidden = false;
+  }
   void play(
     async () => {
-      const y = await prepare(token);
-      return [y, y];
+      output = await prepare(token);
+      return [output, output];
     },
     (time, duration) => {
       meter.value = time / duration;
-      sweep.hidden = mode('still');
+      const still = mode('still');
+      if (progress) progress.value = meter.value;
+      if (overlay && next !== 'original') {
+        overlay.hidden = still;
+        if (!still) illuminate(overlay, next, output, time);
+      }
+      sweep.hidden = still;
       sweep.style.left = 100 * meter.value + '%';
     },
     (complete) => {
       revision++;
       active = false;
       meter.value = complete ? 1 : 0;
+      if (overlay) overlay.hidden = true;
+      if (progress) progress.hidden = true;
       sweep.hidden = true;
       label();
     },
@@ -208,5 +240,5 @@ else {
     },
     { rootMargin: '180px' },
   );
-  observer.observe(canvas);
+  observer.observe($('.speech .cuts'));
 }

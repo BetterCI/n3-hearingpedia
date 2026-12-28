@@ -95,12 +95,34 @@ async function examine(width, height, language, lobby) {
     assert.equal(await count(), 0);
     assert.equal(await page.locator('#speech details[open]').count(), 0);
     assert.equal(await page.locator('html').getAttribute('lang'), language === 'en' ? 'en' : 'zh-CN');
+    await page
+      .locator('.cuts img')
+      .evaluateAll(async (images) => Promise.all(images.map((img) => img.decode())));
+    const covers = await page
+      .locator('.cuts img')
+      .evaluateAll((images) => images.map((img) => [img.currentSrc, img.naturalWidth, img.naturalHeight]));
+    assert.equal(new Set(covers.map(([src]) => src)).size, methods.length);
+    assert.ok(covers.every(([, w, h]) => w === 720 && h === 460));
     await shot('-ready');
     if (!lobby) await page.screenshot({ path: out + name + '-screen.jpg', quality: 85 });
     if (width === 320) await page.waitForFunction(() => performance.now() > 3000);
     const graphs = new Set();
     for (const k of [...methods, 'original']) {
       await hear('[data-speech="' + k + '"]');
+      const playing = page.locator('.cuts [aria-pressed=true]');
+      assert.equal(await page.locator('.cuts progress:visible').count(), k === 'original' ? 0 : 1);
+      if (k !== 'original' && width !== 320) {
+        await page.waitForFunction(() => {
+          const canvas = document.querySelector('.cuts [aria-pressed=true] canvas:not([hidden])');
+          return canvas
+            ?.getContext('2d')
+            .getImageData(0, 0, 720, 460)
+            .data.some((v) => v !== 0);
+        });
+        assert.equal(await page.locator('.cuts canvas:visible').count(), 1);
+        if (width === 1440 && k === 'atomic')
+          await playing.screenshot({ path: out + name + '-lit.jpg', quality: 90 });
+      } else assert.equal(await page.locator('.cuts canvas:visible').count(), 0);
       graphs.add(await page.locator('#speech-spectrum').evaluate((el) => el.toDataURL()));
       assert.equal(await page.locator('[data-speech][aria-pressed=true]').getAttribute('data-speech'), k);
     }
@@ -108,6 +130,10 @@ async function examine(width, height, language, lobby) {
     await tap('#speech-original');
     assert.ok(await page.locator('.rail .halt').isDisabled());
     await hear('[data-speech=sine]');
+    await tap('[data-speech=sine] .caption');
+    assert.ok(await page.locator('.rail .halt').isDisabled());
+    assert.equal(await page.locator('.cuts canvas:visible,.cuts progress:visible').count(), 0);
+    await hear('[data-speech=sine] img');
     await tap('#speech-text summary');
     const before = await page.locator('#speech-transcript').textContent();
     await hear('#speech-more');
@@ -119,7 +145,23 @@ async function examine(width, height, language, lobby) {
     assert.ok(await page.locator('.rail .halt').isDisabled());
     await hear('[data-speech=atomic]');
     await tap('#speech-method summary');
-    await hear('[data-preset="1"]');
+    assert.equal(await page.locator('#speech-ratio').textContent(), '3/32');
+    assert.equal(await page.locator('[data-preset="1"]').getAttribute('aria-pressed'), 'true');
+    for (const [i, p] of [
+      [0, 1],
+      [2, 6],
+      [1, 3],
+    ]) {
+      await hear('[data-preset="' + i + '"]');
+      assert.equal(await page.locator('#speech-ratio').textContent(), p + '/32');
+      assert.ok(
+        await page.evaluate(
+          (p) =>
+            performance.getEntriesByType('resource').some((e) => e.name.endsWith('-atomic-' + p + '.wav')),
+          p,
+        ),
+      );
+    }
     await tap('.rail .halt');
     await shot('-details');
     const url = lobby ? await page.locator('#speech-link').getAttribute('href') : page.url();
@@ -152,7 +194,7 @@ async function examine(width, height, language, lobby) {
       'OK',
       name,
       lobby ? 'lobby and share' : 'standalone',
-      '6 methods + reference, settings, audio, language, teacher mode, keyboard',
+      '6 covers, light, reference, settings, audio, language, teacher mode, keyboard',
     );
   } catch (e) {
     await page.screenshot({ path: out + name + '-failed.jpg' });

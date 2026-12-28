@@ -28,14 +28,14 @@ export const speechLabels: Record<Method, Label> = {
   atomic: {
     name: ['原子语音', 'Atomic speech'],
     hint: [
-      '每隔 2.5 毫秒，挑出最突出的频带，弹出极短的音。',
-      'Every 2.5 ms, tiny tone bursts mark the strongest bands.',
+      '把一句话分成 32 个频带。每隔 10 毫秒，选出包络峰值最高的几个频带。',
+      'Split speech into 32 bands. Every 10 ms, keep the bands with the strongest envelope peaks.',
     ],
-    description: ['每次保留', 'Atoms per step'],
-    unit: [' 个原子', ''],
+    description: ['每帧保留', 'Bands kept'],
+    unit: ['/32', '/32'],
     note: [
-      '教学版用 32 个对数频带覆盖 150–6000 Hz。每秒采样 400 次，每次保留包络最强的 1、3 或 6 带。用中心频率、对应包络幅度和高斯窗合成 Gabor 原子，σ = 1.5 ms。每秒分别放置 400、1200 或 2400 个原子。相位与窗宽由本站选定，不能换算为论文的识别阈值。',
-      'Teaching model. Sample envelopes from 32 log bands spanning 150–6000 Hz at 400 steps/s. Retain the strongest 1, 3 or 6. Sum Gaussian-windowed tones at band centres with the sampled amplitudes (σ = 1.5 ms). This schedules 400, 1200 or 2400 atoms/s. Phase and width are local choices, so paper thresholds do not transfer.',
+      '本站用公开的 MATLAB 程序 AtomicSound12 离线生成。80–7990 Hz 按 ERB 率分成 32 带，取各带包络在帧内的峰值，再跨带排序。高斯脉冲调制原语音的带内时间精细结构。默认 3/32，每秒选择 300 个位置。公开示例为 2/32。参数用于试听，不能据此推断论文的识别阈值。',
+      'Rendered offline with the public MATLAB program AtomicSound12. The 32 bands span 80–7990 Hz on the ERB-rate scale. Within-frame envelope peaks compete across bands. Gaussian pulses modulate the original within-band fine structure. Our default 3/32 selects 300 positions per second. The public test script uses 2/32. These settings do not establish recognition thresholds.',
     ],
     cite: 'Kong, Zhou, Zheng & Meng (2025). Sparse representation of speech using an atomic speech model.',
     doi: '10.1121/10.0036144',
