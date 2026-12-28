@@ -1,4 +1,5 @@
 ---
+import MuseumLinks from '../museum/Links.astro';
 import { getCollection } from 'astro:content';
 import BaseLayout from './BaseLayout.astro';
 import { labs, series, type Lab } from '../data/labs';
@@ -29,6 +30,7 @@ const titles = new Map((await getCollection('concepts')).map(({data}) => [data.s
       <div class="display"><slot name="display" /></div>
       <div class="adjust"><slot name="adjust" /></div>
     </section>
+    <MuseumLinks lab={slug} />
     <slot name="inspection" />
     <div class="notes">
       <section>

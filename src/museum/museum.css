@@ -1,0 +1,898 @@
+html:not(:lang(en)) [data-en],
+html:lang(en) [data-zh],
+.museum [hidden] {
+  display: none !important;
+}
+html:has(.museum) {
+  scroll-padding-top: 84px;
+  background: #060e18;
+}
+.museum {
+  --fg: #eef4f2;
+  --sub: #afc1d0;
+  --edge: #263947;
+  --bg: #060e18;
+  --font-serif: Georgia, 'Source Han Serif SC', 'Songti SC', 'STSong', 'SimSun', serif;
+  min-height: 100dvh;
+  color: var(--fg);
+  background: radial-gradient(ellipse at 65% 10%, #0b1a29, transparent 38%), #060e18;
+  font-size: 16px;
+}
+.museum ::selection {
+  background: #266778;
+  color: white;
+}
+.museum :focus-visible {
+  outline: 2px solid var(--ice);
+  outline-offset: 4px;
+}
+.museum .site-header {
+  background: #07111f;
+  border-color: #1c2d3b;
+  position: relative;
+}
+.museum .site-header .brand-mark,
+.museum .site-header .menu-toggle,
+.museum .site-header .header-search {
+  color: #dce9ef;
+}
+.museum .site-header .header-search {
+  border-color: #354858;
+  background: #142233;
+}
+.museum .site-header kbd {
+  background: none;
+  color: #ccddec;
+  border-color: #354858;
+}
+.museum .site-header .return-top {
+  display: none;
+}
+.museum .site-header .header-inner {
+  justify-content: space-between;
+}
+@media (min-width: 921px) {
+  .museum .site-header nav {
+    color: #bfd1da;
+  }
+  .museum .site-header nav .nav-group:not(.tools) a:is(:hover, [aria-current]),
+  .museum .site-header nav button:hover {
+    color: #91e9ec;
+  }
+  .museum .site-header nav [aria-current]::after {
+    background: #91e9ec;
+  }
+}
+.museum .wrap {
+  width: min(1160px, 90%);
+  margin: auto;
+}
+.rail {
+  position: sticky;
+  top: 0;
+  background: #07121df5;
+  z-index: 12;
+  border-bottom: 1px solid var(--edge);
+}
+.toolbar,
+.paths,
+.actions,
+.turns,
+.heading,
+.transport,
+.colophon {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+.toolbar {
+  min-height: 68px;
+  gap: clamp(8px, 1.55vw, 24px);
+  font-size: 14px;
+}
+.mark,
+.headset {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+}
+.mark {
+  font:
+    22px Georgia,
+    serif;
+  letter-spacing: 0.01em;
+}
+.headset {
+  margin-left: auto;
+}
+.counter {
+  color: var(--ice);
+  font-variant-numeric: tabular-nums;
+}
+.museum :is(main, dialog, .rail) button,
+.actions a {
+  border: none;
+  color: inherit;
+  background: none;
+  padding: 0;
+  min-height: 44px;
+  font-size: inherit;
+}
+.museum :is(main, dialog, .rail, footer) :is(button, a):hover {
+  color: var(--ice);
+}
+.museum button:disabled {
+  opacity: 0.48;
+  cursor: default;
+}
+.museum .halt:not(:disabled) {
+  color: #ffb79a;
+}
+.museum .halt,
+.museum #lang {
+  border-left: 1px solid #3c4b57;
+  padding-left: 16px;
+}
+.museum #lang {
+  font-size: 14px;
+}
+.foyer {
+  position: relative;
+  isolation: isolate;
+  min-height: clamp(490px, 43vw, 640px);
+  display: flex;
+  align-items: center;
+}
+.shell-art {
+  position: absolute;
+  width: 65%;
+  right: -4%;
+  top: 50%;
+  transform: translateY(-50%);
+  z-index: -1;
+  mask-image: radial-gradient(ellipse 52% 52%, black 74%, transparent);
+}
+.shell-art img,
+.plate img,
+.screen img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+.shell-art canvas,
+.screen canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.invitation {
+  padding: 46px 0;
+}
+.rubric {
+  color: var(--ice);
+  font: 500 12px/1.6 var(--font);
+  letter-spacing: 0.13em;
+  text-transform: uppercase;
+}
+.foyer h1,
+.roomhead h1,
+.museum h2,
+.plate h3 {
+  font-family: var(--font-serif);
+  letter-spacing: 0.035em;
+  font-weight: 500;
+}
+.foyer h1 {
+  font-size: clamp(42px, 5.12vw, 72px);
+  line-height: 1.14;
+  margin: 24px 0;
+}
+html:lang(en) .foyer h1 {
+  font-size: clamp(50px, 5.3vw, 75px);
+  max-width: 9em;
+  line-height: 1.02;
+  letter-spacing: -0.035em;
+  text-wrap: balance;
+}
+html:lang(en) .foyer .rubric {
+  display: none;
+}
+.invitation p {
+  color: #c9d6df;
+  font: 400 clamp(16px, 1.48vw, 22px)/1.75 var(--font);
+  max-width: 24em;
+  text-wrap: balance;
+}
+.foyer .actions {
+  margin: 38px 0 12px;
+  gap: 15px;
+}
+.museum .actions :is(a, button),
+.museum button.primary,
+.museum #export,
+.museum .heading > button {
+  display: inline-flex;
+  gap: 12px;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  padding: 10px 19px;
+  border: 1px solid #435662;
+  border-radius: 40px;
+  font-size: 15px;
+  line-height: 1.4;
+}
+.museum .foyer .actions :is(a, button) {
+  padding: 15px 28px;
+  min-height: 54px;
+  font-size: 17px;
+}
+.museum .actions .primary,
+.museum button.primary {
+  background: var(--ice);
+  border-color: var(--ice);
+  color: #0b1924;
+  font-weight: 600;
+}
+.museum .actions :is(button, a):hover,
+.museum button.primary:hover,
+.museum .heading > button:hover,
+.museum .actions [aria-pressed='true'] {
+  background: #d6f9ff15;
+  border-color: var(--ice);
+  color: var(--ice);
+}
+.paths {
+  gap: 25px;
+  color: #c1cfdd;
+  font-size: 15px;
+}
+.paths a,
+.turns a {
+  display: inline-flex;
+  min-height: 44px;
+  align-items: center;
+  gap: 6px;
+}
+#atlas,
+.galleries section {
+  border-top: 1px solid var(--edge);
+  position: relative;
+  padding: 42px 0 56px;
+}
+.heading,
+.turns,
+.colophon {
+  justify-content: space-between;
+}
+.heading {
+  margin-bottom: 24px;
+}
+.heading h2,
+.reading h2,
+.museum dialog h2 {
+  font-size: clamp(23px, 2.4vw, 34px);
+  margin: 9px 0;
+}
+.heading > a,
+.turns,
+.colophon {
+  font-size: 14px;
+  color: var(--sub);
+}
+.heading em {
+  display: inline-block;
+  color: var(--ice);
+  font: italic 26px Georgia;
+  margin-right: 12px;
+}
+.plan {
+  isolation: isolate;
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(6, 1fr);
+  gap: 4px;
+  padding: 15px 0;
+}
+.plan svg {
+  position: absolute;
+  width: 100%;
+  height: 100%;
+  inset: 0;
+  z-index: -1;
+}
+.plan a {
+  display: flex;
+  align-items: center;
+  flex-direction: column;
+  gap: 16px;
+  text-align: center;
+  padding: 8px;
+  font-size: 15px;
+}
+.plan a:nth-of-type(even) {
+  transform: translateY(34px);
+}
+.plan b {
+  display: grid;
+  place-content: center;
+  border-radius: 50%;
+  width: 68px;
+  height: 68px;
+  background: #0b1a28;
+  box-shadow:
+    0 0 0 7px #82aedd0b,
+    0 0 30px #94cdf218;
+  border: 1px solid var(--ice);
+  color: var(--ice);
+  font: italic 28px Georgia;
+}
+.plan a:hover b {
+  background: var(--ice);
+  color: var(--bg);
+}
+.prints {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 195px), 1fr));
+  gap: 24px 18px;
+}
+.plate {
+  display: block;
+  min-width: 0;
+}
+.plate img {
+  border-radius: 5px;
+  aspect-ratio: 720/460;
+  transition: filter 0.28s;
+}
+.plate:hover img {
+  filter: brightness(1.32);
+}
+.plate > div {
+  display: flex;
+  gap: 12px;
+  align-items: baseline;
+  margin: 16px 0 5px;
+}
+.plate .number,
+.plate .go,
+.visited b,
+#save[aria-pressed='true'] {
+  color: var(--ice);
+}
+.plate .go {
+  margin-left: auto;
+}
+.plate .number {
+  font: italic 17px Georgia;
+}
+.plate h3 {
+  font-size: 21px;
+  letter-spacing: 0;
+}
+.plate small {
+  margin-left: 30px;
+}
+.museum small,
+.museum label,
+#caption {
+  display: block;
+  color: var(--sub);
+  font-size: 14px;
+}
+.colophon {
+  padding: 30px 0;
+  border-top: 1px solid var(--edge);
+}
+.roomhead {
+  padding: 34px 0 0;
+}
+.roomhead h1 {
+  font-size: clamp(34px, 4.2vw, 54px);
+  margin-top: 6px;
+}
+.bench,
+.reading,
+.lab-bench {
+  display: grid;
+  grid-template-columns: minmax(0, 1.45fr) minmax(0, 1fr);
+  gap: clamp(28px, 4vw, 68px);
+}
+.instrument {
+  min-width: 0;
+}
+.screen {
+  overflow: hidden;
+  border-radius: 12px;
+  position: relative;
+  aspect-ratio: 720/420;
+  background: #081523;
+  border: 1px solid #223a4b;
+}
+.screen img {
+  height: 100%;
+  object-fit: cover;
+}
+.transport {
+  flex-wrap: nowrap;
+  margin-top: 16px;
+  font-size: 14px;
+  gap: 14px;
+}
+.meter {
+  accent-color: var(--ice);
+  height: 6px;
+  flex: 1;
+  width: 100%;
+  min-width: 0;
+  border: 0;
+  background: #283b4d;
+  border-radius: 5px;
+  overflow: hidden;
+}
+.meter::-webkit-progress-bar {
+  background: #283b4d;
+}
+.meter::-webkit-progress-value {
+  background: var(--ice);
+}
+#clock {
+  font:
+    13px ui-monospace,
+    monospace;
+  color: var(--sub);
+}
+#caption {
+  margin-top: 12px;
+}
+.observation {
+  align-self: center;
+}
+.screen .explore {
+  cursor: pointer;
+}
+.observation h2 {
+  text-wrap: balance;
+  font-size: clamp(20px, 2vw, 29px);
+  line-height: 1.48;
+  margin: 14px 0 18px;
+}
+.observation .rubric {
+  letter-spacing: 0.07em;
+}
+.observation p,
+.reading p,
+.museum dialog p {
+  margin: 14px 0;
+  line-height: 1.8;
+  color: #ccdae2;
+}
+.museum textarea,
+.museum #signature {
+  width: 100%;
+  color: #fff;
+  background: #102333;
+  border: 1px solid #42596a;
+  border-radius: 8px;
+  display: block;
+  margin: 7px 0 14px;
+  padding: 10px 14px;
+  font: 16px/1.6 var(--font);
+  resize: vertical;
+}
+#response {
+  margin: 12px 0;
+  padding-left: 16px;
+  border-left: 2px solid var(--ice);
+  overflow-wrap: anywhere;
+}
+#prompt {
+  margin-top: 12px;
+}
+.lab-bench {
+  margin: 32px 0;
+  padding: 26px 0;
+  border-block: 1px solid var(--edge);
+}
+.museum h3 {
+  font-weight: 500;
+  letter-spacing: 0;
+}
+.museum .lab-bench button,
+.museum .languages button {
+  font-size: 14px;
+  padding: 8px 15px;
+}
+.lab-bench .actions {
+  gap: 8px;
+  margin-top: 14px;
+}
+.museum .languages {
+  margin-bottom: 10px;
+}
+.museum input[type='range'] {
+  display: block;
+  width: 100%;
+  height: 44px;
+  accent-color: var(--ice);
+  cursor: pointer;
+}
+#setting {
+  color: var(--ice);
+}
+.reading {
+  padding: 24px 0 52px;
+  overflow-wrap: anywhere;
+}
+.reading details {
+  border-top: 1px solid var(--edge);
+  padding: 16px 0;
+}
+.reading summary {
+  cursor: pointer;
+  color: var(--ice);
+  min-height: 44px;
+  padding-top: 9px;
+}
+.reading li {
+  margin: 14px 0;
+}
+.reading li a {
+  color: var(--ice);
+}
+.reading code {
+  display: block;
+  margin: 16px 0;
+  color: #ffe3c8;
+}
+.reading aside a {
+  display: block;
+  border-bottom: 1px solid var(--edge);
+  padding: 15px 0;
+  color: var(--sub);
+}
+.turns {
+  margin: 35px 0 24px;
+  padding-top: 20px;
+  border-top: 1px solid var(--edge);
+}
+.turns a:last-child {
+  color: var(--ice);
+}
+.museum dialog {
+  width: min(500px, 94vw);
+  max-height: 88dvh;
+  background: #0c1b2a;
+  color: var(--fg);
+  padding: 32px;
+  border: 1px solid #385064;
+  border-radius: 18px;
+  overscroll-behavior: contain;
+}
+.museum dialog::backdrop {
+  background: #02060ecf;
+  backdrop-filter: blur(6px);
+}
+.museum dialog h2 {
+  margin: 0 24px 22px 0;
+  font-size: 24px;
+}
+.museum dialog .close {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  width: 44px;
+  font-size: 28px;
+}
+.museum dialog .actions {
+  margin: 16px 0;
+}
+.museum dialog label {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  min-height: 48px;
+  color: #e3eef4;
+  font-size: 16px;
+}
+.museum dialog input[type='checkbox'] {
+  width: 20px;
+  height: 20px;
+  flex-shrink: 0;
+  accent-color: var(--ice);
+}
+.stamps a {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  min-height: 49px;
+  border-bottom: 1px solid var(--edge);
+}
+.stamps b {
+  font: italic 20px Georgia;
+}
+.stamps a span:last-child {
+  margin-left: auto;
+  color: var(--ice);
+}
+#secret {
+  color: #ffd698;
+}
+#souvenir {
+  display: block;
+  width: 75%;
+  margin: auto;
+}
+#notice:not(:empty) {
+  position: sticky;
+  top: 72px;
+  z-index: 5;
+  background: #12384c;
+  padding: 12px 18px;
+  color: white;
+}
+.teacher-note,
+.kiosk #save,
+.kiosk [data-open='passport'],
+.kiosk [data-open='print'],
+.kiosk #export,
+.kiosk .colophon,
+.kiosk .site-header,
+.project .site-header {
+  display: none;
+}
+.teacher .teacher-note {
+  display: block;
+  color: var(--ice);
+}
+.teacher #question,
+.project #question {
+  font-size: clamp(25px, 2.5vw, 42px);
+}
+.teacher .observation,
+.teacher .reading,
+.project .reading {
+  font-size: 19px;
+}
+.museum.still * {
+  transition: none !important;
+}
+@media (max-width: 1040px) {
+  .toolbar {
+    gap: 14px;
+  }
+  .museum .wrap {
+    width: 92%;
+  }
+  .invitation p {
+    max-width: 19em;
+  }
+  .prints {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+@media (max-width: 820px) {
+  .bench,
+  .reading,
+  .lab-bench {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 20px;
+  }
+  .bench {
+    max-width: 660px;
+    margin: auto;
+  }
+  .toolbar {
+    min-height: 60px;
+    font-size: 13px;
+    gap: 12px;
+  }
+  .mark {
+    font-size: 18px;
+  }
+  .mark img {
+    width: 36px;
+  }
+  .trail {
+    display: none;
+  }
+  .museum .halt,
+  .museum #lang {
+    padding-left: 10px;
+  }
+  .prints {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .plan {
+    grid-template-columns: repeat(3, 1fr);
+    row-gap: 40px;
+  }
+  .shell-art {
+    width: 61%;
+  }
+  .foyer h1 {
+    font-size: 5.4vw;
+  }
+  .roomhead {
+    padding-top: 20px;
+  }
+  .roomhead .paths {
+    gap: 14px;
+  }
+}
+@media (max-width: 740px) {
+  .foyer {
+    flex-direction: column;
+    justify-content: center;
+    text-align: center;
+    padding-top: 4px;
+  }
+  .shell-art {
+    position: relative;
+    order: -1;
+    transform: none;
+    right: auto;
+    top: auto;
+    width: min(100%, 420px);
+    margin: -12px auto -32px;
+  }
+  .invitation {
+    padding: 8px 0 32px;
+  }
+  .foyer h1 {
+    font-size: clamp(34px, 9.6vw, 54px);
+    margin: 12px auto 16px;
+  }
+  html:lang(en) .foyer h1 {
+    font-size: clamp(39px, 10vw, 52px);
+  }
+  .invitation p {
+    margin: auto;
+    max-width: 100%;
+  }
+  .foyer .actions,
+  .foyer .paths {
+    justify-content: center;
+  }
+  .foyer .actions {
+    margin: 22px 0 6px;
+    gap: 10px;
+  }
+  .museum .foyer .actions :is(button, a) {
+    font-size: 15px;
+    padding: 12px 19px;
+    min-height: 48px;
+  }
+  .paths {
+    gap: 18px;
+    font-size: 14px;
+  }
+  .mark span,
+  .headset span,
+  .toolbar .counter {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+  .headset,
+  .mark {
+    justify-content: center;
+    min-width: 38px;
+  }
+  .rubric {
+    font-size: 11px;
+  }
+  .toolbar {
+    gap: 6px;
+    justify-content: space-between;
+    flex-wrap: nowrap;
+    font-size: 14px;
+  }
+  .toolbar button {
+    min-width: 39px;
+  }
+  .headset {
+    margin-left: 0;
+  }
+  .roomhead {
+    margin-bottom: 14px;
+  }
+  .heading {
+    gap: 4px;
+  }
+  .roomhead h1 {
+    font-size: 30px;
+  }
+  .observation h2 {
+    margin: 6px 0 12px;
+  }
+  .transport {
+    gap: 8px;
+    margin-top: 8px;
+  }
+  .transport #clock {
+    font-size: 11px;
+  }
+  .museum .transport button.primary {
+    font-size: 14px;
+    padding: 10px 15px;
+    gap: 6px;
+  }
+  .observation,
+  .reading {
+    font-size: 16px;
+  }
+  .plan b {
+    width: 48px;
+    height: 48px;
+    font-size: 21px;
+  }
+  .plan a {
+    font-size: 13px;
+    padding: 5px;
+  }
+  #atlas,
+  .galleries section {
+    padding: 28px 0 40px;
+  }
+  .museum .heading > button {
+    font-size: 13px;
+    padding: 9px 12px;
+  }
+  .plate > div {
+    gap: 6px;
+    margin: 10px 0 5px;
+  }
+  .plate small {
+    font-size: 12px;
+    margin-left: 0;
+  }
+  .plate h3 {
+    font-size: 18px;
+  }
+  .plate .go {
+    display: none;
+  }
+  .plate .number {
+    font-size: 14px;
+  }
+  .museum dialog {
+    padding: 22px;
+  }
+  .colophon {
+    font-size: 13px;
+  }
+  .prints {
+    gap: 20px 12px;
+  }
+}
+@media (max-width: 390px) {
+  .toolbar,
+  .museum #lang {
+    font-size: 12px;
+  }
+  .toolbar {
+    gap: 2px;
+  }
+  .museum #lang,
+  .museum .halt {
+    padding-left: 6px;
+  }
+  .paths {
+    gap: 13px;
+    font-size: 13px;
+  }
+  .plate h3 {
+    font-size: 16px;
+  }
+  .museum .foyer .actions :is(button, a) {
+    padding: 11px 14px;
+  }
+  .roomhead h1 {
+    font-size: 26px;
+  }
+}

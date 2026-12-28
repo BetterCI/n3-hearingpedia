@@ -1,4 +1,5 @@
 ---
+import MuseumLinks from '../../museum/Links.astro';
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import { sceneLab, scenes } from '../../data/scene';
 import { url, asset } from '../../lib/paths';
@@ -25,6 +26,7 @@ const icons = [
       <span class="as-caution"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 13v-2a9 9 0 0 1 18 0v2M3 13h5v8H5q-2 0-2-2zM21 13h-5v8h3q2 0 2-2z"/></svg>建议戴耳机，先调低音量</span>
     </div>
   </header>
+    <MuseumLinks lab="virtual-auditory-scene" />
   <noscript>请启用 JavaScript 以合成声音和记录实验。</noscript>
   <div class="as-frame">
     <nav class="as-scenarios" aria-label="选择实验模块">

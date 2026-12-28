@@ -1,0 +1,88 @@
+---
+import SiteHeader from '../components/SiteHeader.astro'
+import T from './Text.astro'
+import {url,asset} from '../lib/paths'
+import {collection,colors,serial,type Exhibit} from './catalog'
+import '../styles/global.css'
+import './museum.css'
+interface Props { exhibit?:Exhibit }
+const {exhibit:e}=Astro.props
+const canonical=new URL(Astro.url.pathname,Astro.site)
+const title=e?e.title.join(' · ')+' | 听觉错觉博物馆':'听觉错觉博物馆 · n³ Museum of Auditory Illusions'
+const poster=asset('museum/'+(e?.id||'nautilus')+'.webp')
+---
+<!doctype html>
+<html lang="zh-CN">
+<head>
+ <meta charset="utf-8"/>
+ <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"/>
+ <meta name="theme-color" content="#060e18" />
+ <meta name="description" content={e?e.ask.join(' '):'你听到的世界，究竟有多少是大脑创造的？How much of what you hear is created by your brain?'} />
+ <title>{title} · n³ Hearingpedia</title>
+ <link rel="canonical" href={canonical} />
+ <link rel="sitemap" type="application/xml" href={asset('sitemap.xml')}/>
+ <link rel="icon" href={asset('museum/sigil.svg')} type="image/svg+xml" />
+ <meta property="og:image" content={new URL(poster,Astro.site)}/>
+ <meta property="og:title" content={title} />
+ <meta property="og:url" content={canonical}/>
+ <script is:inline>try {if ((new URL(location.href).searchParams.get('lang')||localStorage.getItem('n3:language'))==='en') document.documentElement.lang='en'}catch{}</script>
+</head>
+<body class="museum" data-id={e?.id} data-base={url('museum')} data-assets={asset('museum/')} style={'--ice:'+colors[e?.h??0]}>
+ <a class="skip-link" href="#main"><T t={['跳到正文','Skip to content']}/></a>
+ {!e&&<SiteHeader/>}
+ <header class="rail" data-pagefind-ignore>
+  <div class="wrap toolbar">
+   <a class="mark" href={url('museum')}><img alt="" width="42" height="42" src={asset('museum/sigil.svg')}/><span>n³ Museum</span></a>
+   {e&&<a class="trail" href={url('museum')+'#hall-'+(e.h+1)}><T t={['展厅','Halls']}/></a>}
+   <button data-open="listen" class="headset"><svg aria-hidden="true" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65"><path d="M3 16v-4a9 9 0 1 1 18 0v4M3 14q0-2 2-2h2v8H5q-2 0-2-2zm18 0q0-2-2-2h-2v8h2q2 0 2-2z"/></svg><T t={['试听设置','Sound check']}/></button>
+   <button data-open="passport"><T t={['护照','Passport']}/> <span class="counter">0</span></button>
+   <button data-open="mode"><T t={['模式','Modes']}/></button>
+   <button id="lang">EN</button>
+   <button class="halt" disabled><span aria-hidden="true">■</span> <T t={['停止','Stop']}/></button>
+  </div>
+ </header>
+ <main class="wrap" id="main" tabindex="-1">
+  <noscript>互动展品需要 JavaScript。 Enable JavaScript for sound and interaction.</noscript>
+  <p id="notice" role="status"></p>
+  <slot/>
+ </main>
+ <footer class="wrap colophon">
+  <a href={url()}>← n³ Hearingpedia</a>
+  <span><T t={['每个人听到的都可能不同。体验不评价听力或智力。','Percepts vary. Nothing here measures hearing or intelligence.']}/></span>
+  <a href={asset('museum/credits.txt')}><T t={['来源与许可','Sources & licences']}/> ↗</a>
+ </footer>
+ <dialog id="listen" aria-labelledby="listen-heading">
+  <h2 id="listen-heading"><T t={['先调低设备音量','Start with low device volume']}/></h2>
+  <p><T t={['戴好耳机。关闭单声道混音和空间增强，轻轻听清即可。如有不适请立即停止。','Fit your headphones. Disable mono and spatial processing. Keep it quiet. Stop if uncomfortable.']}/></p>
+  <div class="actions"><button data-ear="left">L · <T t={['左耳','Left']}/></button><button data-ear="right">R · <T t={['右耳','Right']}/></button><button class="halt" disabled>■ <T t={['停止','Stop']}/></button></div>
+  <progress class="meter" max="1" value="0" aria-label="试听 / Sound check"></progress>
+  <label for="level"><T t={['播放增益','Playback gain']}/> <output id="readout">14%</output></label>
+  <input id="level" type="range" min="0" max="50" value="14"/>
+  <small><T t={['百分比表示数字增益，不能换算成耳边声压。','Digital gain cannot predict sound level at your ear.']}/></small>
+ </dialog>
+ <dialog id="mode" aria-labelledby="mode-heading">
+  <h2 id="mode-heading"><T t={['演示模式','Presentation']}/></h2>
+  <label><input type="checkbox" id="teacher"/><T t={['教师模式 · 放大问题，先请全班作答','Teacher · enlarge prompts and poll the class']}/></label>
+  <label><input type="checkbox" id="hide"/><T t={['隐藏答案 · 关闭后才可揭晓','Hide answers until switched off']}/></label>
+  <label><input type="checkbox" id="kiosk"/><T t={['展览模式 · 闲置两分钟返回入口，本次不记名','Kiosk · anonymous, return home after 2 min idle']}/></label>
+  <label><input type="checkbox" id="still"/><T t={['减少动效 · 保留实验所需运动','Reduce motion except for the experiment']}/></label>
+  <div class="actions"><button id="project"><T t={['切换全屏','Toggle fullscreen']}/></button><button id="class-random"><T t={['课堂随机展示','Random classroom pick']}/></button></div>
+  <small><T t={['投影时用适合音箱的展品。按 Esc 停止播放，按空格重播。','Use speaker-friendly exhibits for projection. Esc stops playback. Space replays.']}/></small>
+ </dialog>
+ <dialog id="passport" aria-labelledby="passport-heading">
+  <h2 id="passport-heading"><T t={['参观护照','Passport']}/> · <span class="counter">0</span> / {collection.length}</h2>
+  <p><T t={['听完并提交观察后盖章。进度与收藏只保存在本机。','Finish and record an observation for a stamp. Progress and favourites stay on this device.']}/></p>
+  <p id="secret" hidden><T t={['六厅集章纪念 · 你解锁了黄金鹦鹉螺纪念卡。','Six halls visited! Your golden nautilus print is unlocked.']}/></p>
+  <div class="actions"><button data-open="print"><T t={['制作纪念卡','Make a souvenir']}/></button><button id="clear"><T t={['清除记录','Clear stamps and favourites']}/></button></div>
+  <div class="stamps">{collection.map((item,i)=><a style={'--ice:'+colors[item.h]} data-stamp={item.id} href={url('museum/'+item.id)}><b>{serial(i)}</b><T t={item.title}/><span></span></a>)}</div>
+ </dialog>
+ <dialog id="print" aria-labelledby="print-heading">
+  <h2 id="print-heading"><T t={['声音纪念卡','Souvenir print']}/></h2>
+  <label for="signature"><T t={['署名（可留空）','Your name (optional)']}/></label><input id="signature" maxlength="18"/>
+  <img id="souvenir" alt="参观纪念卡及二维码 / Museum souvenir with QR code"/>
+  <div class="actions"><a id="download" download="n3-museum.png"><T t={['保存图片','Save PNG']}/></a><button id="share"><T t={['分享','Share']}/></button></div>
+  <small><T t={['可长按保存并发到微信，二维码指向本页。','Long-press to save for WeChat. The QR code opens this page.']}/></small>
+ </dialog>
+ <script>import './visit'</script>
+</body>
+</html>

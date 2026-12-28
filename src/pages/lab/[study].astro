@@ -1,4 +1,5 @@
 ---
+import MuseumLinks from '../../museum/Links.astro';
 import { getCollection } from 'astro:content';
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import StudyModel from '../../components/StudyModel.astro';
@@ -54,6 +55,7 @@ const titles:Record<string,string>={'ci-coding':'CIS 与 ACE 逐轮对照','basi
         <h2>试一试</h2>
         <p>{study.guide}</p>
         <p class="hint">本页为教学演示。图中模拟参数仅用于理解变量关系，不用于诊断、验配或临床决策。</p>
+    <MuseumLinks lab={study.id} />
         <a class="read-back" href={url('concepts/'+study.concept)+(section?'#'+section:'')}>阅读《{concept.data.title}》{section?' · '+section:'与参考文献'} ↗</a>
       </section>
       <aside>
