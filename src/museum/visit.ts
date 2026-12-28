@@ -39,7 +39,7 @@ let resetTimer = 0;
 export const mode = (name: string) => input('#' + name).checked;
 function idle() {
   clearTimeout(resetTimer);
-  if (mode('kiosk') && (id || $('#speech[data-standalone="yes"]') || $('dialog[open]') || scrollY > 0))
+  if (mode('kiosk') && (id || $('#invisible.standalone, #invisible.solo') || $('#speech[data-standalone="yes"]') || $('dialog[open]') || scrollY > 0))
     resetTimer = window.setTimeout(() => {
       stop();
       location.replace(base);

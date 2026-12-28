@@ -89,7 +89,7 @@ async function examine(width, height, language, lobby) {
           performance.getEntriesByType('resource').some((e) => e.name.includes('listening/sine-')),
         )),
       );
-      await tap('a[href="#speech"]');
+      await tap('.foyer a[href="#speech"]');
     }
     await page.waitForFunction(() => document.querySelector('#speech-time')?.textContent.length > 0);
     assert.equal(await count(), 0);

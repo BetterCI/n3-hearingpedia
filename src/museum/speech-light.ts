@@ -1,10 +1,10 @@
 import { fs, rms } from '../lib/studio/core';
-import type { Method } from './speech-dsp';
+import type { Shape } from './speech-shapes';
 import { prints, aperture, project, columns } from './speech-shapes';
 
 // Paint only on the currently playing print. Time travels along the artwork's
 // own curves. Brightness comes from a 40 ms window in the actual output buffer.
-export function illuminate(canvas: HTMLCanvasElement, key: Method, signal: Float32Array, time: number) {
+export function illuminate(canvas: HTMLCanvasElement, key: Shape, signal: Float32Array, time: number) {
   const ctx = canvas.getContext('2d');
   if (!ctx) return;
   const centre = Math.round(time * fs);
@@ -21,7 +21,7 @@ export function illuminate(canvas: HTMLCanvasElement, key: Method, signal: Float
     const u = key === 'mosaic' ? (Math.floor(position * columns) + 0.41) / columns : position;
     const [x, y] = project(key, u, 0, k);
     if (aperture(key, u, 0) || key === 'mosaic') {
-      const radius = key === 'vocoder' ? 33 : 69;
+      const radius = layers > 4 ? 33 : 69;
       const glow = ctx.createRadialGradient(x, y, 0, x, y, radius);
       glow.addColorStop(0, light);
       glow.addColorStop(0.23, ink + 'ae');
@@ -30,7 +30,7 @@ export function illuminate(canvas: HTMLCanvasElement, key: Method, signal: Float
       ctx.globalAlpha = intensity * 0.78;
       ctx.fillRect(x - radius, y - radius, radius * 2, radius * 2);
     }
-    const lines = key === 'vocoder' ? 4 : key === 'mosaic' ? 13 : 12;
+    const lines = layers > 4 ? 4 : key === 'mosaic' ? 13 : 12;
     for (let j = 0; j < lines; j++) {
       const v = -1 + (2 * (j + 0.4)) / lines;
       ctx.beginPath();

@@ -3,7 +3,15 @@
 import sharp from 'sharp';
 import { random } from '../src/lib/studio/core.ts';
 import { methods } from '../src/museum/speech-dsp.ts';
-import { project, aperture, prints, columns, rows, segments } from '../src/museum/speech-shapes.ts';
+import {
+  worldKeys,
+  project,
+  aperture,
+  prints,
+  columns,
+  rows,
+  segments,
+} from '../src/museum/speech-shapes.ts';
 
 const { sin, cos, PI, exp, floor } = Math;
 const width = 720,
@@ -15,7 +23,7 @@ const color = (s) =>
     .match(/../g)
     .map((x) => (parseInt(x, 16) / 255) ** 1.8);
 async function paint(key) {
-  const rng = random(9708 + methods.indexOf(key));
+  const rng = random(9708 + [...methods, ...worldKeys].indexOf(key));
   const { layers, ink, light } = prints[key];
   const c = color(ink),
     warm = color(light);
@@ -66,6 +74,14 @@ async function paint(key) {
           strength =
             0.085 * (0.27 + tile) * (0.32 + 0.58 * xi * yi + 1.65 * exp(-edge * 27)) * (1 + 0.35 * z);
         }
+        if (key === 'crowd' || key === 'rain') {
+          const spray = rng() ** 6;
+          x += normal() * spray * 34;
+          y -= spray * (key === 'rain' ? 96 : normal() * 65);
+          if (rng() < 0.005) spark(x, y, rng() ** 3 * 2, tint);
+          strength *= 0.83;
+        }
+        if (key === 'quilt') strength *= 0.46 + 1.85 * ((u * 10) % 1);
         if (key === 'atomic') {
           const d = rng() ** 4;
           x += normal() * (3 + 44 * d);
@@ -119,6 +135,7 @@ async function paint(key) {
   }
   await sharp(buffer, { raw })
     .webp({ quality: 88 })
-    .toFile('public/museum/speech-' + key + '.webp');
+    .toFile('public/museum/' + (world ? 'invisible/' : 'speech-') + key + '.webp');
 }
-for (const key of methods) await paint(key);
+const world = process.argv.includes('--world');
+for (const key of world ? worldKeys : methods) await paint(key);

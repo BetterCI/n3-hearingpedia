@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import {prepare, rank} from '../src/lib/resource-search.ts';
 import {comparisons} from '../src/data/comparisons.ts';
 import {profiles} from '../src/museum/profiles.ts';
+import {works} from '../src/museum/invisible-data.ts';
 import {collection} from '../src/museum/catalog.ts';
 import {topics,topicGroups} from '../src/data/topics.ts';
 import {cardCover,coverWidths} from '../src/lib/film-covers.ts';
@@ -29,7 +30,7 @@ const search=await get('search/');
 const rows=JSON.parse(search.match(/<script [^>]*id="resources"[^>]*>(.*?)<\/script>/s)[1]);
 assert.equal(rows.length,new Set(rows.map(r=>r.href)).size,'Duplicate search targets');
 const exhibits=rows.filter(row=>row.type==='展品');
-assert.equal(exhibits.length,collection.length+2);
+assert.equal(exhibits.length,collection.length+3+works.length);
 assert.ok(exhibits.some(row=>row.href===base+'/museum/speech/'&&row.terms.includes('Atomic speech')));
 const museum=await get('museum/');
 assert.ok(museum.includes('id="hear"')&&museum.includes('id="another"'));
@@ -45,6 +46,16 @@ checkNavigation(speech,'museum','location');
 for(const [section,method] of [['concepts/atomic-speech-model','atomic'],['concepts/speech-redundancy','mosaic'],['lab/programmable-vocoder','vocoder'],['lab/local-reversal','reversed']]){
   assert.ok(speech.includes(base+'/'+section+'/'));
   assert.ok((await get(section+'/')).includes(base+'/museum/speech/?method='+method),section);
+}
+const invisible=await get('museum/invisible/');
+for(const w of works){
+  const path='museum/invisible/'+w.key+'/';
+  const detail=await get(path);
+  assert.ok(exhibits.some(row=>row.href===base+'/'+path));
+  for(const html of [invisible,museum,detail,...(w.wing===0?[speech]:[])])
+    assert.ok(html.includes('data-work="'+w.key+'"')&&html.includes(base+'/museum/invisible/'+w.key+'.webp'),path);
+  assert.ok(detail.includes('https://doi.org/'+w.doi)&&detail.includes(base+'/concepts/'+w.concept+'/'));
+  assert.ok((await get('concepts/'+w.concept+'/')).includes(base+'/'+path));
 }
 const study=await get('museum/study/');
 assert.ok(museum.includes(base+'/museum/study/')&&study.includes('id="handoff"')&&study.includes('id="csv"'));

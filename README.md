@@ -6,9 +6,13 @@
 
 网站地址：<https://betterci.github.io/n3-hearingpedia/>
 
-## v1.7.1 · 听觉错觉博物馆
+## v1.8.0 · 听觉错觉博物馆
 
 [直接听](https://betterci.github.io/n3-hearingpedia/museum/) · [English](https://betterci.github.io/n3-hearingpedia/museum/?lang=en)
+
+[听见看不见的世界](https://betterci.github.io/n3-hearingpedia/museum/invisible/) · [English](https://betterci.github.io/n3-hearingpedia/museum/invisible/?lang=en) · [作品、论文和生成方法](docs/invisible.md)
+
+十件声音作品，三个主题。点封面直接听，点按钮比较，点标题可分享单件网址。七件调用研究者公开的合成代码，另三件依据论文独立实现。四件语音作品提供普通话和英语。
 
 [语音冗余特别展区](https://betterci.github.io/n3-hearingpedia/museum/speech/) · [English](https://betterci.github.io/n3-hearingpedia/museum/speech/?lang=en) · [算法与听辨说明](docs/speech.md)
 

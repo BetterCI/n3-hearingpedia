@@ -1,3 +1,4 @@
+import { works } from '../museum/invisible-data';
 import { speechLabels } from '../museum/speech-data';
 import { collection } from '../museum/catalog';
 import { getCollection } from 'astro:content';
@@ -77,6 +78,9 @@ export async function searchCatalog() {
   resources.push({type:'展品',title:'语音冗余 · 六种声音对照',english:'Speech redundancy',
     summary:'试听普通话和英语原声，切换正弦波、原子、马赛克、声码、间断和局部倒放语音。',
     terms:['语音冗余性','声音处理','声码器','noise vocoded speech',...Object.values(speechLabels).flatMap(x=>x.name)],domains:[],href:url('museum/speech')});
+  resources.push({type:'展品',title:'听见看不见的世界 · 声音特展',english:'Hearing the invisible',summary:'十件声音作品，探索语音冗余、声音纹理与听觉世界的重建。',terms:['Josh McDermott','MIT','听觉场景分析','sound textures'],domains:[],href:url('museum/invisible')});
+  for(const w of works)resources.push({type:'展品',title:w.name[0],english:w.name[1],summary:w.ask[0],
+    terms:['声音特展','Josh McDermott',w.key,...w.name,w.cite,...w.sounds.flatMap(s=>s.slice(1))],domains:bySlug.get(w.concept)!.categories,href:url('museum/invisible/'+w.key)});
   for(const e of collection)resources.push({type:'展品',title:e.title[0]+' · '+e.name[0],english:e.name[1],
     summary:e.ask[0],terms:['博物馆',e.id,...e.title,...e.name],domains:bySlug.get(e.concept)!.categories,href:url('museum/'+e.id)});
   return resources;
