@@ -87,7 +87,7 @@ def build(root):
         if s!=SR or x.ndim!=1: raise ValueError(name)
         x=fade(sosfiltfilt(butter(3,75,fs=s,btype="highpass",output="sos"),x)[round(left*s):round(right*s)].copy())
         (OUT/(key+".wav")).write_bytes(pcm(x))
-        if key.startswith("sine"):
+        if key.startswith(("sine", "restoration", "song")):
             (OUT/(key+".json")).write_text(json.dumps(tracks(x,ceiling)),encoding="utf8")
 
 def pack(args):

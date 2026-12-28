@@ -29,9 +29,21 @@ const search=await get('search/');
 const rows=JSON.parse(search.match(/<script [^>]*id="resources"[^>]*>(.*?)<\/script>/s)[1]);
 assert.equal(rows.length,new Set(rows.map(r=>r.href)).size,'Duplicate search targets');
 const exhibits=rows.filter(row=>row.type==='展品');
-assert.equal(exhibits.length,collection.length+1);
+assert.equal(exhibits.length,collection.length+2);
+assert.ok(exhibits.some(row=>row.href===base+'/museum/speech/'&&row.terms.includes('Atomic speech')));
 const museum=await get('museum/');
 assert.ok(museum.includes('id="hear"')&&museum.includes('id="another"'));
+const speech=await get('museum/speech/');
+for(const html of [museum,speech]){
+  for(const kind of ['sine','atomic','mosaic','vocoder','interrupted','reversed','original'])
+    assert.ok(html.includes('data-speech="'+kind+'"'),kind+' direct speech playback');
+}
+assert.ok(museum.includes('href="#speech"')&&museum.includes(base+'/museum/speech/'));
+checkNavigation(speech,'museum','location');
+for(const [section,method] of [['concepts/atomic-speech-model','atomic'],['concepts/speech-redundancy','mosaic'],['lab/programmable-vocoder','vocoder'],['lab/local-reversal','reversed']]){
+  assert.ok(speech.includes(base+'/'+section+'/'));
+  assert.ok((await get(section+'/')).includes(base+'/museum/speech/?method='+method),section);
+}
 const study=await get('museum/study/');
 assert.ok(museum.includes(base+'/museum/study/')&&study.includes('id="handoff"')&&study.includes('id="csv"'));
 for(const f of ['records.xlsx','protocol.html']){

@@ -39,7 +39,7 @@ let resetTimer = 0;
 export const mode = (name: string) => input('#' + name).checked;
 function idle() {
   clearTimeout(resetTimer);
-  if (mode('kiosk') && (id || $('dialog[open]') || scrollY > 0))
+  if (mode('kiosk') && (id || $('#speech[data-standalone="yes"]') || $('dialog[open]') || scrollY > 0))
     resetTimer = window.setTimeout(() => {
       stop();
       location.replace(base);
@@ -190,7 +190,7 @@ $('#class-random').onclick = () => {
   apply();
   goRandom(true);
 };
-if (!id)
+if (btn('#class'))
   btn('#class').onclick = () => {
     input('#teacher').checked = input('#hide').checked = true;
     apply();
@@ -211,7 +211,8 @@ all<HTMLDialogElement>('dialog').forEach((el) => {
   close.onclick = () => el.close();
   el.prepend(close);
   el.onclose = () => {
-    stop();
+    // A queued close event from the modes dialog can follow the next keypress.
+    if (el.id === 'listen') stop();
     idle();
   };
 });

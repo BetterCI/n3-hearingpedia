@@ -61,10 +61,13 @@ export async function play(
     function draw() {
       if (mine !== serial) return;
       const stamp = ctx.getOutputTimestamp?.();
+      // At startup Chromium may return positive audio time paired with a zero
+      // performance timestamp. Never count time spent on the page as playback.
+      const clock = ctx.currentTime;
       const now =
-        stamp?.contextTime && stamp.performanceTime !== undefined
-          ? stamp.contextTime + (performance.now() - stamp.performanceTime) / 1000
-          : ctx.currentTime - (ctx.outputLatency || 0);
+        stamp?.contextTime && stamp.performanceTime
+          ? Math.min(clock, stamp.contextTime + (performance.now() - stamp.performanceTime) / 1000)
+          : clock - (ctx.outputLatency || 0);
       const t = Math.min(buffer.duration, Math.max(0, now - start));
       meters.forEach((p) => (p.value = t / buffer.duration));
       tick(t, buffer.duration, ctx.sampleRate);

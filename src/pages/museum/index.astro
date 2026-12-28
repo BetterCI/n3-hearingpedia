@@ -1,5 +1,6 @@
 ---
 import Shell from '../../museum/Shell.astro'
+import Speech from '../../museum/Speech.astro'
 import T from '../../museum/Text.astro'
 import {halls,collection,serial,tour,colors,devices} from '../../museum/catalog'
 import {url,asset} from '../../lib/paths'
@@ -21,8 +22,9 @@ import {url,asset} from '../../lib/paths'
    </div>
    <div class="paths">
     <a href="#atlas"><T t={['自由探索','Explore']}/> ↓</a>
-    <a href={url('museum/'+tour[0])+'?tour=5'}><T t={['五分钟精选','Five minutes']}/></a>
-    <a href={url('museum/study')}><T t={['真人盲测','Listening study']}/></a>
+    <a href={url('museum/'+tour[0])+'?tour=5'}><T t={['五分钟精选','5 min']}/></a>
+    <a href="#speech"><T t={['语音冗余','Speech']}/> ↓</a>
+    <a href={url('museum/study')}><T t={['真人盲测','Study']}/></a>
     <button id="class"><T t={['课堂演示','Classroom']}/></button>
    </div>
   </div>
@@ -59,6 +61,7 @@ import {url,asset} from '../../lib/paths'
    </div>
  </section>)}
  </div>
+ <Speech/>
 </Shell>
 <script>
  import '../../museum/quick'

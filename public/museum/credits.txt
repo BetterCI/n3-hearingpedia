@@ -65,8 +65,12 @@ or music is incorporated. Other site films are linked at their original pages.
   sine        1593   12271166592937959079 0.68–3.23 / 10567709020684252271 0.98–3.60
   phantom     1593   12271166592937959079 1.35–1.83 / 10567709020684252271 1.68–2.21
   High-pass, cropped, faded and gain adjusted. *-zh.wav and *-en.wav
-  plus estimated sine-*.json tracks. Playback adds interruption, repetition,
-  temporal rearrangement, interleaving or sinusoidal resynthesis.
+  plus estimated formants in sine-*.json, song-*.json and restoration-*.json.
+  Playback adds interruption, repetition, temporal rearrangement, interleaving
+  or sinusoidal resynthesis. The speech redundancy collection also uses
+  Gaussian tone atoms, noise tiles, noise vocoding and local time reversal.
+  All six examples per phrase are computed locally from the above CC BY 4.0
+  recordings. No demonstration sound from any paper is redistributed.
   仅使用语音，切片与音频处理详见 scripts/prepare-listening.py。
   Neither source implies endorsement. Personal rights may apply in addition
   to copyright. No local study recordings or human participant data included.
