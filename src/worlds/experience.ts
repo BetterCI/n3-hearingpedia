@@ -741,20 +741,24 @@ async function passport(share = false) {
     ctx.fillStyle = '#ffdda8';
     ctx.font = '36px Georgia';
     ctx.fillText('n³  Hearing Worlds', 54, 73);
+    const headline = started ? bi(world.name) : t('同一个世界，千万种听法。', 'One World. Countless Ways to Hear.');
+    const maxWidth = 588;
     ctx.font = '55px Georgia,SimSun';
     ctx.fillStyle = 'white';
-    ctx.fillText(
-      started ? bi(world.name) : t('同一个世界，千万种听法。', 'One World. Countless Ways to Hear.'),
-      54,
-      344,
-      664,
-    );
+    if (ctx.measureText(headline).width > maxWidth && headline.includes(' ')) {
+      const words = headline.split(' ');
+      let line = words.shift()!;
+      while (words.length > 1 && ctx.measureText(line + ' ' + words[0]).width <= maxWidth)
+        line += ' ' + words.shift();
+      ctx.fillText(line, 54, 280, maxWidth);
+      ctx.fillText(words.join(' '), 54, 344, maxWidth);
+    } else ctx.fillText(headline, 54, 344, maxWidth);
     ctx.font = '28px Segoe UI,Microsoft YaHei';
     ctx.fillText(
       started ? bi(scene().name) + ' · ' + bi(models[active()]) : t('我的听觉旅行', 'My sound journey'),
       54,
       403,
-      652,
+      maxWidth,
     );
     ctx.fillText(
       book.seen.length + ' / 8　' + t('已探索', 'explored') + '　·　' + book.saved.length + ' ★',
@@ -1162,8 +1166,9 @@ function control(el: HTMLInputElement, key: string) {
   if (key === 'silent') {
     silent = !!val;
     rememberPreference('silent', silent);
-    emergency();
-    state();
+    // Stop all sources without closing the settings dialog under the user's focus.
+    halt();
+    cancelMic();
     return;
   }
   if (key === 'still') {

@@ -98,6 +98,28 @@ try {
     await m.close();
   }
   console.log('first screens', stats, errors);
+  {
+    const kiosk = await open(1100, 780);
+    await kiosk.clock.install();
+    await visit(kiosk, 'party/?kiosk=1&lang=en');
+    assert.equal(await kiosk.evaluate(() => window.signals.length), 0);
+    await kiosk.click('#favorite');
+    await kiosk.click('#play');
+    await kiosk.waitForFunction(() => window.signals.length === 1);
+    await kiosk.keyboard.press('Escape');
+    assert.match(await kiosk.locator('#play').textContent(), /Play/);
+    await kiosk.click('#prefs');
+    await kiosk.check('[data-k="silent"]');
+    await kiosk.click('#close');
+    assert.ok(await kiosk.locator('#play').isDisabled());
+    assert.equal(await kiosk.evaluate(() => localStorage.getItem('n3:worlds:1')), null);
+    await kiosk.clock.fastForward(181000);
+    await kiosk.waitForURL(root + '?lang=en&kiosk=1');
+    assert.ok(await kiosk.locator('[data-start]').isVisible());
+    assert.equal(await kiosk.evaluate(() => sessionStorage.getItem('n3:worlds:silent')), 'false');
+    await kiosk.close();
+    console.log('kiosk, silent browsing and emergency stop OK');
+  }
   if (!process.argv.includes('--quick')) {
     for (const w of process.argv.includes('--media') ? [] : worlds) {
       await visit(page, w.id + '/?lang=zh', w.id);
@@ -183,25 +205,6 @@ try {
       assert.ok(await page.evaluate(() => window.signals[0].rms > 0), r.path);
       await page.click('#stop');
     }
-    const kiosk = await open(1100, 780);
-    await kiosk.clock.install();
-    await visit(kiosk, 'party/?kiosk=1&lang=en');
-    assert.equal(await kiosk.evaluate(() => window.signals.length), 0);
-    await kiosk.click('#favorite');
-    await kiosk.click('#play');
-    await kiosk.waitForFunction(() => window.signals.length === 1);
-    await kiosk.keyboard.press('Escape');
-    assert.match(await kiosk.locator('#play').textContent(), /Play/);
-    await kiosk.click('#prefs');
-    await kiosk.check('[data-k="silent"]');
-    assert.ok(await kiosk.locator('#play').isDisabled());
-    assert.equal(await kiosk.evaluate(() => localStorage.getItem('n3:worlds:1')), null);
-    await kiosk.clock.fastForward(181000);
-    await kiosk.waitForURL(root + '?lang=en&kiosk=1');
-    assert.ok(await kiosk.locator('[data-start]').isVisible());
-    assert.equal(await kiosk.evaluate(() => sessionStorage.getItem('n3:worlds:silent')), 'false');
-    await kiosk.close();
-    console.log('kiosk, silent browsing and emergency stop OK');
     for (const w of [1440, 1100, 930, 390]) {
       await page.setViewportSize({ width: w, height: 900 });
       await page.goto(site);
