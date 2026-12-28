@@ -3,6 +3,7 @@ import { speechLabels } from '../museum/speech-data';
 import { collection } from '../museum/catalog';
 import { getCollection } from 'astro:content';
 import { url } from '../lib/paths';
+import { worlds, scenes, models } from '../worlds/catalog';
 import { modelGroups } from '../data/computational-models';
 import { lessons } from '../lib/film-lessons';
 import { labCatalog } from '../data/lab-catalog';
@@ -83,5 +84,7 @@ export async function searchCatalog() {
     terms:['声音特展','Josh McDermott',w.key,...w.name,w.cite,...w.sounds.flatMap(s=>s.slice(1))],domains:bySlug.get(w.concept)!.categories,href:url('museum/invisible/'+w.key)});
   for(const e of collection)resources.push({type:'展品',title:e.title[0]+' · '+e.name[0],english:e.name[1],
     summary:e.ask[0],terms:['博物馆',e.id,...e.title,...e.name],domains:bySlug.get(e.concept)!.categories,href:url('museum/'+e.id)});
+  resources.push({type:'世界',title:'听觉世界模拟器',english:'n³ Hearing Worlds',terms:['Hearing Worlds','平行听觉世界','设计一双耳朵',...scenes.flatMap(s=>s.name),...Object.values(models).flat()],summary:'同一个世界，千万种听法。',domains:[],href:url('worlds')});
+  for(const w of worlds)resources.push({type:'世界',title:w.name[0],english:w.name[1],...related(w.concepts),summary:w.question[0],href:url('worlds/'+w.id)});
   return resources;
 }

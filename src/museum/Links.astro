@@ -4,8 +4,10 @@ import {collection} from './catalog'
 import {profiles} from './profiles'
 import {lessons} from '../lib/film-lessons'
 import {url} from '../lib/paths'
+import {worlds} from '../worlds/catalog'
 interface Props{concept?:string;lab?:string}
 const {concept,lab}=Astro.props
+const nearby=worlds.filter(w=>concept?w.concepts.includes(concept):w.lab===lab)
 const speech:Record<string,string>={'atomic-speech-model':'atomic','speech-redundancy':'mosaic','vocoder':'vocoder','get-vocoder':'atomic','speech-perception':'sine','programmable-vocoder':'vocoder','local-reversal':'reversed','speech-bands':'vocoder','restoration':'interrupted'}
 const method=speech[concept??lab??'']
 const related=works.filter(w=>w.concept===concept)
@@ -15,6 +17,7 @@ const items=collection.filter(e=>lab?e.lab===lab:e.concept===concept||profiles[e
 {method&&<a href={url('museum/speech')+'?method='+method}>语音冗余 · 六种声音对照 ↗</a>}
 {related.map(w=><a href={url('museum/invisible/'+w.key)}>{w.name[0]} · {w.name[1]}</a>)}
 {items.map(e=><a href={url('museum/'+e.id)}>{e.title[0]} · {e.name[0]}</a>)}</nav>}
+{nearby.length>0&&<nav class="museum-links" aria-label="相关听觉世界"><a href={url('worlds')}>听觉世界模拟器 ↗</a>{nearby.map(w=><a href={url('worlds/'+w.id)}>{w.name[0]} · {w.question[0]}</a>)}</nav>}
 <style>
 .museum-links{display:flex;flex-wrap:wrap;gap:6px 18px;border-left:2px solid #32888c;padding:4px 16px;margin:18px 0;font-size:14px;line-height:1.8}
 .museum-links a{color:#346578;display:inline-flex;align-items:center;min-height:36px}
