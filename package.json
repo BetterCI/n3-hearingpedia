@@ -1,6 +1,6 @@
 {
   "name": "n3-hearingpedia",
-  "version": "1.9.0",
+  "version": "1.10.0",
   "private": true,
   "type": "module",
   "scripts": {
@@ -10,7 +10,7 @@
     "check": "pnpm stats:check && astro check",
     "stats:check": "node scripts/site-statistics.mjs --check",
     "stats:update": "node scripts/site-statistics.mjs --write",
-    "verify": "node scripts/verify.mjs && node scripts/verify-discovery.mjs"
+    "verify": "node scripts/verify-history.mjs && node scripts/verify.mjs && node scripts/verify-discovery.mjs"
   },
   "dependencies": {
     "@astrojs/markdown-remark": "^7.3.1",

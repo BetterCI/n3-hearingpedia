@@ -6,6 +6,7 @@ import NavIcon from '../components/NavIcon.astro';
 import {exploreLinks} from '../data/navigation';
 import ConceptCard from '../components/ConceptCard.astro';
 import DailySound from '../components/DailySound.astro';
+import {reviewNotice} from '../data/history/notice';
 import {collection} from '../museum/catalog';
 import ClinicWelcome from '../components/ClinicWelcome.astro';
 import FeaturedFilms from '../components/FeaturedFilms.astro';
@@ -77,6 +78,13 @@ const featured = homepageFeaturedSlugs.map(slug => {
         <img src={asset('worlds/owl.webp')} loading="lazy" width="1881" height="836" alt=""/>
         <div><small>n³ Hearing Worlds</small><h2>听觉世界模拟器</h2><span>同一个世界，千万种听法。　开启听觉旅行 →</span></div>
       </a>
+      <a class="museum-portal history-entry" href={url('history')}>
+        <img src={asset('history/atrium.webp')} loading="lazy" alt=""/>
+        <div><small>n³ Museum of Hearing History</small><h2>听觉科学史博物馆</h2>
+          <span>沿时间长廊探访 11 个历史展厅，操作 58 件三维仪器，体验 36 项经典实验。　入馆 →</span>
+          <strong>{reviewNotice[0]}</strong>
+        </div>
+      </a>
       <ClinicWelcome />
       <nav class="doors" aria-label="开始探索">
         {exploreLinks.filter(item=>doors[item.path]).map(item=><a href={url(item.path)}>
@@ -122,6 +130,11 @@ const featured = homepageFeaturedSlugs.map(slug => {
   </div>
 </BaseLayout>
 <style>
+  .museum-portal.history-entry{background:#102b29}
+  .history-entry div{position:relative;max-width:58%}
+  .history-entry strong{display:block;font-size:14px;line-height:1.6;color:#ffdb95;margin-top:10px}
+  .history-entry img{max-height:100%;object-fit:cover}
+  @media(max-width:760px){.history-entry div{max-width:100%}.history-entry strong{background:#102b29e8;width:fit-content;padding:3px 5px}.museum-portal.history-entry img{opacity:.64}}
   .museum-portal{position:relative;isolation:isolate;overflow:hidden;display:block;grid-column:1/-1;background:#060e18;color:#edf8ff;border-radius:18px;padding:28px clamp(22px,4vw,60px)}
   .museum-portal img{position:absolute;z-index:-1;width:55%;height:auto;top:50%;right:1%;transform:translateY(-50%);transition:filter .3s;mask-image:linear-gradient(90deg,transparent,black 22%)}
   .world-door{background:#081e1a}.world-door small{color:#f9d699}.world-door img{height:100%;object-fit:cover;object-position:73% 42%;right:0}

@@ -1,3 +1,4 @@
+import {reviewNotice} from '../data/history/notice';
 import { works } from '../museum/invisible-data';
 import { speechLabels } from '../museum/speech-data';
 import { collection } from '../museum/catalog';
@@ -75,6 +76,7 @@ export async function searchCatalog() {
       terms:[...context.terms,...comparisonTerms(pair)],
       href:url('compare')+'#'+pair.id});
   }
+  resources.push({type:'展品',title:'听觉科学史博物馆',english:'Museum of Hearing History',summary:reviewNotice[0]+' 探访历史展厅，操作仪器与经典实验。',terms:['历史','时间长廊','仪器工坊','三维模型','经典实验','history'],domains:[],href:url('history')});
   resources.push({type:'展品',title:'听觉错觉博物馆',summary:'你听到的世界，究竟有多少是大脑创造的？',terms:['museum','auditory illusions','听觉幻觉'],domains:[],href:url('museum')});
   resources.push({type:'展品',title:'语音冗余 · 六种声音对照',english:'Speech redundancy',
     summary:'试听普通话和英语原声，切换正弦波、原子、马赛克、声码、间断和局部倒放语音。',

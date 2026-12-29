@@ -1,0 +1,101 @@
+---
+import {url,asset} from '../../lib/paths';
+import {byId,pad} from '../../data/history/catalog';
+import {paths,suffix,halls,reviewNotice,special,routes,type Lang} from '../../data/history/guide';
+import {notes} from '../../data/history/chronology';
+import {modelPath} from '../../lib/history-instruments/models';
+import Instrument from '../../components/history/Instrument.astro';
+import {devices,studies,labPath} from '../../data/history/archive';
+import Laboratory from '../../components/history/Laboratory.astro';
+import Exhibit from '../../components/history/Exhibit.astro';
+import Card from '../../components/history/Card.astro';
+import Future from '../../components/history/Future.astro';
+import Archive from '../../components/history/Archive.astro';
+import Special from '../../components/history/Special.astro';
+import '../../styles/history.css';
+export function getStaticPaths(){
+ return ([0,1] as const).flatMap(lang=>paths.map(page=>({params:{section:[lang?'en':'',page].filter(Boolean).join('/')||undefined},props:{lang,page}})));
+}
+interface Props{lang:Lang;page:string}
+const {lang:L,page:s}=Astro.props;
+const t=(zh:string,en:string)=>L?en:zh;
+const link=(path='')=>url(suffix(L,path));
+const hall=s.startsWith('hall/')?halls[Number(s.slice(5))-1]:undefined;
+const device=devices.find(d=>modelPath(d.key)===s);
+const experiment=studies.find(m=>labPath(m.experiment.key)===s);
+const item=s.startsWith('exhibit/')?byId(s.slice(8)):undefined;
+const gap=s==='century',future=s==='future';
+const brand=t('听觉科学史博物馆','Museum of Hearing History');
+const nav=[['galleries',t('展厅','Galleries')],['routes',t('路线','Routes')],...special.map(x=>[x.slug,x.name[L]]),['century',t('走向未来','Beyond')]];
+const title=device?.title[L]??experiment?.title[L]??item?.title[L]??hall?.title[L]??(future?t('未来想象 · 尚未发生的历史','Speculation · A history yet to happen'):gap?t('缺席的世纪','The Missing Century'):nav.find(x=>x[0]===s)?.[1]??brand);
+const description=reviewNotice[L]+' '+(device?.observation[L]??experiment?.experiment.method[L]??item?.question[L]??hall?.story[L]??(gap?t('这个世纪尚未结束，而我们都是当事人。','This century is still unfolding, and we are all part of its story.'):future?title:t('人类如何认识听觉，又将如何重新定义听觉？','How did we come to understand hearing? How might we hear tomorrow?')));
+const canonical=new URL(link(s),Astro.site).href;
+---
+<!doctype html>
+<html lang={L?'en':'zh-CN'}>
+<head>
+ <meta charset="utf-8"/><meta name="viewport" content="width=device-width, initial-scale=1"/>
+ <title>{title} · n³ {s?brand:'Hearingpedia'}</title><meta name="description" content={description}/>
+ <link rel="canonical" href={canonical}/><link rel="sitemap" type="application/xml" href={asset('sitemap.xml')}/>
+ <link rel="icon" href={asset('favicon.svg')}/>
+ {([0,1] as const).map(loc=><link rel="alternate" hreflang={loc?'en':'zh-CN'} href={new URL(url(suffix(loc,s)),Astro.site)}/>)}
+ <meta property="og:title" content={title}/><meta property="og:description" content={description}/><meta property="og:url" content={canonical}/>
+ {!gap&&<meta property="og:image" content={new URL(asset('history/'+(device?'models/'+device.key.slice(7):future?'future':'atrium')+'.webp'),Astro.site)}/>}
+</head>
+<body class:list={{gap,future}} data-pagefind-ignore data-base={link()} data-asset={asset('history/')} data-section={s} data-routes={item?JSON.stringify(routes):undefined}>
+ <div class="history-notice" data-review-notice role="note">{reviewNotice[L]}</div>
+ {gap?<main class="white">
+ <a class="back" href={link('hall/11')}>← 2000</a>
+ <h1>这个世纪尚未结束，而我们都是当事人。<small lang="en">This century is still unfolding, and we are all part of its story.</small></h1>
+ <a class="door" href={link('future')}>2101 →</a>
+ </main>:<>
+ <a class="skip" href="#main">{t('跳到正文','Skip to content')}</a>
+ <header class="mast"><div class="wrap row">
+ <a class="brand" href={link()}><b>n³</b><span>{t('听觉科学史博物馆','Hearing History')}<small>MUSEUM OF HEARING HISTORY</small></span></a>
+ <button class="menu" aria-expanded="false" aria-controls="primary">{t('菜单','Menu')} ☰</button>
+ <nav id="primary">{nav.map(([path,name])=><a href={link(path)} aria-current={s===path?'page':undefined}>{name}</a>)}</nav>
+ <div class="quick"><button id="find" aria-label={t('搜索','Search')}><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="10" cy="10" r="7"/><path d="M15 15l7 7"/></svg></button><a id="switch" href={url(suffix(L?0:1,s))}>{t('EN','中文')}</a></div>
+ </div></header>
+ <dialog id="finder" data-index={asset('history-data/'+(future?'future':'history')+'.json')}>
+ <form method="dialog"><button>{t('关闭','Close')} ×</button></form>
+ <label>{future?t('仅搜索未来想象','Search speculative fiction'):t('搜索历史展览','Search history')}<input id="query" type="search" placeholder={future?'2150…':'Békésy…'}/></label>
+ <div id="results" aria-live="polite"></div></dialog>
+ {future&&<div class="fiction">{t('未来想象','SPECULATIVE FICTION')}　·　2101 +</div>}
+ <main id="main">
+ {!s&&<>
+ <section class="hero">
+ <img src={asset('history/atrium.webp')} fetchpriority="high" alt={t('想象中的博物馆大厅，铜管旋成耳蜗状悬在天窗下','Imaginary museum atrium with a brass spiral suspended below a skylight')}/>
+ <div class="wrap"><div class="hero-inner">
+ <div class="over"><i></i> n³ Museum of Hearing History</div>
+ <h1>{t('听觉科学史','A history')}<br/>{t('博物馆','of hearing')}</h1>
+ <p>{t('回望过去，跳过当下，想象未来。','Look back, skip the present, imagine the future.')}</p>
+ <div class="tools"><a class="gold" href={link('exhibit/13')+'?route=highlights'}>{t('十五分钟精选','15-minute tour')}　→</a><a class="line" href="#floor">{t('浏览全部展厅','Explore galleries')}　↓</a></div>
+ </div></div><small class="art-tag">{t('虚拟大厅 · 艺术想象','Imagined atrium')}</small>
+ </section>
+ <div class="wrap"><Archive area="overview" lang={L}/><section class="zone featured"><div class="section-head"><div><div class="over">01　/　{t('馆藏精选','Collection highlights')}</div><h2>{t('从一件展品出发','Begin with an object')}</h2></div>
+ <button id="random">{t('随机发现','Surprise me')}　↗</button></div>
+ <div class="cards">{['02','10','13'].map(id=><Card lang={L} p={byId(id)}/>)}</div></section></div>
+ </>}
+ {(!s||s==='galleries')&&<div class="wrap"><section id="floor" class="zone">
+ <div class="section-head"><div><div class="over">02　/　{t('展厅平面导览','Gallery plan')}</div>{s?<h1>{t('十一座历史展厅','Eleven history galleries')}</h1>:<h2>{t('十一座历史展厅','Eleven history galleries')}</h2>}</div><a href={link('routes')}>{t('六条参观路线','Six routes')} ↗</a></div>
+ <p>{t('人类如何认识听觉，又将如何重新定义听觉？','How did we come to understand hearing? How might we hear tomorrow?')}</p>
+ <div class="floor">{halls.map(h=><a href={link('hall/'+h.id)}><b>{h.id}</b><span><strong>{h.title[L]}</strong><small>{h.sub[L]}</small></span></a>)}
+ <a class="through" href={link('century')}><b>→</b><span><strong>{t('缺席的世纪','The Missing Century')}</strong><small>2000　　　　 2101</small></span></a></div>
+ </section></div>}
+ {hall&&<div class="wrap"><header class="intro"><div class="over">{t('历史展厅','Gallery')}　{hall.id}　/　{hall.sub[L]}</div><h1>{hall.title[L]}</h1><p>{hall.story[L]}</p></header>
+ <div class="cards">{hall.items.map(p=><Card {p} hall={hall.id} lang={L}/>)}</div>
+ {notes.some(m=>m.halls.includes(+hall.id))&&<section class="zone"><h2>{t('展厅年记','Gallery records')}</h2><div class="tiles">
+ {notes.filter(m=>m.halls.includes(+hall.id)).sort((a,b)=>a.year-b.year).map(m=><article id={m.key}><div class="over">{m.date[L]}</div><h3>{m.title[L]}</h3><p>{m.observation[L]}</p><a href={m.href}>{m.ref} ↗</a></article>)}</div></section>}
+ <Archive area="hall" hall={+hall.id} lang={L}/>
+ <nav class="crumb"><a href={link('galleries')}>← {t('全部展厅','Galleries')}</a><a href={link('timeline')}>{t('时间长廊','Timeline')}</a>
+ <a class="ink" href={link(hall.id==='11'?'century':'hall/'+pad(+hall.id+1))}>{halls[+hall.id]?.title[L]??t('缺席的世纪','The Missing Century')} →</a></nav></div>}
+ {device&&<Instrument device={device} lang={L}/>}
+ {experiment&&<Laboratory study={experiment} lang={L}/>}
+ {item&&<Exhibit p={item} lang={L}/>}
+ {future&&<Future lang={L}/>}
+ {(special.some(a=>s===a.slug)||s==='routes')&&<Special section={s} lang={L}/>}
+ </main>
+ <footer><div class="wrap row"><a href={url()}>← n³ Hearingpedia</a><small>{reviewNotice[L]}</small><a href={link()}>{t('博物馆大厅','Atrium')} ↑</a></div></footer></>}
+ <div id="status" role="status"></div>
+ <script src="../../scripts/history.ts"></script>
+</body></html>

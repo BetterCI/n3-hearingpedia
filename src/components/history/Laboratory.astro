@@ -1,0 +1,125 @@
+---
+import QRCode from 'qrcode';
+import { url,asset } from '../../lib/paths';
+import { pad } from '../../data/history/catalog';
+import { suffix,type Lang } from '../../data/history/guide';
+import { studies,labPath,recordPath,evidence } from '../../data/history/archive';
+import { getLab } from '../../lib/history-labs/index';
+import { initial,tr } from '../../lib/history-labs/core';
+import { chart,limits,display,reading,describe,metrics,rows,valueText } from '../../lib/history-labs/view';
+import '../../styles/history-lab.css';
+interface Props {study:(typeof studies)[number];lang:Lang}
+const {study:s,lang:L}=Astro.props;
+const t=(zh:string,en:string)=>L?en:zh;
+const link=(p:string)=>url(suffix(L,p));
+const page=(x:typeof s)=>link(labPath(x.experiment.key));
+const index=studies.findIndex(x=>x.key===s.key);
+const m=getLab(s.experiment.key.slice(6));
+const av=initial(m,'a'),bv=initial(m,'b'),a=m.run(av),b=m.run(bv);
+const probe=b.mark??Math.floor(b.series.length/2);
+const {low,high}=limits(a,b);
+const canonical=new URL(page(s),Astro.site).href;
+const qr=await QRCode.toDataURL(canonical,{width:328,margin:4});
+const speech=m.audio==='speech';
+const paper=link(recordPath(s).split('#')[0])+'#'+s.key;
+const prev=studies[index-1],next=studies[index+1];
+const back=link('workshop')+'#'+s.experiment.key;
+---
+<div class="wrap lab" data-lab={m.key} data-word={speech?asset('audio/speech-in-noise/mandarin.wav'):undefined}>
+ <nav class="lab-nav">
+  <a href={back}>← {t('经典实验','Classic experiments')}</a>
+  <span>{pad(index+1)}　/　{studies.length}</span>
+  <a href="#evidence">{t('查看复原依据','Evidence & model')} ↓</a>
+ </nav>
+ <header class="lab-heading">
+  <div><div class="over">{s.year}　·　{t('听觉实验室','Hearing laboratory')}　/　{t('原理仿真 C 级','Principle model · C')}</div>
+  <h1>{s.title[L]}</h1></div>
+  <div class="tools" data-js hidden><button id="lab-cover" aria-pressed="false">{t('隐藏结果','Hide results')}</button>
+   <button id="lab-full">{t('全屏','Full screen')}</button></div>
+ </header>
+ <p class="lab-lead">{s.experiment.method[L]}</p>
+ <section class="lab-bench" aria-labelledby="lab-task">
+  <div class="lab-input">
+   <div class="over">{t('操作任务','Your task')}</div><h2 id="lab-task">{tr(m.task,L)}</h2>
+   <div id="lab-fallback">
+    <p>{t('静态对照可直接阅读。启用脚本后可实时调整。','The comparison is available without scripts. Enable them for live controls.')}</p>
+    <p>B　{describe(m,bv,L)}</p>
+   </div>
+   <div data-js hidden>
+    <strong class="bench-label">B　{t('当前条件','Live condition')}</strong>
+    {m.controls.map((d,i)=><div class="lab-control">
+      <label for={'par-'+i}>{tr(d.name,L)}{!d.options&&<b data-value={i}>{valueText(d,bv[i],L)}</b>}</label>
+      {d.options?<select id={'par-'+i} data-param={i}>{d.options.map((x,j)=><option value={j} selected={bv[i]===j}>{tr(x,L)}</option>)}</select>:
+       <input type="range" data-param={i} id={'par-'+i} min={d.min} max={d.max} step={d.step} value={bv[i]} aria-valuetext={valueText(d,bv[i],L)}/>}
+     </div>)}
+    <div class="lab-buttons"><button id="lab-pin" class="ink">{t('将 B 存为 A','Set A to B')}</button><button id="lab-swap">{t('交换','Swap')}</button><button id="lab-reset">{t('复位','Reset')}</button></div>
+   </div>
+   <p class="lab-ref"><b>A　{t('对照条件','Reference')}</b><span id="lab-ref">{describe(m,av,L)}</span></p>
+  </div>
+  <div class="lab-output">
+   <div class="lab-veil" hidden><b>?</b><p>{t('预测一下，哪一个条件的读数更大？','Predict which condition gives the larger reading.')}</p><button id="lab-uncover">{t('揭示结果','Reveal results')}</button></div>
+   <div id="lab-visual">
+    <div class="scope">
+     <div class="lab-legend"><strong>{tr(m.axis[3],L)}</strong><span><i></i>A {t('对照','Reference')}</span><span><i></i>B {t('当前','Live')}</span></div>
+     <div class="scope-field">
+      <span class="lab-high">{display(high)}</span><span class="lab-low">{display(low)}</span>
+      <svg viewBox="0 0 620 252" role="img" aria-label={tr(m.axis[0],L)+' · '+tr(m.axis[3],L)} aria-describedby="lab-metrics" id="live-graph" set:html={chart(m,a,b,probe)}/>
+     </div>
+     <div class="lab-axis">{tr(m.axis[0],L)}</div>
+     <div class="lab-scan" data-js hidden>
+      <label for="lab-probe">{t('读图','Probe')}</label>
+      <input type="range" min="0" max={b.series.length-1} step="1" value={probe} id="lab-probe"/>
+      <output for="lab-probe" id="lab-reading">{reading(m,a,b,probe)}</output>
+     </div>
+    </div>
+    <div class="lab-metrics" id="lab-metrics" aria-live="polite" aria-atomic="true" set:html={metrics(a,b,L)}/>
+    <div class="lab-foot">{t('教学计算 · 数值随条件更新。','Teaching model · values respond to the controls.')}　<a href="#data">{t('逐点读数','Data table')} ↓</a></div>
+   </div>
+  </div>
+ </section>
+ <div class="lab-msg" role="status" id="lab-msg"></div>
+ {m.audio&&<section class="lab-listen" data-js hidden>
+  <div><h2>{t('试听两种条件','Listen to both conditions')}</h2>
+  <p>{speech?t('普通话“图书馆”片段，本站加工，试听时再处理。','A processed Mandarin sample of “图书馆” (library), transformed on playback.'):t('本站实时合成示范信号，无历史原声。','Newly synthesised example signals. No archival audio.')}</p>
+  {speech&&<small>Audio-CMN · Yue Tan · <a href={asset('audio/speech-in-noise/LICENSE.txt')}>{t('完整署名及改编','Full credits and adaptations')}</a> · <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a></small>}
+  <small>{t('请先调低音量。双耳条件建议使用立体声耳机。','Start at low volume. Use stereo headphones for binaural conditions.')}</small></div>
+  <div><div class="tools">{speech&&<button data-hear="original">{t('原词','Original word')}</button>}
+  <button data-hear="a">▷　A</button><button data-hear="b">▷　B</button>
+  <button id="lab-stop">{t('停止','Stop')} ■</button></div>
+  <label>{t('音量','Volume')} <input id="lab-gain" type="range" min="0" max="100" value="20"/> <output id="lab-level" for="lab-gain">20%</output></label>
+  <span id="lab-sound" role="status"></span></div>
+ </section>}
+ <div class="lab-reading" id="evidence">
+  <article><div class="over">01　/　{s.year}</div>
+   <h2>{t('原研究观察','Reported observation')}</h2>
+   <p>{s.observation[L]}</p><p>{s.experiment.limit[L]}</p>
+   <a href={s.href}>{s.authors} ({s.year}). <cite>{s.original}</cite> ↗</a>
+   <small>{s.locator} · {evidence[s.access][L]}</small>
+   <a href={paper}>{t('回到展厅出处','Gallery citation')} ↗</a></article>
+  <article><div class="over">02　/　{t('查看复原依据','Model basis')}</div>
+   <h2>{t('仿真怎么算','How the model works')}</h2>
+   <p>{tr(m.rule,L)}</p>
+   <small>{t('读图指针取最近的采样点，指标可按连续公式计算。两条曲线相同时可对照标记与读数。','The probe uses the nearest sampled point. Metrics may use continuous formulae. If curves overlap, compare markers and readings.')}</small>
+   <small>{t('除明示的文献条件，控件数值、权重和曲线均为现代教学假设。图表由程序生成，无原始受试者数据，不能用于听力评估。','Except for explicitly cited conditions, settings, weights and curves are teaching assumptions. Charts are computed, with no original participant data or hearing assessment.')}</small>
+   <small>{t('功能 C · 原装置外观与结构未复原','Function C · original apparatus and structure omitted')} · {m.audio?t('声音 C','Sound C'):t('静音图解','Silent model')}</small>
+  </article>
+ </div>
+ <details id="data"><summary>{t('查看逐点数据','Inspect the data')} · {b.series.length}</summary>
+  <button id="lab-export" data-js hidden>{t('导出本次对照','Export comparison')} CSV ↓</button>
+  <div class="lab-scroll" tabindex="0"><table><caption>{tr(m.axis[3],L)}</caption><thead><tr><th scope="col">{tr(m.axis[0],L)}</th><th scope="col">A</th><th scope="col">B</th><th scope="col">B − A</th></tr></thead><tbody set:html={rows(m,a,b)}/></table></div>
+ </details>
+ <details id="lab-share"><summary>{t('分享实验','Share experiment')}</summary>
+ <div class="tools"><img width="152" height="152" loading="lazy" src={qr} alt={t('实验初始条件二维码','QR code for the initial comparison')}/>
+  <div><a href={canonical}>{t('初始条件 · 发布地址','Initial conditions · publication address')} ↗</a>
+   <p>{t('二维码指向初始条件。浏览器地址可保留本次 A 与 B 的设置。','The QR code opens the initial conditions. The browser URL preserves your A and B settings.')}</p>
+   <button data-js hidden id="lab-copy">{t('复制当前对照链接','Copy current comparison')}</button></div></div>
+ </details>
+ <nav class="crumb">
+  {prev&&<a href={page(prev)}>← {prev.title[L]}</a>}
+  <a href={link('workshop')+'#experiments'}>{t('全部实验','All experiments')}</a>
+  {next&&<a class="ink" href={page(next)}>{next.title[L]}　→</a>}
+ </nav>
+</div>
+<script>
+ if(document.querySelector('[data-lab]')) import('../../scripts/history-lab').then(({start})=>start()).catch(()=>{/* Static comparison stays readable. */});
+</script>

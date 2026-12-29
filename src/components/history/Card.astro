@@ -1,0 +1,19 @@
+---
+import {url,asset} from '../../lib/paths';
+import {diagram} from '../../lib/history-diagram';
+import {tasks} from '../../data/history/tasks';
+import {pad,type Exhibit} from '../../data/history/catalog';
+import {suffix,type Lang} from '../../data/history/guide';
+interface Props {p:Exhibit; lang:Lang; hall?:string; route?:string}
+const {p,lang:L,hall,route}=Astro.props;
+const n=Number(p.id),[,a,b]=tasks[n];
+const params=new URLSearchParams();
+if(hall)params.set('hall',hall);
+if(route)params.set('route',route);
+const link=url(suffix(L,'exhibit/'+p.id))+(params.size?'?'+params:'');
+---
+<a class="plate" href={link} data-card={p.id} data-terms={[...p.people,...p.title].join(' ')}>
+ <div class="illustration">{n===5?<img loading="lazy" alt="" src={asset('history/Gray932.png')}/>:<Fragment set:html={diagram(n,a?.initial??0,b?.initial??0,L).svg}/>}<span>№ {p.id}</span></div>
+ <div class="plate-copy"><small>{L?'Gallery':'展厅'} {hall??pad(p.halls[0])}　/　{p.date[L]}</small>
+ <h3>{p.title[L]} <span aria-hidden="true">↗</span></h3><p>{p.question[L]}</p></div>
+</a>
