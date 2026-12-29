@@ -1,0 +1,32 @@
+---
+import {future,recordings,type Lang} from '../../data/history/guide';
+import {asset} from '../../lib/paths';
+interface Props{lang:Lang}
+const L=Astro.props.lang;
+const t=(zh:string,en:string)=>L?en:zh;
+---
+<div class="wrap">
+ <header class="intro"><div class="over">2101　/　{t('未来考古学','Archaeology of the future')}</div><h1>{t('尚未发生的历史','A history yet to happen')}</h1>
+ <p>{t('未来想象。年份属于故事，不是预测。','Speculative fiction. The years belong to the stories, not a forecast.')}</p>
+ <nav class="tools">{future.map(f=><a href={'#f'+f.id}>{f.year}</a>)}<a href="#last">{t('最后一件展品','Last exhibit')} ↓</a></nav></header>
+ {future.map(({year,text:x,id})=><section class="zone split" id={'f'+id} data-fiction>
+ <div><div class="over">{t('未来想象','Speculation')}　/　{year}</div><h2>{x[0][L]}</h2><h3>{x[1][L]}</h3><p>{x[2][L]}</p></div>
+ <div class="experiment"><div class="tools">{[0,1].map(j=><button data-choice={j} aria-pressed={j===0}>{x[3+j][L]}</button>)}</div>
+ <div aria-live="polite">{[0,1].map(j=><div data-consequence={j} hidden={j===1}><p>{x[5+j][L]}</p>
+ {id==='01'&&<button data-audio={j?'cafe':'leaves'}>{t('试听分离声源','Play isolated source')} ▷</button>}</div>)}</div>
+ {id==='01'&&<div class="tools"><button data-audio="both">{t('合听','Listen together')}</button><button data-stop>{t('停止','Stop')}</button><a href="#credits">{t('声音来源','Credits')}</a></div>}
+ <details><summary>{t('并读两个结果','Read both outcomes')}</summary><p>{x[5][L]}</p><p>{x[6][L]}</p></details></div>
+ </section>)}
+ <section id="last" class="zone">
+ <div class="over">{t('未来想象 · 终展','Speculation · Epilogue')}</div>
+ <h2>{t('人类最后一双天然的耳朵','The last pair of natural human ears')}</h2>
+ <img class="future-art" src={asset('history/future.webp')} width="1983" height="793" loading="lazy" alt={t('艺术想象，圆形天窗下的两只耳廓雕塑','Imagined sculptures of two ears beneath a skylight')}/>
+ <p>{t('随时停下，或者只是读一读。以下为当代录音片段与情境想象。','Stop whenever you like, or simply read. Contemporary recordings in imagined scenes.')}</p>
+ <div class="tiles">{recordings.map(r=><article><button data-audio={r.id}>{r.title[L]}　▷</button><p>{r.caption[L]}</p><small>{r.author} · {r.licence}</small></article>)}</div>
+ <div class="tools"><button data-stop>{t('停止','Stop')} □</button><label>{t('音量','Volume')} <input type="range" id="volume" min="0" max="50" value="18"/></label></div>
+ <details id="credits"><summary>{t('录音、处理与许可','Recordings, edits & licences')}</summary>
+ <p>{t('录音转为 24 kHz 单声道，最长截取前 7 秒并淡出。词语“孩子”和“回来”之间留出 150 毫秒。各改编沿用原许可。','Converted to mono 24 kHz, up to the first seven seconds with end fade. A 150 ms gap joins the two words. Adaptations retain each source licence.')}</p>
+ {recordings.map(r=><p>{r.title[L]} · <a href={r.link}>{r.author} ↗</a> · <a href={r.rights}>{r.licence}</a></p>)}</details>
+ <h2 class="closing">{t('当人类终于能够听见一切，我们是否还记得，为什么要倾听？','When we can finally hear everything, will we remember why we listen?')}</h2>
+ </section>
+</div>

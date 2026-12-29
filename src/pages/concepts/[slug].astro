@@ -1,4 +1,6 @@
 ---
+import {pieces as historicPieces} from '../../data/history/catalog';
+import {reviewNotice} from '../../data/history/notice';
 import MuseumLinks from '../../museum/Links.astro';
 import 'katex/dist/katex.min.css';
 import { getCollection, render, type CollectionEntry } from 'astro:content';
@@ -205,6 +207,10 @@ if (['reviewed','stable'].includes(data.status) && (!data.reviewer || !data.revi
             <a class="infobox-map-link" href={url('map')+'?concept='+data.slug}>在三维知识地图中定位 ↗</a>
           </details>
     <MuseumLinks concept={data.slug} />
+    {historicPieces.some(p=>p.concept===data.slug)&&<aside data-pagefind-ignore class="history-related">
+      <strong>听觉科学史博物馆</strong>　{historicPieces.filter(p=>p.concept===data.slug).map(p=><a href={url('history/exhibit/'+p.id)}>{p.title[0]} ↗　</a>)}
+      <small style="display:block;color:#80401e;font-weight:600">{reviewNotice[0]}</small>
+    </aside>}
           <div class="prose wiki-prose"><Content /></div>
         </div>
         <section class="references" id="references" data-pagefind-ignore>

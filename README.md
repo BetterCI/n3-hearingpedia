@@ -6,6 +6,12 @@
 
 网站地址：<https://betterci.github.io/n3-hearingpedia/>
 
+## v1.10.0 · 听觉科学史博物馆
+
+**AI 整理，暂未专业审核，仅供了解参考。**
+
+[听觉科学史博物馆](https://betterci.github.io/n3-hearingpedia/history/)提供中英文展览。可沿时间长廊查阅 222 项历史事件，到仪器工坊拆分 58 件三维教学模型，或动手重做 36 项经典实验的教学仿真。展品分别说明原始资料、复原方法与局限。见[馆藏与验证说明](docs/research/hearing-history/README.md)。
+
 ## v1.9.0 · 听觉世界模拟器
 
 [开始聆听](https://betterci.github.io/n3-hearingpedia/worlds/) · [English](https://betterci.github.io/n3-hearingpedia/worlds/?lang=en) · [展览模式](https://betterci.github.io/n3-hearingpedia/worlds/?kiosk=1) · [依据、许可和试听表](docs/worlds.md)

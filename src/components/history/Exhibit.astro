@@ -1,0 +1,64 @@
+---
+import QRCode from 'qrcode';
+import {asset,url} from '../../lib/paths';
+import {pad,pair,type Exhibit} from '../../data/history/catalog';
+import {suffix,halls,type Lang} from '../../data/history/guide';
+import {tasks,soundIds} from '../../data/history/tasks';
+import {diagram} from '../../lib/history-diagram';
+import {methods} from '../../data/history/methods';
+interface Props{p:Exhibit;lang:Lang}
+const {p,lang:L}=Astro.props;
+const t=(zh:string,en:string)=>L?en:zh;
+const link=(section:string)=>url(suffix(L,section));
+const n=Number(p.id),[caption,a,b]=tasks[n];
+const start=diagram(n,a?.initial??0,b?.initial??0,L);
+const canonical=new URL(link('exhibit/'+p.id),Astro.site).href;
+const qr=await QRCode.toDataURL(canonical,{width:220,margin:4});
+const lab=({12:'basilar-membrane',13:'basilar-membrane',14:'spatial-hearing',16:'vocoder'} as Record<number,string>)[n];
+const grade:Record<string,string>={A:t('数字原件','Digital record'),B:t('考据复原','Documented reconstruction'),C:t('原理复原','Principle model'),D:t('艺术重建','Artistic reconstruction'),'-':t('未复原','Not recreated')};
+---
+<div class="wrap exhibit" data-exhibit={p.id}>
+ <div class="crumb">{p.halls.map(h=><a data-hall={pad(h)} href={link('hall/'+pad(h))}>← {pad(h)} {halls[h-1].title[L]}</a>)}<a href="#evidence">{t('查看复原依据','Evidence & reconstruction')} ↓</a></div>
+ <header class="intro"><div class="over">{t('馆藏档案','Exhibit')}　№ {p.id}　/　{p.date[L]}</div><h1>{p.title[L]}</h1><p>{p.question[L]}</p></header>
+ <div class="tools"><button id="save"></button><button id="teach">{t('课堂演示','Classroom')}</button><button id="screen">{t('全屏','Full screen')}</button><a href="#share">{t('分享与明信片','Share & postcard')}</a><a href="#record">{t('直接阅读档案','Read the record')}</a></div>
+ <div class="bench">
+  <div>
+   <div class="visual" id="visual">{n===5?<a href={asset('history/Gray907.png')}><img src={asset('history/Gray907.png')} alt={t('图 907，耳道与中耳剖面','Plate 907, canal and middle ear')}/></a>:<Fragment set:html={start.svg}/>}</div>
+   <div class="figure-foot"><span>{n===5?t('A · 图版扫描','A · Plate scan'):t('原创示意 · 非实测','Original schematic · no measurements')}</span><button id="zoom" aria-pressed="false">{t('放大','Enlarge')} ＋</button></div>
+   <div class="controls" id="controls">
+    {[a,b].map((c,i)=>c&&<label>{c.label[L]}
+    {c.options?<select data-param={i}>{c.options.map((s,j)=><option value={j} selected={j===c.initial}>{s[L]}</option>)}</select>:<span class="slider"><input type="range" data-param={i} min={c.min} max={c.max} value={c.initial} step={c.step}/><output>{c.initial}</output></span>}</label>)}
+    <output id="reading" aria-live="polite">{start.value}</output>
+    {n===14&&<button id="swap">{t('交换声路','Swap paths')}</button>}
+    <div class="tools">{soundIds.includes(n)&&<><button id="play" class="ink">{t('试听模型','Play model')} ▷</button><button data-stop>{t('停止','Stop')} □</button></>}
+    <button id="reset">{t('复位','Reset')} ↺</button></div>
+    {n===11&&<div><button data-answer="1">{t('第二音较高','Higher')}</button> <button data-answer="-1">{t('第二音较低','Lower')}</button><details><summary>{t('静音查看刺激','Reveal stimulus')}</summary><output id="trial"></output></details><ol id="ledger"></ol></div>}
+    <small>{pair(caption)[L]}</small>
+    {soundIds.includes(n)&&<small>{t('教学合成 · 音量未经校准，请从低音量开始。','Synthesised demonstration · uncalibrated. Start low.')}</small>}
+   </div>
+  </div>
+  <div class="prose" id="record"><div class="over">01　{t('当时的观察','The observation')}</div>
+   <p>{p.observation[L]}</p><a href="#sources">[{p.sources.map((_,i)=>i+1).join(' · ')}]　{t('查原始记录','Trace sources')} ↓</a>
+   <details id="reveal" open><summary>02　{t('结果与解释','Result & interpretation')}</summary><p>{p.result[L]}</p></details>
+   <details open><summary>03　{t('证据的边界','Limits of the evidence')}</summary><p>{p.limit[L]}</p></details>
+  </div>
+ </div>
+ <section class="zone" id="evidence"><div class="over">04　{t('查看复原依据','Evidence & reconstruction')}</div>
+  <h2>{t('哪些细节有记录？','What is documented?')}</h2>
+  <div class="split"><div id="sources"><h3>{t('资料与定位','Records and locations')}</h3>
+  {p.sources.map(([name,at,href,what],i)=><div class="ref" id={'source-'+(i+1)}><a href={href} target="_blank" rel="noopener noreferrer">[{i+1}] {name} ↗</a><small>{at}</small><p>{pair(what)[L]}</p></div>)}
+  {n===5&&<div class="plates">{[907,932].map(x=><a href={asset('history/Gray'+x+'.png')}><img src={asset('history/Gray'+x+'.png')} loading="lazy" alt={'Gray · '+x}/>{x} ↗</a>)}</div>}
+  </div><div><h3>{t('展示方式 · 版本 1','Presentation · version 1')}</h3>
+   <dl>{[...p.grades].map((g,i)=><div><dt>{(L?['Appearance','Structure','Function','Sound']:['外观','结构','功能','声音'])[i]}</dt><dd>{g!=='-'?g+' · ':''}{grade[g]}</dd></div>)}</dl>
+   <p>{methods[n-1][L]}</p>
+   {soundIds.includes(n)&&<small>{t('声音由浏览器按设备采样率合成。每段 1.1 秒，起落渐变，数字峰值限制在满量程的 0.16 以内。','Browser synthesis at device sample rate. Each 1.1 s example has fades and a peak bound of 0.16 full scale.')}</small>}
+   <small>{t('展签为策展转述，待专业审阅。','Curatorial paraphrase, pending specialist review.')} {n===5?t('图版由 Wikimedia Commons 提供，公共领域。','Public-domain plates via Wikimedia Commons.'):t('外部资料仅列链接。示意图为本站原创，形状与尺寸不作测绘依据。','External records linked only. Original illustrations are not survey drawings.')}</small></div></div>
+ </section>
+ <section class="zone split" id="share"><div><h2>{t('带走这件展品','Take this story with you')}</h2><div class="tools"><button id="copy">{t('复制链接','Copy URL')}</button><button id="postcard">{t('下载明信片','Download postcard')}</button></div>
+ <a class="address" href={canonical}>{canonical}</a></div><img width="150" height="150" loading="lazy" src={qr} alt={t('展品二维码','Exhibit QR code')}/></section>
+ <div class="crumb"><a href={url('concepts/'+p.concept)}>{t('前往百科 · 现代教学','Encyclopaedia · modern context')} ↗</a>
+ {lab&&<a href={url('lab/'+lab)}>{t('前往互动实验 · 现代教学','Modern interactive lab')} ↗</a>}
+
+ <a href={link('timeline')}>{t('时间长廊','Timeline')} ↗</a>
+ <a id="next" class="ink" href={link('exhibit/'+pad(n%20+1))}>{t('下一件','Next exhibit')} →</a></div>
+</div>

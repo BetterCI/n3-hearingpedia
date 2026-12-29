@@ -1,0 +1,111 @@
+---
+import QRCode from 'qrcode';
+import {url,asset} from '../../lib/paths';
+import {pad} from '../../data/history/catalog';
+import {suffix,type Lang} from '../../data/history/guide';
+import {devices} from '../../data/history/archive';
+import {local,modelFor,modelPath,fmt} from '../../lib/history-instruments/models';
+import '../../styles/history-model.css';
+interface Props {device:(typeof devices)[number]; lang:Lang}
+const {device:d,lang:L}=Astro.props;
+const t=(zh:string,en:string)=>L?en:zh;
+const m=modelFor(d.key),num=devices.findIndex(row=>row.key===d.key);
+const link=(p:string)=>url(suffix(L,p));
+const page=(i:number)=>link(modelPath(devices[i].key));
+const still=(open=false)=>asset('history/models/'+m.key+(open?'-open':'')+'.webp');
+const canonical=new URL(page(num),Astro.site).href;
+// The default QR mask confused the reference reader for these object slugs
+// in one of the two languages or base paths. Mask 1 decoded in all four exports.
+const alternateMask=[
+ 'k-kaleidophone','k-savarts-cup','k-wind-chest','k-paper-membrane',
+ 'a-edelmanngalton','a-reincelluloidauricles','k-phonic-wheel','cn4165'
+].includes(m.key);
+const qr=await QRCode.toDataURL(canonical,{scale:7,margin:4,maskPattern:alternateMask?1:undefined});
+const knob=local(m.knob,L),result=local(m.result,L);
+const parts=m.parts.map(p=>local(p,L));
+const prompt=t('改变「'+knob+'」，'+result+'会怎样变化？','Change “'+knob+'”. What happens to the reading?');
+const preview=t('三维示意图','Illustrated model')+' · '+parts.join(' / ');
+const classroom=t('课堂假设','Teaching assumption');
+const draft=m.key.startsWith('cn')||m.no===33;
+---
+<div class="wrap machine" data-model={m.key}>
+ <nav class="machine-nav"><a href={link('workshop')+'#'+d.key}>← {t('仪器工坊','Instrument workshop')}</a>
+  <span>{pad(m.no)}　/　{devices.length}</span><a href="#evidence">{t('依据与限度','Evidence & limits')} ↓</a>
+ </nav>
+ <header class="machine-title">
+  <div><div class="over">{t('三维工坊','3D workshop')}　/　{d.version}</div><h1>{d.title[L]}</h1></div>
+  <p>{prompt}</p>
+ </header>
+ <section class="model-bench" aria-label={t('三维演示台','Interactive apparatus')}>
+  <div class="model-deck">
+   <div class="model-window">
+    <img data-still src={still()} alt={preview} fetchpriority="high" width="832" height="624"/>
+    <canvas data-object tabindex="0" hidden aria-label={d.title[L]+' · '+t('方向键旋转，加减键缩放，Home 复位视角','Arrow keys rotate, plus or minus zoom, Home resets view')} aria-describedby="model-tip"></canvas>
+    <span class="model-tag">{t('外观推测 D','Conjectural form D')}　·　{t('原理演示 C','Principle C')}</span>
+    <div class="model-optics" data-webgl hidden>
+     <button data-act="minus" aria-label={t('缩小','Zoom out')}>−</button><button data-act="plus" aria-label={t('放大','Zoom in')}>＋</button>
+     <button data-act="home">{t('初始视角','Fit view')}</button>
+    </div>
+   </div>
+   <div class="model-strip" data-webgl hidden>
+    <button data-act="open" aria-pressed="false">{t('拆分部件','Explode')}</button>
+    <button data-act="cut" aria-pressed="false">{t('纵向剖视','Section')}</button>
+    <button data-act="left" aria-label={t('向左旋转','Rotate left')}>↶</button><button data-act="right" aria-label={t('向右旋转','Rotate right')}>↷</button>
+    <button data-act="play" aria-pressed="false">{t('慢速演示','Animate')}</button>
+   </div>
+   <p id="model-tip" data-webgl hidden>{t('拖动旋转，滚轮或双指缩放，点选部件。键盘可用方向键与 ＋ / −。','Drag to orbit, scroll or pinch to zoom, tap a part. Keyboard controls use arrows and + / −.')}</p>
+   <p data-offline role="status">{t('装配图与拆分图均可在下方对照。','Compare assembled and separated views below.')}</p>
+  </div>
+  <div class="model-console">
+   <div class="over">{t('辅助读数','Model readout')}</div>
+   <div class="model-meter"><span>{result}</span><strong><output data-result for="setting" aria-live="polite">{fmt(m.compute(m.start))}</output> <small>{m.unit}</small></strong></div>
+   <div data-controls hidden>
+    <label for="setting">{knob}<b data-value>{fmt(m.start)} {m.suffix}</b></label>
+    <input id="setting" type="range" min={m.min} max={m.max} step={m.step} value={m.start}/>
+    <div class="model-ends"><span>{m.min}{m.suffix}</span><span>{m.max}{m.suffix}</span></div>
+    <div class="model-presets">
+     <button data-act="compare">{t('试一试','Try')}　{fmt(m.other)}{m.suffix}</button><button data-act="reset">{t('全部复位','Reset all')}</button>
+    </div>
+   </div>
+   <p class="model-how">{local(m.lesson,L)}</p>
+   <div data-webgl hidden>
+    <div class="over">{t('点亮部件','Identify a part')}</div>
+    <div class="model-parts">{parts.map((p,i)=><button data-part={i} aria-pressed="false"><b>{pad(i+1)}</b> {p}</button>)}</div>
+   </div>
+  </div>
+ </section>
+ <section class="model-notes" id="evidence">
+  <div><div class="over">{t('器物档案','Object record')}　/　{d.referenceYear}</div><h2>{t('史料记下了什么','What the record shows')}</h2>
+   <p>{d.observation[L]}</p>
+   <p><a href={d.href}>{d.collection} · {d.version} ↗</a></p>
+   <a href={link('hall/'+pad(d.hall))+'#archive'}>{t('返回展厅','Gallery')}　{pad(d.hall)} →</a>
+  </div>
+  <div>
+   <div class="over">{t('复原记录','Reconstruction')}　/　{classroom}</div>
+   <h2>{t('如何读这个模型','Reading the model')}</h2>
+   <dl>
+    <dt>{t('外观','Form')} D</dt><dd>{t('原创几何模型。比例、配色和表面处理均为推测，未实测。','Original geometry. Proportions, finishes and colours are conjectural and unmeasured.')}</dd>
+    <dt>{t('结构','Structure')} {draft?'D':'C'}</dt><dd>{parts.join(' · ')}{t('。','. ')}{draft?t('内部布局根据用途推想。','Internal layout inferred from function.'):t('按档案所述工作方式分组，连接和内部位置为示意。','Grouped by documented use. Connections and internal positions are illustrative.')}</dd>
+    <dt>{t('功能','Function')} C</dt><dd>{t('滑块、亮点与读数为教学辅助，动画时间经缩放。未用原物校准。','The slider, highlights and readout are teaching aids. Time is rescaled. No calibration against the object.')}</dd>
+    <dt>{t('声音','Sound')}</dt><dd>{t('未复原。全程无声，不用于测听或设备验配。','Not reconstructed. Silent throughout. Unsuitable for assessment or device fitting.')}</dd>
+   </dl>
+  </div>
+  <div class="model-share"><img src={qr} width="152" height="152" loading="lazy" alt={t('本件模型的永久链接二维码','QR code for this model')}/>
+   <a href={canonical}>{t('模型永久链接','Model permalink')} ↗</a>
+   <button data-act="copy" hidden>{t('复制当前设置','Copy settings link')}</button><span role="status" data-copy></span>
+  </div>
+ </section>
+ <details class="model-study" id="comparison">
+  <summary>{t('对照装配图、拆分图和两组读数','Compare two settings and the separated parts')}</summary>
+  <div>{[m.start,m.other].map((v,i)=><figure>
+   <img loading="lazy" width="832" height="624" src={still(!!i)} alt={preview}/>
+   <figcaption><b>{i?t('拆分示意','Separated'):t('装配示意','Assembled')}</b>　{knob} {fmt(v)}{m.suffix}　→　{result} {fmt(m.compute(v))} {m.unit}</figcaption>
+  </figure>)}</div>
+ </details>
+ <nav class="machine-nav model-turn">
+  {num>0&&<a href={page(num-1)}>← {devices[num-1].title[L]}</a>}
+  <a href={link('workshop')+'#instruments'}>{t('全部仪器','All instruments')}</a>
+  {num+1<devices.length&&<a href={page(num+1)}>{devices[num+1].title[L]} →</a>}
+ </nav>
+</div>
+<script src="../../scripts/history-instrument.ts"></script>

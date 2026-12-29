@@ -1,0 +1,40 @@
+---
+import {url} from '../../lib/paths';
+import {pieces,pair,pad,byId} from '../../data/history/catalog';
+import {debates,special,routes,suffix,type Lang} from '../../data/history/guide';
+import Archive from './Archive.astro';
+import {devices,studies} from '../../data/history/archive';
+import Card from './Card.astro';
+interface Props{section:string;lang:Lang}
+const {section:s,lang:L}=Astro.props;
+const t=(zh:string,en:string)=>L?en:zh;
+const link=(page:string)=>url(suffix(L,page));
+const title=special.find(a=>a.slug===s)?.name[L]??t('参观路线','Visit routes');
+---
+<div class="wrap">
+ <header class="intro"><div class="over">n³　/　{t('馆内导览','Museum guide')}</div><h1>{title}</h1></header>
+ {s==='routes'&&<><p>{t('时间为预计值。挑选路线后，请用展品底部的下一站继续。','Times are estimates. Use Next stop below each exhibit to continue.')}</p>
+ <div class="tiles">{routes.map((r,i)=><article><small>{pad(i+1)}　/　≈ {r.min} min</small><h2>{r.label[L]}</h2><p>{r.order.slice(0,3).map(id=>byId(id).title[L]).join(' → ')}{r.order.length>3?' …':''}</p>
+ <a class="ink" href={r.slug==='find'?link('workshop'):link('exhibit/'+r.order[0])+'?route='+r.slug}>{t('出发','Start')} →</a>{r.slug==='try'&&<p><a href={link('workshop')+'#experiments'}>{t('自选实时仿真','Choose a live simulation')} · {studies.length} ↗</a></p>}</article>)}</div></>}
+ {s==='timeline'&&<Archive area={s} lang={L}/>}
+ {s==='debates'&&debates.map(([id,q,a,b,c,ref,href,ref2,href2],i)=><section class="zone" id={'d'+i}>
+ <small>{pad(i+1)}　/　{t('史料转述','Historical paraphrases')}</small><h2>{pair(q)[L]}</h2>
+ <div class="split">{[a,b].map((x,j)=><article><div class="over">{j?'II':'I'}</div><p>{pair(x)[L]}</p></article>)}</div>
+ <p><strong>{pair(c)[L]}</strong></p>
+ <div class="crumb"><a href={link('exhibit/'+id)}>{byId(id).title[L]} →</a><a href={href}>{ref} ↗</a>{href2&&<a href={href2}>{ref2} ↗</a>}</div></section>)}
+ {s==='workshop'&&<>
+ <div class="tools index-tools"><a class="ink" href="#instruments">{t('仪器档案','Instrument files')} · {devices.length} ↓</a><a class="ink" href="#experiments">{t('经典实验','Classic experiments')} · {studies.length} ↓</a></div>
+ <h2>{t('动手演示','Hands-on models')}</h2>
+ <label>{t('按名称筛选演示','Filter these models')} <input type="search" id="filter" /></label>
+ <div class="cards">{pieces.filter(p=>!['05','18','04'].includes(p.id)).map(p=><Card {p} lang={L}/>)}</div>
+ <h2>{t('两种记录技术','Two recording techniques')}</h2><div class="split">
+ <article><h3>{t('声谱仪','Sound spectrograph')}</h3>
+ <p>{t('反复扫描同一段录音，将频带能量写在纸上。调节分析带宽，比较两条相隔 120 Hz 的教学谱线。','Repeated scans recorded band energy on paper. Change the analysis bandwidth to compare two teaching components 120 Hz apart.')}</p>
+ <label>{t('带宽','Bandwidth')} <input id="band" type="range" min="20" max="280" value="60"/> Hz</label><div class="chart" id="spec"></div><output id="bw"></output><p><a href="https://languagelog.ldc.upenn.edu/myl/Koenig1946.pdf#page=1">Koenig, Dunn & Lacy (1946) · Fig. 7 ↗</a></p></article>
+ <article><h3>{t('Békésy 自动测听仪','Békésy’s recording audiometer')}</h3><p>{t('模拟记录笔。按听见使轨迹下降，未听见时回升。每步为 1 个相对单位，无声、无阈值估计。','Simulate a recording pen. Heard turns it down, unheard turns it up, one arbitrary unit per step. Silent, no threshold estimate.')}</p>
+ <div class="tools"><button data-pen="-1">{t('听见','Heard')}</button><button data-pen="1">{t('未听见','Unheard')}</button><button data-pen="0">{t('复位','Reset')}</button></div><div class="chart" id="pen"></div><output id="penout"></output><p><a href="https://doi.org/10.3109/00016484709123756">Békésy (1947) · A new audiometer ↗</a></p></article></div>
+ <p><a href={url('lab')}>{t('前往互动实验','Visit modern labs')} ↗</a></p><Archive area="workshop" lang={L}/></>}
+ {s==='passport'&&<><p>{t('印记和收藏只保存在此浏览器。展览模式使用单独的临时记录。','Stamps and saved items stay in this browser. Kiosk visits use separate temporary storage.')}</p><h2 id="count"></h2><progress id="progress" max="20" value="0"></progress>
+ <div class="tools"><button id="saved">{t('只看收藏','Saved only')}</button><button id="kiosk">{t('展览模式 · 闲置 3 分钟返回大厅','Kiosk · reset after 3 minutes')}</button></div>
+ <div class="tiles">{pieces.map(p=><a class="stamp" data-stamp={p.id} href={link('exhibit/'+p.id)}><b>{p.id}</b>　{p.title[L]} <span></span></a>)}</div></>}
+</div>

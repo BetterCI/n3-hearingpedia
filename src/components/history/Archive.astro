@@ -1,0 +1,124 @@
+---
+import { modelPath } from '../../lib/history-instruments/models';
+import { url,asset } from '../../lib/paths';
+import { pieces,pad,regions } from '../../data/history/catalog';
+import { halls, suffix, type Lang } from '../../data/history/guide';
+import { counts, notePath, timeline, backgroundKeys } from '../../data/history/chronology';
+import { additions, devices, studies, labPath, evidence, labels, kinds, studyPath, recordPath } from '../../data/history/archive';
+interface Props {lang: Lang; area: string; hall?:number}
+const {lang:L,area,hall}=Astro.props;
+const t=(zh:string,en:string)=>L?en:zh;
+const link=(path:string)=>url(suffix(L,path));
+const to=(s:string)=>{const [path,id]=s.split('#');return link(path.replace(/\/$/,''))+(id?'#'+id:'')};
+const here=additions.filter(a=>a.halls[0]===hall);
+const related=devices.filter(d=>d.hall===hall);
+const links=['timeline','routes','workshop/#instruments','workshop/#experiments'];
+const gallery=(n:number)=>link('hall/'+pad(n));
+const stage=(n:number)=>halls[n-1].title[L];
+const subject=t('筛选本厅记录','Filter gallery records');
+---
+{area==='overview'&&<nav class="inventory" aria-label={t('馆藏总览','Collections')}>
+  {[counts[0],pieces.length,counts[2],counts[3]].map((count,i)=><a href={to(links[i])}><b>{count}</b><span>{labels[i][L]} ↗</span></a>)}
+</nav>}
+{area==='timeline'&&<>
+  <p>{t('年表含','The timeline covers')} <b>{counts[0]}</b> {t('个独立事件。另有 7 条背景记录，含遗址年代、器物年代和同次演讲的另一项观察。','distinct events. Seven more entries give archaeological or object dates and a second reading of one lecture.')}</p>
+  <p>{t('研究文献按发表年排，地区优先采用论文所列首个机构的所在地。其余按事件、制作或馆藏地。地点未核时不推断国籍。','Research is dated by publication. Places indicate a listed affiliation where available, or the event, manufacture or collection location. They do not establish nationality.')}</p>
+  <div class="tools">
+    <label>{t('时期','Period')} <select id="period"><option value="0">{t('全部','All')}</option><option value="4">{t('公元前','BCE')}</option><option value="1">1–1800</option><option value="2">1801–1900</option><option value="3">1901–2000</option></select></label>
+    <label>{t('地区','Region')} <select id="region"><option value="">{t('全部','All')}</option>{Object.entries(regions).map(([k,v])=><option value={k}>{v[L]}</option>)}</select></label>
+    <label>{t('展厅','Gallery')} <select id="timeline-hall"><option value="">{t('全部','All')}</option>{halls.map(h=><option value={h.id}>{h.id} · {h.title[L]}</option>)}</select></label>
+    <label>{t('年份或关键词','Year or keyword')} <input type="search" id="timeline-word" /></label>
+    <label><input type="checkbox" id="only-events"/> {t('仅看计数事件','Counted events only')}</label>
+  </div>
+  <div class="tools index-tools">
+    <output id="timeline-total" aria-live="polite">{timeline.length} / {timeline.length}</output>
+    <button id="view-rail" aria-pressed="false">{t('切换为列表','Show list')}</button>
+    <label>{t('缩放','Zoom')} <input id="scale" type="range" min="210" max="440" value="302"/></label>
+    <button id="clear-rail">{t('重置筛选','Reset filters')}</button>
+  </div>
+  <div id="rail" tabindex="0" role="region" aria-label={t('时间长廊','Timeline')}>
+    {timeline.map(m=><a class="event" data-period={m.year<0?4:m.year<=1800?1:m.year<=1900?2:3}
+      data-key={m.key} data-region={m.region} data-halls={m.halls.map(pad).join(' ')} data-context={backgroundKeys.has(m.key)?'yes':'no'}
+      data-terms={[...m.title,...m.people,...m.date,...m.observation].join(' ')}
+      href={'locator' in m?to(recordPath(m)):m.key.startsWith('entry-')?link('exhibit/'+m.id):to(notePath(m))}>
+      <b>{m.date[L]}</b>
+      <small>{regions[m.region][L]} · {backgroundKeys.has(m.key)?t('背景','Context'):'locator' in m?kinds[m.kind][L]:'№ '+m.id}</small>
+      <h3>{m.title[L]}</h3><p>{m.observation[L]}</p>
+    </a>)}
+  </div>
+  <p id="none" hidden>{t('这组条件下暂无记录。','No matching records.')}</p>
+  <a href={link('exhibit/08')}>{t('年代未定的器物 · 音叉与共鸣箱','Undated object · Tuning fork and box')} →</a>
+</>}
+{area==='hall'&&(here.length>0||related.length>0)&&<section class="zone" id="archive">
+  <div class="section-head">
+    <h2>{t('展厅档案','Gallery archive')}</h2>
+    <div class="tools"><label>{subject}　<input type="search" data-lookup="gallery"/></label>
+      <output data-summary="gallery" aria-live="polite">{here.length+related.length} / {here.length+related.length}</output>
+      <button data-clear="gallery">{t('显示全部','Show all')}</button>
+    </div>
+  </div>
+  {related.length>0&&<div class="apparatus-links">{related.map(d=><a data-entry="gallery" data-terms={d.title.join(' ')} href={to(studyPath(d.key))}>{d.title[L]} ↗</a>)}</div>}
+  {here.map(m=><article class="folio" data-entry="gallery" id={m.key} data-terms={[...m.title,...m.observation].join(' ')}>
+    <div class="folio-year"><b>{m.date[L]}</b><small>{kinds[m.kind][L]}</small></div>
+    <div><h3><a href={'#'+m.key}>{m.title[L]}</a></h3>
+      <p>{m.observation[L]}</p>
+      {m.people.length>0&&<p class="byline">{m.people.join(' · ')}</p>}
+      {m.experiment&&<p><a class="ink" href={to(studyPath(m.experiment.key))}>{t('对照实验记录','Read experiment')} →</a>　<a href={link(labPath(m.experiment.key))}>{t('动手仿真','Run simulation')} ↗</a></p>}
+      {m.associatedDevice&&<p><a href={to(studyPath(m.associatedDevice))}>{t('查看仪器','View instrument')} →</a></p>}
+    </div>
+    <div class="source-col">
+      <small>{t('证据 · 策展转述','Source · paraphrase')}</small>
+      <a href={m.href}>{m.authors} ({m.date[L]}). <cite>{m.original}</cite> ↗</a>
+      <small>{m.locator}</small>
+      {m.doi&&<a href={'https://doi.org/'+m.doi}>DOI {m.doi}</a>}
+      {m.pmid&&<a href={'https://europepmc.org/article/MED/'+m.pmid}>PMID {m.pmid}</a>}
+      <small>{evidence[m.access][L]}</small>
+    </div>
+  </article>)}
+</section>}
+{area==='workshop'&&<>
+  <section class="zone" id="instruments">
+    <div class="section-head"><h2>{t('仪器档案','Instrument files')} · {devices.length}</h2>
+      <a href="#experiments">{t('转到经典实验','Go to experiments')} ↓</a>
+    </div>
+    <p>{t('点击模型可旋转、拆分并操作仪器。年份用于定位设计、图录、型号或当年的使用记录，不统一指制造年。选择两件，比较它们怎样把声响变成可观察的信号。','Open a 3D model to rotate, separate and operate its parts. Dates locate designs, catalogues, models or recorded use, not necessarily manufacture. Select two instruments to compare what each makes observable.')}</p>
+    <div class="tools index-tools"><label>{t('型号、器名或年份','Model, name or year')}　<input type="search" data-lookup="instruments"/></label>
+      <label>{t('展厅','Gallery')} <select data-narrow="instruments"><option value="">{t('全部','All')}</option>
+      {halls.filter(h=>devices.some(d=>d.hall===+h.id)).map(h=><option value={h.id}>{h.title[L]}</option>)}</select></label>
+      <output data-summary="instruments" aria-live="polite">{devices.length} / {devices.length}</output>
+      <button data-clear="instruments">{t('显示全部','Show all')}</button></div>
+    <aside id="comparison" hidden><div class="section-head"><h3>{t('并排观察','Side by side')}</h3><button id="clear-pair">{t('清除选择','Clear selection')}</button></div><div class="split" id="pair-view"></div></aside>
+    <div class="tiles collection">{devices.map(d=><article id={d.key} data-entry="instruments" data-group={pad(d.hall)} data-terms={d.title.join(' ')}>
+      <a class="object-tile" data-open-model={d.key} href={link(modelPath(d.key))}>
+        <img width="832" height="624" loading="lazy" src={asset('history/models/'+d.key.slice(7)+'.webp')} alt={d.title[L]}/>
+        <span>{t('操作三维模型','Explore in 3D')}　↗</span>
+      </a>
+      <div class="over">{t('记录线索','Reference')} · {d.referenceYear} · {stage(d.hall)}</div><h3>{d.title[L]}</h3>
+      <strong>{d.version}</strong><p>{d.observation[L]}</p>
+      <a href={d.href}>{d.collection} ↗</a>
+      {d.key.startsWith('device-cn')&&<a href={gallery(11)+'#record-liang-stimulus-spectrum-1986'}>{t('查看测量记录','View measurements')} ↗</a>}
+      <div class="connections"><a href={gallery(d.hall)+'#archive'}>{t('展厅','Gallery')} {pad(d.hall)} ↗</a>
+        <button data-compare hidden aria-pressed="false">{t('加入对比','Compare')}</button></div>
+    </article>)}</div>
+  </section>
+  <section class="zone" id="experiments">
+    <div class="section-head"><h2>{t('经典实验','Classic experiments')} · {studies.length}</h2><a href="#instruments">{t('回到仪器档案','Back to instruments')} ↑</a></div>
+    <p>{t('先预测结果，再进入仿真改变条件。每项都能静音完成。展开档案核对原研究的发现与限制，日期为发表年。','Predict a result and change the conditions in a live simulation. Sound is optional. Reveal the original finding and its limits. Dates refer to publication.')}</p>
+    <div class="tools index-tools">
+      <label>{t('问题或研究者','Topic or author')}　<input type="search" data-lookup="experiments"/></label>
+      <label>{t('展厅','Gallery')} <select data-narrow="experiments"><option value="">{t('全部','All')}</option>
+        {halls.filter(h=>studies.some(m=>m.halls[0]===+h.id)).map(h=><option value={h.id}>{h.title[L]}</option>)}</select></label>
+      <output data-summary="experiments" aria-live="polite">{studies.length} / {studies.length}</output>
+      <button data-clear="experiments">{t('显示全部','Show all')}</button>
+    </div>
+    {studies.map(m=><article id={m.experiment.key} class="study" data-entry="experiments" data-group={pad(m.halls[0])} data-terms={[...m.title,...m.people].join(' ')}>
+      <div><div class="over">{m.year} · {stage(m.halls[0])}</div><h3>{m.title[L]}</h3><small>{m.authors}</small></div>
+      <div><p>{m.experiment.method[L]}</p>
+      <a class="ink" data-open-lab href={link(labPath(m.experiment.key))}>{t('进入实时仿真','Open live simulation')}　→</a>
+      <details>
+        <summary>{t('揭示结果与限制','Reveal finding and limits')}</summary>
+        <p>{m.observation[L]}</p><p class="caution">{m.experiment.limit[L]}</p>
+      </details><a href={to(recordPath(m))}>{t('展厅原始出处','Citation in gallery')} ↗</a>　<a href={m.href}>{t('原论文记录','Paper record')} ↗</a></div>
+    </article>)}
+  </section>
+</>}

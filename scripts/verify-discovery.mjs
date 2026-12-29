@@ -17,7 +17,8 @@ const navPaths=['explore','films','lab','worlds','museum','learn','models','map'
 const navFor=html=>html.match(/<nav\b[^>]*id="primary-nav"[^>]*>([\s\S]*?)<\/nav>/)?.[1]||'';
 function checkNavigation(html,destination,mode='page'){
   const links=[...navFor(html).matchAll(/<a\b[^>]*>/g)].map(m=>m[0]);
-  assert.equal(links.length,navPaths.length,'Unexpected navigation length on '+destination);
+  assert.ok(links.some(tag=>tag.includes('href="'+base+'/history/"')));
+  assert.equal(links.length,navPaths.length+1,'Unexpected navigation length on '+destination);
   const selected=links.filter(tag=>tag.includes('aria-current='));
   assert.equal(selected.length,destination?1:0,'Active navigation for '+destination);
   if(destination){
@@ -30,7 +31,8 @@ const search=await get('search/');
 const rows=JSON.parse(search.match(/<script [^>]*id="resources"[^>]*>(.*?)<\/script>/s)[1]);
 assert.equal(rows.length,new Set(rows.map(r=>r.href)).size,'Duplicate search targets');
 const exhibits=rows.filter(row=>row.type==='展品');
-assert.equal(exhibits.length,collection.length+3+works.length);
+assert.equal(exhibits.length,collection.length+4+works.length);
+assert.ok(exhibits.some(row=>row.href===base+'/history/'&&row.summary.includes('AI 整理')));
 assert.ok(exhibits.some(row=>row.href===base+'/museum/speech/'&&row.terms.includes('Atomic speech')));
 const museum=await get('museum/');
 assert.ok(museum.includes('id="hear"')&&museum.includes('id="another"'));
