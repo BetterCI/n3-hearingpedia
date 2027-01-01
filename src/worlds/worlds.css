@@ -1144,6 +1144,11 @@ html[lang='en'] .hw .invitation h1 em {
   width: min(100%, 365px);
   margin: auto;
 }
+.hw .plots :is(#audioPlot, #agePlot) {
+  width: min(100%, 410px);
+  max-height: none;
+  margin-inline: auto;
+}
 .hw main #panel > label {
   flex-wrap: wrap;
 }

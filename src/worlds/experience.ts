@@ -16,7 +16,7 @@ import {
   readout,
 } from './panels.ts';
 import { defaults, pack, unpack, profile, clip, activate } from './settings.ts';
-import { wave, analysis, graph, radar, animalGraph, field } from './plots.ts';
+import { wave, analysis, graph, radar, animalGraph, field, lossChart, ageChart, thresholdAt } from './plots.ts';
 import { distribution, type Result } from './models.ts';
 import { voices, Player, decode, wav } from './player.ts';
 import { fs, db } from '../lib/studio/core.ts';
@@ -62,7 +62,9 @@ const fresh = () => defaults(route?.scene ?? world.scene, model);
 let p = fresh();
 let error = '';
 try {
-  if (query.has('cfg')) p = unpack(query.get('cfg')!);
+  // New links keep the settings in the fragment. Still accept earlier links.
+  const cfg = new URLSearchParams(location.hash.slice(1)).get('cfg') ?? query.get('cfg');
+  if (cfg !== null) p = unpack(cfg);
 } catch {
   error = t('配置无效，使用默认值。', 'Invalid setup. Defaults restored.');
 }
@@ -94,7 +96,7 @@ function suffix() {
   return '?' + q;
 }
 function url() {
-  return body.dataset.canonical! + world.id + '/' + suffix() + '&cfg=' + encodeURIComponent(pack(p));
+  return body.dataset.canonical! + world.id + '/' + suffix() + '#cfg=' + encodeURIComponent(pack(p));
 }
 function download(blob: Blob, name: string) {
   const a = document.createElement('a');
@@ -122,6 +124,7 @@ let worker: Worker | undefined,
   running = false;
 function render(soon = 0) {
   ready = false;
+  lastHeard = '';
   error = '';
   const id = ++job;
   clearTimeout(timer);
@@ -185,9 +188,9 @@ function state() {
     status(
       silent
         ? t('静音浏览', 'Silent browsing')
-        : results[p.active].energy < 1e-8
+        : !player.volume || results[p.active].energy < 1e-8
           ? t('此条件无输出，请检查静音与声源。', 'Silent output. Check sources.')
-          : t('耳机 · 低音量 · 教学预计算', 'Headphones · low level · pre-rendered'),
+          : t('耳机 · 低音量 · 不适即停 · 非测听', 'Headphones · low volume · stop if uncomfortable · no hearing test'),
     );
   updateTime();
 }
@@ -195,13 +198,20 @@ let lastHeard = '';
 function stimulus() {
   return t('zh', 'en') + pack(p);
 }
+function canScore() {
+  return ready && !silent && player.volume > 0 && active() !== 'sonify' &&
+    results[p.active].energy * results[p.active].scale >= 1e-8 && lastHeard === stimulus();
+}
+function sourceSnr(r: Result) {
+  return t('源端信噪比 ', 'Source SNR ') + (r.snr == null ? '—' : r.snr.toFixed(1) + ' dB');
+}
 function listen() {
   if (silent || !ready || !player.context) return;
   player.loop = p.loop;
   player.play(results[p.active]);
-  lastHeard = stimulus();
+  lastHeard = player.volume ? stimulus() : '';
   needPlay = false;
-  mark();
+  if (lastHeard && results[p.active].energy > 0) mark();
   state();
 }
 async function play() {
@@ -250,7 +260,7 @@ function updateOutput() {
   plots.innerHTML = '';
   if (!blind && (mode === 2 || tab === 'science' || r.trace)) {
     for (const [i, a] of results.entries()) {
-      const snr = a.snr == null ? '' : ' · SNR ' + a.snr.toFixed(1) + ' dB';
+      const snr = a.model === 'sonify' ? '' : ' · ' + sourceSnr(a);
       plots.insertAdjacentHTML(
         'beforeend',
         '<h2>' +
@@ -274,8 +284,8 @@ function updateOutput() {
       'beforeend',
       '<p>' +
         t(
-          '横轴为整段时间，纵轴频率自下而上。暖色表示更强的幅度。虚拟电极低频在下。',
-          'Time runs left to right. Frequency increases upwards. Warm colors indicate larger magnitude. Low electrodes are at the bottom.',
+          '语谱与频带图中，横轴为整段时间，频率自下而上，暖色表示更强。选峰时序只放大起始有声段的 40 ms。',
+          'Spectral plots span the clip. Frequency increases upwards and warm colors indicate greater magnitude. Selection timing shows only the first active 40 ms.',
         ) +
         '</p>',
     );
@@ -407,7 +417,7 @@ function lanes() {
       : bi(world.answer)) +
     ' ' +
     (p.match
-      ? t('已匹配 RMS，不保证等响。', 'RMS matched, not equal loudness.')
+      ? t('匹配双耳 RMS 会改变电平差，不能保证等响。请勿为听清弱声调高音量。', 'RMS matching changes level differences and cannot ensure equal loudness. Keep volume low.')
       : t('共用峰值余量，保留电平差。', 'Shared headroom preserves level differences.'));
   button('blind').textContent = blind ? t('揭示', 'Reveal') : t('盲听', 'Blind');
   $('#blind').setAttribute('aria-pressed', String(blind));
@@ -430,8 +440,8 @@ function tasks() {
       action('simplify', t('四通道听辨', 'Four-channel challenge')),
     ) +
     (hidden
-      ? slider('guess', t('猜测方位', 'Your guess'), guess, '°', [-180, 180, 1]) +
-        group(slider('head', t('转头', 'Turn head'), p.head, '°'))
+      ? slider('guess', t('猜测方位（正前为 0°，右为正，以转头前为准）', 'Bearing before turning (front 0°, right positive)'), guess, '°', [-180, 180, 1]) +
+        group(p.lock ? t('已固定朝前', 'Facing forward') : slider('head', t('转头', 'Turn head'), p.head, '°'))
       : '') +
     (errors.length
       ? '<p>' +
@@ -445,8 +455,8 @@ function tasks() {
     (scene().speech && p.target < 3 && !local && !hidden
       ? '<p>' +
         t(
-          '选出目标说话人的关键词，并评估费力程度。只保存本次页面的回答。',
-          'Pick the target keyword and rate your effort. Answers stay in this page.',
+          '选出目标说话人的关键词。费力程度从 0（毫不费力）到 10（极其费力），仅作当下自评。回答只保留在本页。',
+          'Pick the target keyword. Rate effort now from 0 (none) to 10 (extreme). Answers stay on this page.',
         ) +
         '</p>' +
         slider('effort', t('费力程度', 'Effort'), effort, ' / 10', [0, 10, 1]) +
@@ -482,9 +492,12 @@ function tabs() {
 function refreshGraphs() {
   projectField();
   if ($('#readout')) $('#readout').innerHTML = readout(p, $('#radar') ? 'scene' : tab);
-  if ($('#audioPlot')) graph(canvas('audioPlot'), [p.right, p.left], [250, 500, 1000, 2000, 4000, 8000]);
+  if ($('#audioPlot')) graph(canvas('audioPlot'), [p.right, p.left], lossChart, 'ears');
   const d = distribution(p);
-  if ($('#agePlot') && d) graph(canvas('agePlot'), d, [500, 1000, 2000, 3000, 4000, 6000, 8000]);
+  if ($('#agePlot')) {
+    canvas('agePlot').hidden = !d;
+    if (d) graph(canvas('agePlot'), d, ageChart, 'population', p.quantile);
+  }
   if ($('#orca')) animalGraph(canvas('orca'));
   if ($('#radar')) radar(canvas('radar'), p);
 }
@@ -506,7 +519,7 @@ function switchLane(i: number) {
 }
 function changeModel(id: string) {
   if (!Object.hasOwn(models, id)) return;
-  if (id === 'raw' && p.slots.includes(id)) {
+  if ((id === 'raw' || active() === 'raw') && p.slots.includes(id)) {
     switchLane(p.slots.indexOf(id));
     return;
   }
@@ -571,8 +584,8 @@ function prefs() {
       ) +
       '</p>' +
       group(
-        action('test:0', t('试听左耳', 'Left test')),
-        action('test:1', t('试听右耳', 'Right test')),
+        action('test:0', t('检查左声道', 'Check left channel')),
+        action('test:1', t('检查右声道', 'Check right channel')),
         action('stop', t('急停', 'Stop')),
       ) +
       group(
@@ -694,8 +707,8 @@ async function passport(share = false) {
       (share
         ? '<textarea readonly id="link" rows="2" aria-label="URL"></textarea><p>' +
           t(
-            '仅含参数，不含本地音频、回答或收藏。使用站点正式地址。',
-            'Settings only, no clips, answers or favorites. Uses the canonical site URL.',
+            '链接和二维码包含设置，可能含年龄组、性别分组和两耳听阈。请只分享虚构示例。使用站点正式地址，不含本地音频、回答或收藏。',
+            'Links and QR codes may include age, sex group and thresholds for both ears. Share fictional examples only. Uses the canonical site URL. No local clips, answers or favorites.',
           ) +
           '</p>'
         : group(
@@ -1044,7 +1057,6 @@ function go(key: string) {
       tabs();
       break;
     case 'preset':
-      if (active() === 'raw' && p.active === 0) activate(p, 1);
       Object.assign(p, profile(n), { atten: true });
       changeModel('loss');
       break;
@@ -1105,7 +1117,7 @@ function go(key: string) {
         show();
         if (!player.current && !needPlay) void play();
       } else {
-        if (!ready || results[p.active].energy < 1e-8 || lastHeard !== stimulus()) {
+        if (!canScore()) {
           status(t('请先聆听可用信号。', 'Listen to an audible signal first.'));
           break;
         }
@@ -1120,13 +1132,10 @@ function go(key: string) {
     }
     case 'answer': {
       if (
-        !ready ||
+        !canScore() ||
         !p.tracks[p.target].vol ||
         p.tracks[p.target].mute ||
-        (p.solo >= 0 && p.solo !== p.target) ||
-        results[p.active].energy < 1e-8 ||
-        active() === 'sonify' ||
-        lastHeard !== stimulus()
+        (p.solo >= 0 && p.solo !== p.target)
       ) {
         status(t('请先聆听。', 'Listen first.'));
         break;
@@ -1140,8 +1149,7 @@ function go(key: string) {
           '/10 · ' +
           bi(models[active()]) +
           ' · ' +
-          p.snr +
-          ' dB',
+          sourceSnr(results[p.active]),
       );
       tabs();
       break;
@@ -1151,20 +1159,11 @@ function go(key: string) {
 function control(el: HTMLInputElement, key: string) {
   const val = el.type === 'checkbox' ? el.checked : Number(el.value);
   const number = Number(val);
-  if (
-    active() === 'raw' &&
-    tab === 'model' &&
-    ['life', 'loss', 'beyond'].includes(world.id) &&
-    !['match', 'kiosk', 'silent', 'still'].includes(key)
-  ) {
-    activate(p, 1);
-    p.slots[1] = world.model;
-    lanes();
-  }
   if (el.previousElementSibling?.tagName === 'OUTPUT')
     el.previousElementSibling.textContent = val + ' ' + el.dataset.u;
   if (key === 'silent') {
     silent = !!val;
+    lastHeard = '';
     rememberPreference('silent', silent);
     // Stop all sources without closing the settings dialog under the user's focus.
     halt();
@@ -1228,8 +1227,8 @@ function pointer(e: PointerEvent) {
     set('az', clip(Math.round(360 * (x / el.width - 0.5)), -180, 180));
     set('el', clip(Math.round(150 * (0.5 - y / el.height)), -75, 75));
   } else if (el.id === 'audioPlot') {
-    const i = clip(Math.round(((x - 76) / (740 - 122)) * 5), 0, 5);
-    set('hl' + i, Math.round((((y - 52) / (410 - 83)) * 110 - 10) / 5) * 5);
+    const { index, value } = thresholdAt(x, y);
+    set('hl' + index, value);
   } else {
     set('az', Math.round((Math.atan2(x - 300, 300 - y) * 180) / Math.PI));
     set('dist', Math.hypot(x - 300, y - 300) / 16 / Math.cos((p.tracks[p.target].el * Math.PI) / 180));
@@ -1254,7 +1253,12 @@ document.addEventListener('click', (e) => {
 document.addEventListener('input', (e) => {
   const el = e.target as HTMLInputElement;
   if (el.dataset.k) control(el, el.dataset.k);
-  if (el.id === 'volume') player.setVolume(Number(el.value) / 100);
+  if (el.id === 'volume') {
+    player.setVolume(Number(el.value) / 100);
+    if (!player.volume) lastHeard = '';
+    else if (ready && player.current) lastHeard = stimulus();
+    state();
+  }
   if (el.id === 'seek' && ready) {
     const playing = !!player.current;
     player.stop();

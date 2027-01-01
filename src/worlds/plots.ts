@@ -1,6 +1,7 @@
 import { frame } from '../lib/studio/dsp.ts';
 import { fs, db } from '../lib/studio/core.ts';
-import { clip, type Plan } from './settings.ts';
+import { clip, hz, type Plan } from './settings.ts';
+import { ageHz } from './ages.ts';
 import { orca } from './evidence.ts';
 import type { Result } from './models.ts';
 
@@ -41,6 +42,26 @@ function heat(el: Canvas, rows: Float32Array[], scale = 1) {
     });
   });
 }
+// Integrate one-sided Hann periodogram power over 32 equal ERB-rate intervals.
+// The narrowest intervals are smaller than a bin. Share each bin by overlap
+// rather than assigning its entire power to the interval containing its centre.
+const fftSize = 256, half = fftSize / 2;
+const erbEdges = Array.from({ length: 33 }, (_, i) =>
+  Math.expm1((i / 32) * Math.log1p(0.00437 * fs / 2)) / 0.00437 * fftSize / fs,
+);
+const erbWeights = erbEdges.slice(1).map((hi, i) => {
+  const lo = erbEdges[i];
+  const weights: [number, number][] = [];
+  for (let k = 0; k <= half; k++) {
+    const overlap = Math.min(k + 0.5, hi) - Math.max(k - 0.5, lo);
+    // DC and Nyquist each occupy half a bin and receive no doubling.
+    if (overlap > 0) weights.push([k, 2 * overlap / (fftSize * fftSize * 3 / 8)]);
+  }
+  return weights;
+});
+export function erbPowers(magnitude: Float64Array) {
+  return erbWeights.map((weights) => weights.reduce((sum, [k, w]) => sum + magnitude[k] ** 2 * w, 0));
+}
 export function analysis(box: HTMLElement, r: Result, t: (a: string, b: string) => string) {
   const panels = (items: string[]) => {
     const grid = document.createElement('div');
@@ -60,9 +81,9 @@ export function analysis(box: HTMLElement, r: Result, t: (a: string, b: string) 
     });
   };
   const [input, power, erb, out] = panels([
-    t('输入波形', 'Input'),
-    t('输入语谱 · 0–8 kHz', 'Input STFT · 0–8 kHz'),
-    t('输出 · 32 ERB 频带能量', 'Output · 32 ERB bands'),
+    t('场景混合后波形', 'Scene mix'),
+    t('混合后语谱 · 0–8 kHz', 'Mix STFT · 0–8 kHz'),
+    t('输出 · 32 个等 ERB 率带功率', 'Output · power in 32 ERB-rate bands'),
     t('输出波形', 'Output'),
   ]);
   wave(input, r.input);
@@ -72,14 +93,13 @@ export function analysis(box: HTMLElement, r: Result, t: (a: string, b: string) 
     actual = image.map((a) => a.slice());
   for (let i = 0; i < 220; i++) {
     const off = Math.floor((i * r.input.length) / 220) - 128,
-      src = frame(r.input, off, 256).mag,
-      output = frame(r.ears[0], off, 256).mag;
+      src = frame(r.input, off, fftSize).mag,
+      output = frame(r.ears[0], off, fftSize).mag;
     for (let j = 0; j < 128; j++) {
       image[j][i] = src[j] / 64;
       actual[j][i] = (output[j] * r.scale) / 64;
-      const k = Math.floor((32 * Math.log1p((0.00437 * j * fs) / 256)) / Math.log1p(0.00437 * 8000));
-      energy[k][i] += actual[j][i] ** 2;
     }
+    erbPowers(output).forEach((power, k) => (energy[k][i] = power * r.scale ** 2));
   }
   heat(power, image);
   heat(
@@ -96,7 +116,7 @@ export function analysis(box: HTMLElement, r: Result, t: (a: string, b: string) 
     const [a, b, d] = panels([
       t('通道包络', 'Channel envelopes'),
       t('选峰 · 电极图示意', 'Peaks · event map'),
-      t('脉冲序列 · 前 40 ms 有声段', 'Pulse train · first active 40 ms'),
+      t('选峰时序示意 · 起始有声段 40 ms', 'Selection timing · first active 40 ms'),
     ]);
     heat(a, r.trace.envelopes);
     heat(b, r.trace.events);
@@ -134,26 +154,40 @@ export function analysis(box: HTMLElement, r: Result, t: (a: string, b: string) 
     );
   }
 }
+// A 20 dB interval and one octave occupy the same distance. The pointer uses
+// these same plot margins, even when CSS scales the canvas on a phone.
+const left = 76, top = 52, right = 46, bottom = 31;
+function thresholdChart(ticks: number[], maximum: number) {
+  const width = 622, bounds = [-10, maximum];
+  const octave = (width - left - right) / Math.log2(ticks.at(-1)! / ticks[0]);
+  const height = top + bottom + Math.round(((maximum - bounds[0]) * octave) / 20);
+  return { width, height, ticks, bounds };
+}
+export const lossChart = thresholdChart(hz, 100);
+export const ageChart = thresholdChart(ageHz, 80);
+export function thresholdAt(x: number, y: number) {
+  const { width, height, bounds } = lossChart;
+  const index = Math.round(clip((x - left) / (width - left - right), 0, 1) * (hz.length - 1));
+  const value = bounds[0] + clip((y - top) / (height - top - bottom), 0, 1) * (bounds[1] - bounds[0]);
+  return { index, value: 5 * Math.round(value / 5) };
+}
 export function graph(
   el: Canvas,
   series: number[][],
-  ticks: number[],
-  bounds = [-10, 100],
-  unit = 'dB HL',
-  log = false,
+  { ticks, bounds }: Pick<typeof lossChart, 'ticks' | 'bounds'>,
+  kind: 'ears' | 'population' | 'orca',
+  selected = -1,
 ) {
   const c = el.getContext('2d')!,
     w = el.width,
     h = el.height;
   c.clearRect(0, 0, w, h);
   const X = (i: number) =>
-    76 +
-    (w - 122) *
-      (log ? Math.log(ticks[i] / ticks[0]) / Math.log(ticks.at(-1)! / ticks[0]) : i / (ticks.length - 1));
-  const Y = (v: number) => 52 + ((h - 83) * (v - bounds[0])) / (bounds[1] - bounds[0]);
+    left + (w - left - right) * Math.log2(ticks[i] / ticks[0]) / Math.log2(ticks.at(-1)! / ticks[0]);
+  const Y = (v: number) => top + ((h - top - bottom) * (v - bounds[0])) / (bounds[1] - bounds[0]);
   c.font = '20px Segoe UI';
   c.fillStyle = mint;
-  c.fillText(unit, 5, 24);
+  c.fillText(kind === 'orca' ? 'dB re 1 μPa' : 'dB HL', 5, 24);
   c.fillText('Hz', w - 37, 24);
   c.textAlign = 'center';
   for (let v = bounds[0]; v <= bounds[1]; v += 10) {
@@ -166,24 +200,33 @@ export function graph(
     c.fillStyle = '#ffffff25';
     c.fillRect(X(i), 47, 1, h - 76);
     c.fillStyle = mint;
-    if (!log || [0, 1, 3, 5, 8, 11].includes(i)) c.fillText(v >= 1000 ? v / 1000 + 'k' : '' + v, X(i), 42);
+    if (kind !== 'orca' || [0, 1, 3, 5, 8, 11].includes(i))
+      c.fillText(v >= 1000 ? v / 1000 + 'k' : '' + v, X(i), 42);
   });
   series.forEach((line, j) => {
-    c.strokeStyle = [sand, '#7cd5ff', '#ff9385'][j];
-    c.lineWidth = 3;
+    c.strokeStyle = kind === 'ears' ? ['#ff9385', '#7cd5ff'][j] : [sand, mint, '#c9baff'][j];
+    c.lineWidth = j === selected ? 5 : 3;
+    if (kind === 'population') c.setLineDash([[12, 7], [], [3, 6]][j]);
     c.beginPath();
     line.forEach((v, i) => c.lineTo(X(i), Y(v)));
     c.stroke();
+    c.setLineDash([]);
     line.forEach((v, i) => {
       const x = X(i),
         y = Y(v);
       c.beginPath();
+      if (kind === 'population') {
+        c.fillStyle = c.strokeStyle;
+        c.arc(x, y, j === selected ? 6 : 4, 0, Math.PI * 2);
+        c.fill();
+        return;
+      }
       if (j === 1) {
         c.moveTo(x - 8, y - 8);
         c.lineTo(x + 8, y + 8);
         c.moveTo(x + 8, y - 8);
         c.lineTo(x - 8, y + 8);
-      } else c.arc(x, y, 7, 0, Math.PI * 2);
+      } else c.arc(x, y, kind === 'ears' ? 12 : 7, 0, Math.PI * 2);
       c.stroke();
     });
   });
@@ -192,10 +235,8 @@ export const animalGraph = (el: Canvas) =>
   graph(
     el,
     [orca.map((v) => v[1])],
-    orca.map((v) => v[0]),
-    [30, 120],
-    'dB re 1 μPa',
-    true,
+    { ticks: orca.map((v) => v[0]), bounds: [30, 120] },
+    'orca',
   );
 export function radar(el: Canvas, p: Plan) {
   const c = el.getContext('2d')!,

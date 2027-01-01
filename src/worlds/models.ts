@@ -1,9 +1,9 @@
 import { band, bank, fft, mask, envelope } from '../lib/studio/dsp.ts';
 import { fs, gain, range, rms, random, signal, gate, level, db, sine } from '../lib/studio/core.ts';
 import { processAudio, program } from '../lib/hearing-aid.ts';
-import { ages } from './ages.ts';
+import { ages, ageHz } from './ages.ts';
 import { mix, stems, type Inputs } from './scene.ts';
-import { species, carriers } from './catalog.ts';
+import { species, carriers, testSpanOnly } from './catalog.ts';
 import { clip, hz, forSlot, type Plan } from './settings.ts';
 
 export function distribution(p: Plan) {
@@ -19,7 +19,7 @@ export function atFrequency(f: number, axis: number[], v: number[]) {
 // assumed mapping from an audiogram to supra-threshold deficits.
 export function impair(x: Float32Array, p: Plan, ear: number, age = false) {
   const data = age ? distribution(p)?.[p.quantile] : ear ? p.right : p.left;
-  if (!data) return x;
+  if (!data || (!age && !p.smear && !p.blur && (!p.atten || data.every((v) => v <= 0)))) return x;
   const n = 512,
     h = n / 2,
     out = new Float32Array(x.length);
@@ -30,7 +30,7 @@ export function impair(x: Float32Array, p: Plan, ear: number, age = false) {
     trace = re.slice();
   const win = Float64Array.from({ length: n }, (_, j) => Math.sin((Math.PI * (j + 0.5)) / n));
   const loss = range(h + 1, (k) =>
-    Math.max(0, atFrequency((k * fs) / n, age ? [500, 1000, 2000, 3000, 4000, 6000, 8000] : hz, data)),
+    Math.max(0, atFrequency((k * fs) / n, age ? ageHz : hz, data)),
   );
   const smooth = age || !p.blur ? 0 : Math.exp((-1000 * h) / fs / p.blur);
   for (let off = -h; off < x.length; off += h) {
@@ -68,7 +68,7 @@ export function impair(x: Float32Array, p: Plan, ear: number, age = false) {
 }
 export function implant(x: Float32Array, p: Plan, kind: string, ear = 0) {
   const m = p.channels,
-    N = Math.min(p.peaks, m),
+    N = Math.min(p.peaks, m - Number(p.dead > 0 && p.dead <= m)),
     hop = 32,
     frames = Math.ceil(x.length / hop);
   const filters = bank(x, m, p.cut, p.base, 6300),
@@ -78,7 +78,13 @@ export function implant(x: Float32Array, p: Plan, kind: string, ear = 0) {
     events = envelopes.map((a) => a.slice());
   const times = envelopes.map(() => new Int32Array(frames).fill(-1));
   for (let k = 0; k < frames; k++) {
-    const e = filters.map(({ env }, j) => (envelopes[j][k] = env[k * hop]));
+    // Average over the selection interval instead of sampling its first point.
+    const start = k * hop, end = Math.min(start + hop, x.length);
+    const e = filters.map(({ env }, j) => {
+      let sum = 0;
+      for (let i = start; i < end; i++) sum += env[i];
+      return (envelopes[j][k] = sum / (end - start));
+    });
     const order = range(m, (j) => j)
       .filter((j) => j + 1 !== p.dead)
       .sort((a, b) => e[b] - e[a])
@@ -103,6 +109,8 @@ export function implant(x: Float32Array, p: Plan, kind: string, ear = 0) {
             ),
           )
         : signal(x.length, (i) => Math.SQRT2 * sine(fc, i / fs));
+    // Keep noise seeds aligned across conditions, but never synthesize an off channel.
+    if (j + 1 === p.dead) return;
     const field = new Float32Array(x.length);
     for (let k = 0; k < frames; k++) {
       const e = events[j][k],
@@ -253,7 +261,9 @@ export function render(stem: Float32Array[], p: Plan, model: string): Result {
         const y =
           model === 'custom'
             ? custom(x, p)
-            : mask(x, undefined, (_, f) => (f * 8000 >= lo && f * 8000 <= hi ? 1 : 0.04)).y;
+            : testSpanOnly(model)
+              ? x.slice()
+              : mask(x, undefined, (_, f) => (f * fs / 2 >= lo && f * fs / 2 <= hi ? 1 : 0.04)).y;
         if (model !== 'human' && (hi >= 24000 || lo < 20) && (model !== 'custom' || hi >= 32000)) {
           const cue = translated(x.length, p, model),
             r = rms(x) / 0.035;
@@ -275,7 +285,7 @@ export function render(stem: Float32Array[], p: Plan, model: string): Result {
   const energy = Math.hypot(rms(ears[0]), rms(ears[1])) / Math.SQRT2;
   let peak = 0;
   for (const x of ears) for (const v of x) peak = Math.max(peak, Math.abs(v));
-  return { model, ears, trace, input: mixdown.ears[0], energy, peak, snr: mixdown.snr, scale: 1 };
+  return { model, ears, trace, input: mixdown.ears[0], energy, peak, snr: model === 'sonify' ? null : mixdown.snr, scale: 1 };
 }
 export function compare(p: Plan, media: Inputs) {
   const sources = stems(p, media);

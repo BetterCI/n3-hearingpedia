@@ -1,4 +1,5 @@
 // Humes 2023, Appendix A. CC BY-NC 4.0. Sex M/F, decades 20–79, P25/50/75, 0.5–8 kHz.
+export const ageHz = [500, 1000, 2000, 3000, 4000, 6000, 8000];
 export const ages = [
   [
     [

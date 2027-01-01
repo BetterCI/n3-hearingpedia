@@ -5,7 +5,7 @@ import { worlds, routes } from '../src/worlds/catalog.ts';
 const { chromium } = createRequire(import.meta.url)(process.env.PLAYWRIGHT_PATH || 'playwright');
 const site = process.env.WORLDS_PREVIEW || 'http://127.0.0.1:4398/n3-hearingpedia/',
   root = site + 'worlds/';
-const out = 'artifacts/worlds/';
+const out = process.env.WORLDS_OUTPUT || 'artifacts/worlds/';
 mkdirSync(out, { recursive: true });
 const browser = await chromium.launch({
   channel: process.env.CHANNEL || 'chrome',
@@ -49,7 +49,8 @@ const ready = (page) =>
     timeout: 25000,
   });
 async function visit(page, path, capture = '') {
-  console.log('visit', path, page.viewportSize().width);
+  const displayPath = path.split(/[?#&]cfg=/)[0];
+  console.log('visit', displayPath, page.viewportSize().width);
   const start = Date.now();
   const response = await page.goto(root + path);
   assert.ok(response.ok(), path);
@@ -60,7 +61,7 @@ async function visit(page, path, capture = '') {
     performance.getEntriesByType('resource').reduce((s, e) => s + e.transferSize, 0),
   ]);
   if (size[0] > width + 1) errors.push(path + ' width ' + size[0] + ' at ' + width);
-  stats.push([path, width, Date.now() - start, size[1]]);
+  stats.push([displayPath, width, Date.now() - start, size[1]]);
   if (capture) await page.screenshot({ path: out + capture + '-' + width + '.png' });
 }
 try {
@@ -145,7 +146,45 @@ try {
       await page.click('[data-go="locate"]');
       await page.waitForSelector('.log');
     }
+    await visit(page, 'life/?lang=zh');
+    const agePlot = page.locator('#agePlot');
+    await agePlot.screenshot({ path: out + 'population.png' });
+    assert.match(await page.locator('#readout').textContent(), /10.6 \/ 18.9 \/ 31.5/);
+    await page.locator('[data-k="age"]').press('Home');
+    await ready(page);
+    assert.equal(await agePlot.count(), 0);
+    assert.match(await page.locator('#panel').textContent(), /保留原声/);
+    await visit(page, 'party/?lang=en');
+    await page.locator('[data-k="talkers"]').press('Home');
+    await page.locator('[data-k="snr"]').press('Home');
+    await ready(page);
+    await page.click('[data-go="tab:tasks"]');
+    await page.locator('#volume').press('Home');
+    await page.click('#play');
+    await page.click('[data-go="answer:0"]');
+    assert.match(await page.textContent('#status'), /Listen first/);
+    await page.click('#stop');
+    await page.locator('#volume').press('ArrowRight');
+    await page.click('#play');
+    await page.waitForFunction(() => parseFloat(document.querySelector('#clock').value) > 0.4);
+    await page.click('[data-go="answer:0"]');
+    assert.match(await page.textContent('#panel'), /✓.*Source SNR -11\.7 dB/);
+    await page.click('#stop');
     await visit(page, 'loss/?lang=zh');
+    const plot = page.locator('#audioPlot');
+    await page.locator('#panel').screenshot({ path: out + 'thresholds.png' });
+    const box = await plot.boundingBox();
+    assert.ok(Math.abs(box.width / box.height - 622 / 633) < 0.002);
+    await plot.click({ position: { x: box.width * 276 / 622, y: box.height * 302 / 633 } });
+    await ready(page);
+    assert.equal(await page.inputValue('[data-k="hl2"]'), '40');
+    await page.click('[data-go="ear:1"]');
+    assert.equal(await page.inputValue('[data-k="hl2"]'), '10');
+    await page.click('[data-go="ear:0"]');
+    await page.click('[data-go="lane:0"]');
+    assert.equal(await plot.count(), 0);
+    await page.click('[data-go="lane:1"]');
+    assert.equal(await page.inputValue('[data-k="hl2"]'), '40');
     await page.click('[data-go="clone"]');
     await ready(page);
     await page.locator('[data-k="hl0"]').press('ArrowRight');
@@ -158,6 +197,7 @@ try {
     await ready(page);
     await page.click('[data-go="preset:8"]');
     await ready(page);
+    assert.equal(await page.inputValue('[data-k="smear"]'), '0');
     await page.locator('[data-k="hl0"]').press('ArrowLeft');
     await ready(page);
     await page.click('[data-go="add"]');
@@ -173,7 +213,17 @@ try {
     await ready(page);
     await page.click('#share');
     await page.waitForSelector('#card[data-ok]');
+    const share = new URL(await page.inputValue('#link'));
+    assert.ok(!share.searchParams.has('cfg') && share.hash.startsWith('#cfg='));
+    const shared = new URLSearchParams(share.hash.slice(1)).get('cfg');
+    assert.equal(JSON.parse(shared).slots.length, 4);
     await page.click('#close');
+    // Open the link as a recipient, with a fresh document even for the same route.
+    await page.goto('about:blank');
+    await visit(page, 'loss/' + share.search + share.hash);
+    assert.equal(await page.locator('.lane').count(), 4);
+    await visit(page, 'loss/?lang=zh&cfg=' + encodeURIComponent(shared));
+    assert.equal(await page.locator('.lane').count(), 4);
     await page.click('#reset');
     await ready(page);
     await page.click('#input');
@@ -185,7 +235,9 @@ try {
     await page.click('[data-go="export"]');
     assert.ok((await download).suggestedFilename().endsWith('.wav'));
     await page.click('[data-go="record"]');
-    await page.waitForTimeout(1300);
+    // The fake device may take longer than the recording itself to initialize.
+    await page.waitForFunction(() => /正在录音|Recording…/.test(document.querySelector('#notice')?.textContent));
+    await page.waitForTimeout(1600);
     await page.click('[data-go="record"]');
     await page.waitForSelector('dialog', { state: 'hidden' });
     await ready(page);
