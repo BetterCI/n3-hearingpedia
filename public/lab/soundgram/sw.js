@@ -2,12 +2,13 @@
 'use strict';
 const root = self.registration.scope;
 const prefix = 'n3-soundgram:' + root + ':';
-const version = prefix + '122f276ea4816b73';
+const version = prefix + 'c969bd38af7bdeca';
 const files = [
   './', './style.css', './manifest.webmanifest', './assets/icons.js', './assets/logo.svg',
   './assets/icon-180.png', './assets/icon-192.png', './assets/icon-512.png',
   './assets/aurora.mp3', './js/dsp.js', './js/atomic.js', './js/explore.js', './js/audio.js',
   './js/morph.js', './js/labviews.js', './js/draw.js', './js/mobile.js', './js/app.js',
+  './guide.css', './js/guide.js', './js/chart-guide.js',
   './SonicCube.html', './SonicKnots.html', './SonicCosmos.html'
 ].map(path => new URL(path,root).href);
 
