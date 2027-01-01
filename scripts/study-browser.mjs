@@ -121,6 +121,11 @@ async function test(scope, lang, count) {
   assert.ok(masked.includes("'=QA,") && !masked.includes('condition'));
   assert.equal(data.rows.length, count);
   assert.equal(data.stopType, 'normal');
+  for (const row of data.rows) {
+    const planned = data.plan[row.trial - 1];
+    assert.equal(row.parameter, planned.parameter ?? '');
+    if (planned.parameter === null) assert.equal(row.unit, '');
+  }
   assert.deepEqual(Object.keys(data.rows[0]), headers);
   assert.equal(new Set(data.rows.map((r) => r.item)).size, scope === 'all' ? 23 : scope === 'speech' ? 5 : 1);
   assert.equal(data.rows[1].status, 'unsure');

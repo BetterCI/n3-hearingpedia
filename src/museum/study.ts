@@ -246,6 +246,7 @@ $('run').onclick = () => {
   active = true;
   button('run').disabled = true;
   const q = current();
+  const parameter = q.parameter ?? byID(q.id).range[3];
   let s: Source,
     pair: Pair,
     last = -1;
@@ -262,7 +263,7 @@ $('run').onclick = () => {
         sets.find((v) => 'local/' + v.code === q.code),
       );
       if (s.key !== q.code) throw Error('Missing source');
-      pair = render(q.id, q.parameter, q.mode, s.input);
+      pair = render(q.id, parameter, q.mode, s.input);
       return pair;
     },
     (at, duration, sampleRate) => {
@@ -276,7 +277,7 @@ $('run').onclick = () => {
       if (visual) {
         canvas.hidden = false;
         $('cross').hidden = true;
-        paint(canvas, q.id, q.parameter, q.mode, at, pair, false, 'stereo', s.input, s.face);
+        paint(canvas, q.id, parameter, q.mode, at, pair, false, 'stereo', s.input, s.face);
       }
     },
     (done) => {
@@ -340,8 +341,8 @@ function record(state: string) {
     stim_language: isLanguage(q.id) ? q.language : '',
     mode: q.mode,
     condition: item.conditions[q.mode][1],
-    parameter: q.parameter,
-    unit: item.range[4],
+    parameter: q.parameter ?? '',
+    unit: q.parameter === null ? '' : item.range[4],
     route: 'stereo',
     gain_pct: +val('level'),
     rate_hz: rate || '',

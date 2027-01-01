@@ -19,7 +19,7 @@
 |听觉世界的重建 · [不存在的频率](https://betterci.github.io/n3-hearingpedia/museum/invisible/spectrum/)|[McDermott & Oxenham, 2008](https://doi.org/10.1073/pnas.0711291105)|独立实现。300 ms 双边带短声与 1.1 s 中频声重叠。混合物中有中频能量，问题在于它属于哪个声源。固定标准声，只改变后一个比较声的中频幅度。|
 |听觉世界的重建 · [听声辨物](https://betterci.github.io/n3-hearingpedia/museum/invisible/impact/)|[Agarwal, Traer, Schwartz & McDermott, 2026](https://doi.org/10.1073/pnas.2605876123)|[impact-sound-perception](https://github.com/mcdermottLab/impact-sound-perception/tree/d632128714a8e294c180dbd899db3a79d505ca9e) 的 `synthesize_ir_from_fitted_modes` 和 `generate_impact_sound`。从四个 `data/modes_plot/*_1_modes.mat` 各取首个物体，噪声衰减下限为 3 ms。10 g、10⁶ N/m、1 m/s，重复两击。样本包含几何形状和衰减差异。|
 |听觉世界的重建 · [不可能的房间](https://betterci.github.io/n3-hearingpedia/museum/invisible/room/)|[Traer & McDermott, 2016](https://doi.org/10.1073/pnas.1612524113)|[IR_Analysis_Synthesis](https://github.com/jtraer/IR_Analysis_Synthesis/tree/a5e1de17e372dbe2468aaac46b4671f2a035cfe1) 的 `hMakeSynth`。22 个频带从低到高衰减 42 至 100 dB/s。保留直达声，比较尾声顺放、倒序与干声。|
-|听觉世界的重建 · [滚动还是滑动](https://betterci.github.io/n3-hearingpedia/museum/invisible/rolling/)|[Agarwal, Cusimano, Traer & McDermott, 2021](https://doi.org/10.23919/DAFX51585.2021.9768225)|独立简化为一维粗糙表面上的重力碰撞与连续摩擦。滚动半径 13 mm，接触轮廓用圆弧包络近似。两种速度，两种运动，共用六模态共振板。|
+|听觉世界的重建 · [滚动还是滑动](https://betterci.github.io/n3-hearingpedia/museum/invisible/rolling/)|[Agarwal, Cusimano, Traer & McDermott, 2021](https://doi.org/10.23919/DAFX51585.2021.9768225)|独立简化为一维粗糙表面上的重力碰撞与连续摩擦。滚动半径 13 mm，接触轮廓用圆弧包络近似。两种速度，两种运动，共用七模态共振板。|
 
 ## 来源、许可与复现
 

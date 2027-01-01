@@ -3,6 +3,7 @@ import { createRequire } from 'node:module';
 import { mkdirSync, writeFileSync } from 'node:fs';
 import assert from 'node:assert/strict';
 import { collection } from '../src/museum/catalog.ts';
+import { fixedParameter } from '../src/museum/sound.ts';
 const { chromium } = createRequire(import.meta.url)(process.env.PLAYWRIGHT_PATH || 'playwright');
 const site = process.env.MUSEUM_PREVIEW || 'http://127.0.0.1:4321/n3-hearingpedia/';
 const root = site + 'museum/';
@@ -129,7 +130,10 @@ async function walk(device, e) {
     await snap(page, key + '-after', true);
     await page.click('[data-condition="1"]');
     if ([1, 3, 4].includes(e.device)) await page.click('[data-route="swap"]');
-    await page.locator('#dial').press('Home');
+    const fixed = fixedParameter(e.id, 1);
+    assert.equal(await page.locator('#dial').isVisible(), fixed === undefined);
+    if (fixed === undefined) await page.locator('#dial').press('Home');
+    else if (fixed !== null) assert.ok((await page.innerText('#setting')).includes(String(fixed)));
     await page.click('#again');
     await page.waitForFunction(() => document.querySelector('.instrument progress').value > 0);
     await page.locator('.rail .halt').evaluate((b) => b.click());
@@ -223,6 +227,8 @@ async function controls() {
   await page.click('#blind');
   await page.waitForFunction(() => document.querySelector('.instrument progress').value > 0);
   assert.ok(await page.locator('#discovery').isHidden());
+  assert.ok(await page.locator('#insight').isHidden());
+  assert.ok(await page.locator('#reveal').isHidden());
   await page.waitForSelector('#discovery');
   await page.click('#save');
   await page.reload();
@@ -239,7 +245,8 @@ async function controls() {
   await page.uncheck('#teacher');
   await page.click('#project');
   await page.waitForFunction(() => document.fullscreenElement || document.body.classList.contains('project'));
-  await page.click('[data-open=mode]');
+  // The fullscreen transition can move the button between pointer events.
+  await page.locator('[data-open=mode]').press('Enter');
   await page.check('#kiosk');
   await page.waitForURL(root);
   assert.ok(await page.locator('[data-open=passport]').isHidden());

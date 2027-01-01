@@ -13,6 +13,18 @@ const audio = (key) => pcm(Uint8Array.from(read(base + key + '.wav')).buffer);
 const peak = (x) => x.reduce((a, v) => Math.max(a, Math.abs(v)), 0);
 const part = (v, t, d) => v.subarray(frames(t), frames(t + d));
 const config = { scope: 'all', language: 'zh', seed: 914, list: 1, paired: false, extras: [] };
+test('trial plans distinguish physical settings, zero and inapplicable controls', () => {
+  const plan = schedule({ ...config, paired: true });
+  for (const [id, expected] of [
+    ['precedence', 115], ['salt', 240], ['beats', 0], ['vent', null], ['bounce', null],
+  ]) {
+    const trials = plan.filter((q) => q.id === id);
+    assert.equal(trials.find((q) => q.mode === 0).parameter, byID(id).range[3]);
+    assert.equal(trials.find((q) => q.mode === tasks[id].control).parameter, expected);
+  }
+  const av = schedule({ ...config, scope: 'av', paired: true });
+  assert.ok(av.filter((q) => q.mode === 2).every((q) => q.parameter === null));
+});
 test('List allocation, all 23 tasks, deterministic blocks and language crossover', () => {
   const first = schedule(config);
   assert.deepEqual(first, schedule(config));

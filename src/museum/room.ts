@@ -1,6 +1,6 @@
 import { source, material, type Language } from './media';
 import { collection, speechIDs, tour } from './catalog';
-import { render, route, fs, type Pair, type Input, type Routing } from './sound';
+import { render, route, fs, fixedParameter, stimulusParameter, type Pair, type Input, type Routing } from './sound';
 import { actions } from './touch';
 import { paint } from './display';
 import { stop, play } from './audio';
@@ -56,8 +56,14 @@ function showSettings() {
           ? t('FLEURS 平行句切片 · 试测材料', 'FLEURS parallel excerpts · pilot material')
           : t('馆藏短片段 · 试测材料', 'Original short excerpts · pilot material');
   }
-  $('#setting').textContent = p + ' ' + unit;
-  input('#dial').value = String(p);
+  const fixed = fixedParameter(e.id, m);
+  const dial = input('#dial');
+  dial.disabled = fixed !== undefined;
+  dial.hidden = dial.disabled;
+  dial.value = String(p);
+  $('#setting').textContent = fixed === null
+    ? t('本条件不适用', 'Not applicable')
+    : (dial.disabled ? t('固定为 ', 'Fixed at ') : '') + (fixed ?? p) + (unit ? ' ' + unit : '');
   for (const key of ['condition', 'route', 'voice']) {
     for (const el of all('[data-' + key + ']'))
       el.setAttribute(
@@ -92,7 +98,7 @@ function ui() {
   $('#reveal').textContent = revealed
     ? t('收起原理 ↑', 'Hide explanation ↑')
     : t('看看原理 ↓', 'How it works ↓');
-  $('#insight').hidden = $('#discovery').hidden = !revealed;
+  $('#insight').hidden = $('#discovery').hidden = !revealed || blind;
   btn('#submit').disabled = !report.value.trim();
   if (unsure) $('#response').textContent = t('暂不确定', 'Unsure');
   btn('#play').textContent = playing
@@ -121,7 +127,9 @@ function listen(random = false) {
   stop();
   notice();
   if (random) {
-    m = (m + 1 + Math.floor(Math.random() * (e.conditions.length - 1))) % e.conditions.length;
+    // Sample with replacement. Excluding the last condition makes a
+    // two-condition exhibit entirely predictable.
+    m = Math.floor(Math.random() * e.conditions.length);
     blind = true;
     $('#reveal').hidden = true;
     $('#discovery').hidden = true;
@@ -317,11 +325,11 @@ btn('#export').onclick = () => {
           firstMaterial: first ? material(e.id, first.voice, first.alternate) : null,
           firstLanguage: speechIDs.includes(e.id) || e.id === 'mcgurk' ? first?.voice : undefined,
           firstCondition: first ? e.conditions[first.m] : null,
-          firstParameter: first?.p ?? null,
+          firstParameter: first ? stimulusParameter(e.id, first.p, first.m) : null,
           firstEar: first?.ear ?? null,
           condition: e.conditions[m],
           control: e.control,
-          parameter: p,
+          parameter: stimulusParameter(e.id, p, m),
           unit,
           ear,
           firstReport: judged ? $('#response').textContent : null,

@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import { readFileSync as read, existsSync } from 'node:fs';
 import { collection, speechIDs, tour } from '../src/museum/catalog.ts';
 import { guide } from '../src/museum/guide.ts';
+import { material, pcm } from '../src/museum/media.ts';
 import sources from '../src/museum/sources.json' with { type: 'json' };
 import {
   render,
@@ -14,23 +15,21 @@ import {
   phaseTurn,
   note,
   scaleNote,
+  fixedParameter,
+  stimulusParameter,
 } from '../src/museum/sound.ts';
 import { rms, corr, db, tau } from '../src/lib/studio/core.ts';
 import { fft } from '../src/lib/studio/dsp.ts';
 
-const pair = (id, p = collection.find((x) => x.id === id).range[3], m = 0, en = false) => {
-  const file = id === 'mcgurk' ? 'syllable' : en ? 'en' : 'zh';
-  const d = read('public/museum/' + file + '.wav'),
-    k = d.indexOf('data');
-  assert.equal(d.readUInt32LE(24), fs);
-  const clip = Float32Array.from(
-    { length: d.readUInt32LE(k + 4) / 2 },
-    (_, j) => d.readInt16LE(k + 8 + j * 2) / 32768,
-  );
+const pair = (id, p = collection.find((x) => x.id === id).range[3], m = 0, en = false, alternate = false) => {
+  const file = material(id, en ? 'en' : 'zh', alternate);
+  if (!file) return render(id, p, m);
+  const clip = pcm(Uint8Array.from(read('public/museum/' + file + '.wav')).buffer);
   return render(id, p, m, {
     clip,
     en,
-    tracks: file === 'syllable' ? null : JSON.parse(read('public/museum/' + file + '.json')),
+    parallel: file.startsWith('listening/'),
+    tracks: id === 'sine' ? JSON.parse(read('public/museum/' + file + '.json')) : undefined,
   });
 };
 const segment = (a, s, d) => a.subarray(frames(s), frames(s + d));
@@ -60,14 +59,18 @@ for (const e of collection)
   test('stereo levels, ends, contrasts, sources · ' + e.id, () => {
     assert.ok(guide[e.id].formula && e.refs.every((r) => sources[r]?.doi || sources[r]?.url));
     assert.ok(existsSync('public/museum/' + e.id + '.webp'));
-    for (const en of speechIDs.includes(e.id) ? [false, true] : [false]) {
+    const linguistic = speechIDs.includes(e.id) || e.id === 'mcgurk';
+    for (const [en, alternate] of linguistic ? [[false, false], [true, false], [false, true], [true, true]] : [[false, false]]) {
+      if (e.id === 'mcgurk' && en && alternate) continue;
       const [min, max, , p] = e.range;
       for (const [value, m] of e.conditions.flatMap((_, m) =>
         [...new Set([min, p, max])].map((v) => [v, m]),
       )) {
-        const [l, r] = pair(e.id, value, m, en);
+        const [l, r] = pair(e.id, value, m, en, alternate);
         assert.equal(l.length, r.length);
-        assert.ok(l.length > 0 && l.length <= fs * 35);
+        // The longest spaced verbal train has 42 × (700 + 360) ms plus padding.
+        const limit = e.id === 'verbal' && m === 2 && !alternate ? 44.72 : 35;
+        assert.ok(l.length > 0 && l.length <= frames(limit));
         const mute = (e.id === 'bounce' && m === 1) || (e.id === 'mcgurk' && m === 3);
         for (const a of [l, r]) {
           const pk = peak(a);
@@ -75,7 +78,7 @@ for (const e of collection)
           assert.ok(mute ? pk === 0 : pk > 0.01);
           assert.equal(Math.abs(a[0]) + Math.abs(a.at(-1)), 0);
         }
-        if (value === p && !m && !en)
+        if (value === p && !m && !en && !alternate)
           console.log(
             e.id,
             's',
@@ -104,12 +107,14 @@ test('cycle, glide and complementary pitch classes', () => {
   }
 });
 test('interruption, frication cuts, absent fundamental and ABA timing', () => {
-  for (const [id, t, en] of [
+  for (const [id, t, en, alternate = false] of [
     ['continuity', 0.45, false],
-    ['restoration', 0.56, false],
-    ['restoration', 1.3, true],
+    ['restoration', 1.05, false],
+    ['restoration', 1.85, true],
+    ['restoration', 0.56, false, true],
+    ['restoration', 1.30, true, true],
   ]) {
-    const x = [0, 1, 2, 3].map((m) => pair(id, undefined, m, en)[0]);
+    const x = [0, 1, 2, 3].map((m) => pair(id, undefined, m, en, alternate)[0]);
     assert.equal(at(x[1], t - 0.04, 0.08), 0);
     assert.ok(at(x[0], t - 0.04, 0.08) > 0.02 && at(x[3], t - 0.04, 0.08) > 0.005);
     const recovered = x[2].map((v, i) => v - x[0][i]);
@@ -169,7 +174,7 @@ test('routing, alternating octaves, scale, phase, binaural beats, N0Sπ', () => 
   assert.ok(energy(target, 500, 0.85, 0.25) > 0.009);
 });
 test('AV inputs and click timing', () => {
-  assert.deepEqual(pair('mcgurk')[0], pair('mcgurk', 0, 1)[0]);
+  assert.deepEqual(pair('mcgurk', 0, 0, true)[0], pair('mcgurk', 0, 1, true)[0]);
   assert.equal(pair('mcgurk')[0].length, fs * 4.8);
   for (const k of [0, 1]) assert.ok(existsSync('public/museum/lips' + k + '.webp'));
   const [x, y] = pair('vent');
@@ -212,4 +217,40 @@ test('echo correlation, level difference, saltation endpoints and centred probe'
   const [l, r] = pair('motion', 6);
   assert.ok(at(l, 0.1, 0.1) > at(r, 0.1, 0.1) && at(l, 0.8, 0.1) < at(r, 0.8, 0.1));
   assert.deepEqual(l.slice(fs * 6), r.slice(fs * 6));
+});
+
+test('only adjustable audio parameters change the rendered signal across the dial range', () => {
+  for (const { id, conditions, range } of collection) {
+    for (const mode of conditions.keys()) {
+      const a = pair(id, range[0], mode), b = pair(id, range[1], mode);
+      // Mouth timing and light position change the image alone.
+      if (fixedParameter(id, mode) !== undefined || id === 'mcgurk' || id === 'vent')
+        assert.deepEqual(a, b, id + '/' + mode);
+      else assert.notDeepEqual(a, b, id + '/' + mode);
+    }
+  }
+  assert.equal(stimulusParameter('bmld', -22, 2), null);
+  assert.equal(stimulusParameter('beats', 5, 2), 0);
+  assert.equal(stimulusParameter('precedence', 5, 1), 0);
+  const [lead, lag] = pair('precedence', 5, 2);
+  near(corr(segment(lead, 0.24, 0.008), segment(lag, 0.355, 0.008)), 1);
+  const [slow] = pair('salt', 60, 2);
+  const [l, r] = pair('salt', 60, 1);
+  for (let i = 0; i < 6; i++) {
+    assert.ok(at(slow, 0.2 + i * 0.24, 0.006) > 0);
+    const t = 0.2 + i * 0.06;
+    near(db(at(r, t, 0.006) / at(l, t, 0.006)), -9 + i * 3.6);
+  }
+});
+
+test('opposite adaptors mirror each other and all conditions use one probe', () => {
+  const [probe, right] = pair('motion', 14, 2);
+  assert.deepEqual(probe, right);
+  assert.ok(at(probe, 0.14, 0.68) > 0.05);
+  const [min, max, step] = collection.find((e) => e.id === 'motion').range;
+  for (let n = min; n <= max; n += step) {
+    const [l, r] = pair('motion', n);
+    assert.deepEqual(pair('motion', n, 1), [r, l]);
+    for (const x of [l, r]) assert.deepEqual(x.subarray(n * fs), probe);
+  }
 });

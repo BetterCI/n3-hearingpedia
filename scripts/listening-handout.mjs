@@ -56,6 +56,8 @@ body:not(.manual) article,body.manual #form{display:none}section{margin:0;border
 <li>先锁定原话，再记录把握程度。纸笔辅助时，按屏幕题号逐字抄入原话，注明代录。提交后才能进入下一题。结束后请参与者交回屏幕，下载 JSON 和 CSV 核对条数并清除。退出删除时不保存。<p lang="en">Lock the free report before ratings. If a scribe is needed, transcribe paper responses exactly in trial order and flag assistance. Take the screen back at the end. Save JSON and CSV, verify counts and reset. Discard on withdrawal.</p></li>
 </ol>
 <section><h2>记录与复核 / Coding</h2>
+<p>从 2.1 版起，parameter 记录该条件实际使用的参数。长延迟为 115 ms，慢速跳跃为 240 ms，同频的频差为 0 Hz。参数不适用时留空。运动适应各条件改用同一探针。比较旧记录时请按版本分组。</p>
+<p lang="en">From version 2.1, parameter gives the setting used by the condition. Long lag is 115 ms, slow clicks are 240 ms apart and the same-tone difference is 0 Hz. A blank means the parameter does not apply. Motion conditions now share one probe. Separate protocol versions when comparing records.</p>
 <p>保留原始 JSON。CSV 按 UTF-8 文本导入 Trials。另下载盲编码表，只含场次、序号和原话，交给两位独立编码员。先分别编码，后合并到 Coding，再揭盲比较条件。保留其他、不确定、中断、跳过及分歧。按参与者汇总，分开报告首轮、设备、语言与说话人。</p>
 <p lang="en">Keep JSON as the master. Import CSV into Trials as UTF-8 text. Download Masked reports for independent coders. Only session, trial and verbatim response are included. Merge into Coding before revealing conditions. Keep other, unsure, interrupted, skipped and disputed cases separate. Summarise per listener by block, device, language and speaker.</p>
 <p>麦格克专项每个材料有四种条件。0 为声音配 B 口型，1 配 A 原口型，2 纯听，3 只看 B。按每次发音转写，先核实纯听是否可辨，再比较原口型和重组口型。保留原音、视觉一致、候选融合、组合、其他与无法判断。只看时单列，不把所有偏离当融合。英语 B 未标定。两种语言不可直接作因果比较。</p>

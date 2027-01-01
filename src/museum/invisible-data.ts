@@ -70,8 +70,8 @@ export const works: Work[] = [
       'Voiced speech contains frequencies that rise and fall together. Their spacing at multiples of a common fundamental can help bind them into a voice.',
     ],
     how: [
-      '用作者的 STRAIGHT 工具箱重合成发声段。给各分音分配固定偏移，范围为基频的 ±30%。双声把两句等均方根混合。谐和版也经过重合成，音质和可懂度可能一起变。',
-      'The authors’ STRAIGHT toolbox resynthesizes voiced segments. Partial offsets are fixed within each clip and bounded by ±30% of F0. The mixture sums two equal-RMS phrases. Both conditions use resynthesis. Timbre may change along with intelligibility.',
+      '用作者的 STRAIGHT 工具箱重合成语音。失谐版给前 30 个分音各设一个固定比例的偏移，范围为瞬时基频的 ±30%。双声混合前分别按各句的均方根归一化。谐和版也经过重合成，音质和可懂度可能一起变。',
+      'Both versions use STRAIGHT resynthesis. In the inharmonic version, each of the first 30 partials shifts by a fixed fraction of the instantaneous F₀, within ±30%. Each phrase is RMS-normalized before mixing. Timbre may change along with intelligibility.',
     ],
     cite: 'Popham, Boebinger, Ellis, Kawahara & McDermott (2018)',
     doi: '10.1038/s41467-018-04551-8',
@@ -115,8 +115,8 @@ export const works: Work[] = [
     name: ['消失的掌声', 'Vanishing applause'],
     ask: ['从头到尾，掌声停过吗？', 'Did the clapping ever stop?'],
     explain: [
-      '一阵响声可以盖住人群。只要两侧的声音足够相似，有人仍会听到同一片掌声在延续。',
-      'A burst of noise could hide a crowd. When the textures on either side agree, some listeners hear the clapping continue.',
+      '如果噪声足以盖住掌声，前后掌声的质感又相似，有人会觉得掌声一直在延续。试试在噪声两端留出静音。',
+      'If noise could mask the clapping and the textures on either side are similar, some listeners hear the clapping continue. Try adding silent gaps around the noise.',
     ],
     how: [
       '按论文时序自行合成。掌声持续 2 秒，白噪声替代掌声 2 秒，掌声再响 1 秒。“留缝”在噪声两边各留 200 毫秒静音。“叠加”才在噪声下保留掌声。',
@@ -194,8 +194,8 @@ export const works: Work[] = [
       'The short target has low and high bands. The long masker supplies the middle band. You might hear the target itself as having energy in the middle too.',
     ],
     how: [
-      '按论文原理自制。400–1000 和 1600–2200 Hz 的目标响 300 毫秒，中间频带先起后止，共 1.1 秒。三个按钮只改变末尾比较声的中频幅度，分别为边带的 0、0.32 和 1 倍。',
-      'Our 300 ms target occupies 400–1000 and 1600–2200 Hz. A 1.1 s middle band starts earlier and ends later. A, B and C vary only the comparison’s middle-band RMS, at 0, 0.32 and 1 times that of either flank.',
+      '目标声含 400–1000 和 1600–2200 Hz 两个频带，持续 300 毫秒。1000–1600 Hz 的长声前后各多响 400 毫秒。三个按钮只改变末尾比较声的中频，起落渐变前的均方根幅度分别为单个边带的 0、0.32 和 1 倍。',
+      'The 300 ms target spans 400–1000 and 1600–2200 Hz. The 1000–1600 Hz band starts 400 ms earlier and ends 400 ms later. Only the final comparison changes. Before fades its middle-band RMS is 0, 0.32 or 1 times the RMS of one flank.',
     ],
     cite: 'McDermott & Oxenham (2008)',
     doi: '10.1073/pnas.0711291105',
