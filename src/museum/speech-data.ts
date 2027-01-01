@@ -19,8 +19,8 @@ export const speechLabels: Record<Method, Label> = {
     description: ['共振峰', 'Formants'],
     unit: [' 条', ''],
     note: [
-      'Praat Burg 估计 F₁ 至 F₃，间隔 5 ms。按局部能量调幅，积分频率得到连续相位。清辅音附近的轨迹可能有误。',
-      'Praat Burg estimates F₁–F₃ at 5 ms intervals. Local energy shapes amplitude. Integrating frequency preserves phase. Tracking can fail near unvoiced sounds.',
+      '用 Praat 的 Burg 法每 5 ms 估计一次 F₁ 至 F₃，有效窗长 25 ms。按局部能量调幅，对频率积分得到连续相位。清辅音附近的轨迹可能有误。',
+      'Praat estimates F₁–F₃ by the Burg method every 5 ms with a 25 ms effective window. Local energy shapes amplitude. Integrating frequency preserves phase. Tracking can fail near unvoiced sounds.',
     ],
     cite: 'Remez, Rubin, Pisoni & Carrell (1981). Speech perception without traditional speech cues.',
     doi: '10.1126/science.7233191',
@@ -34,8 +34,8 @@ export const speechLabels: Record<Method, Label> = {
     description: ['每帧保留', 'Bands kept'],
     unit: ['/32', '/32'],
     note: [
-      '本站用公开的 MATLAB 程序 AtomicSound12 离线生成。80–7990 Hz 按 ERB 率分成 32 带，取各带包络在帧内的峰值，再跨带排序。高斯脉冲调制原语音的带内时间精细结构。默认 3/32，每秒选择 300 个位置。公开示例为 2/32。参数用于试听，不能据此推断论文的识别阈值。',
-      'Rendered offline with the public MATLAB program AtomicSound12. The 32 bands span 80–7990 Hz on the ERB-rate scale. Within-frame envelope peaks compete across bands. Gaussian pulses modulate the original within-band fine structure. Our default 3/32 selects 300 positions per second. The public test script uses 2/32. These settings do not establish recognition thresholds.',
+      '本站用 MATLAB 程序 AtomicSound12 离线生成。语音经预加重后，在 80–7990 Hz 按 ERB 率分成 32 带。各带包络经 50 Hz 低通平滑，再按帧内峰值跨带排序。高斯脉冲调制带内时间精细结构。默认 3/32，每秒选择 300 个时频位置。公开示例为 2/32。不能据此推断识别阈值。',
+      'Rendered offline with AtomicSound12 in MATLAB. Pre-emphasized speech is split into 32 ERB-rate bands from 80 to 7990 Hz. Envelopes are low-pass filtered at 50 Hz and ranked by their peaks within each frame. Gaussian pulses modulate within-band fine structure. Our default 3/32 selects 300 time–frequency positions per second. The public example uses 2/32. These settings do not establish recognition thresholds.',
     ],
     cite: 'Kong, Zhou, Zheng & Meng (2025). Sparse representation of speech using an atomic speech model.',
     doi: '10.1121/10.0036144',

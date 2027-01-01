@@ -1,8 +1,9 @@
 import { collection, speechIDs, type ID, type Bi } from './catalog.ts';
 import { material, type Language } from './media.ts';
+import { stimulusParameter } from './sound.ts';
 import { random } from '../lib/studio/core.ts';
 
-export const protocol = 'N3-AV-2.0';
+export const protocol = 'N3-AV-2.1';
 export type Scope = 'all' | 'speech' | 'av' | ID;
 export type Config = {
   scope: Scope;
@@ -18,7 +19,7 @@ export type Trial = {
   alternate: boolean;
   mode: number;
   code: string;
-  parameter: number;
+  parameter: number | null;
   block: number;
 };
 const item = (control: number, zh: string, en: string, metric: string) => ({
@@ -188,7 +189,7 @@ export function schedule(c: Config) {
             language,
             mode,
             ...set,
-            parameter: e.range[3],
+            parameter: stimulusParameter(e.id, e.range[3], mode),
             block: block + 1,
           });
         });

@@ -20,8 +20,22 @@ export const pairSlot = (input?: Input) => (input?.parallel ? 0.32 : input?.en ?
 export const burstTimes = [0.8, 1.8, 2.8];
 export const crossing = 1.6;
 export const knockTimes = [0.5, 1.5, 2.5];
-export const stepTime = (p: number, m: number) => (m === 2 ? 0.24 : p / 1000);
-export const echoLag = (p: number, m: number) => (m === 2 ? 0.115 : m === 1 ? 0 : p / 1000);
+// Values in dial units. A null entry means that the quantity is absent
+// (e.g. no target for an SNR), distinct from a physical value of zero.
+const fixed: Partial<Record<ID, Partial<Record<number, number | null>>>> = {
+  continuity: { 3: null }, restoration: { 3: null }, stream: { 2: null },
+  huggins: { 1: null }, beats: { 2: 0 }, bmld: { 2: null },
+  mcgurk: { 2: null }, vent: { 1: null }, bounce: { 1: null },
+  phantom: { 2: 1 }, song: { 1: 1 }, verbal: { 1: 1 }, sine: { 1: null },
+  precedence: { 1: 0, 2: 115 }, pan: { 2: 0 }, salt: { 2: 240 }, motion: { 2: 0 },
+};
+export const fixedParameter = (id: ID, m: number) => fixed[id]?.[m];
+export function stimulusParameter(id: ID, p: number, m: number) {
+  const value = fixedParameter(id, m);
+  return value === undefined ? p : value;
+}
+export const stepTime = (p: number, m: number) => (fixedParameter('salt', m) ?? p) / 1000;
+export const echoLag = (p: number, m: number) => (fixedParameter('precedence', m) ?? p) / 1000;
 const blank = (s: number) => new Float32Array(frames(s));
 
 // All channels use one 16 kHz source clock, including both AV conditions.
@@ -151,7 +165,7 @@ function words(id: ID, p: number, m: number, input: Input): Pair {
             ]
     ).map(([s, e]) => x.slice(frames(s), frames(e)));
     const slot = pairSlot(input),
-      n = m === 2 ? 2 : 2 * p;
+      n = 2 * p;
     const make = (ear: number) => {
       const y = blank(n * slot + 0.2);
       for (let i = 0; i < n; i++) place(y, 0.1 + i * slot, units[(i + (m === 1 ? 0 : ear)) % 2]);
@@ -166,7 +180,7 @@ function words(id: ID, p: number, m: number, input: Input): Pair {
         ? x.slice(frames(0.765), frames(1.03))
         : x.slice(frames(0.3), frames(0.61));
   const dt = unit.length / fs + (id === 'song' ? 0.25 : m === 2 ? 0.36 : 0.025);
-  const count = m === 1 ? 1 : p,
+  const count = p,
     y = blank(dt * count + 0.2);
   for (let i = 0; i < count; i++) {
     // Matched count and duration. Extra fades slightly change energy. Vary the internal temporal order on intervening copies only.
@@ -179,6 +193,7 @@ function words(id: ID, p: number, m: number, input: Input): Pair {
   return [y, y];
 }
 export function render(id: ID, p: number, m = 0, input?: Input): Pair {
+  p = fixedParameter(id, m) ?? p;
   let a: Float32Array, b: Float32Array | undefined;
   const rng = random(617);
   switch (id) {
@@ -283,7 +298,7 @@ export function render(id: ID, p: number, m = 0, input?: Input): Pair {
       a = blank(4);
       b = blank(4);
       for (const [i, y] of [a, b].entries()) {
-        tone(y, 0, 4, 320 + (m === 2 ? 0 : (i - 0.5) * p), m === 1 ? 0.5 : 0.7);
+        tone(y, 0, 4, 320 + (i - 0.5) * p, m === 1 ? 0.5 : 0.7);
         if (m === 1) tone(y, 0, 4, 320 + (0.5 - i) * p, 0.5);
       }
       break;
@@ -332,7 +347,7 @@ export function render(id: ID, p: number, m = 0, input?: Input): Pair {
     case 'pan': {
       const x = material(band(51), 3, 0.58),
         y = m === 1 ? material(band(12), 3, 0.58) : x;
-      const theta = Math.atan(gain(m === 2 ? 0 : p));
+      const theta = Math.atan(gain(p));
       a = x.map((v) => v * Math.cos(theta));
       b = y.map((v) => v * Math.sin(theta));
       break;
@@ -353,18 +368,24 @@ export function render(id: ID, p: number, m = 0, input?: Input): Pair {
       break;
     }
     case 'motion': {
-      const n = m === 2 ? 0 : p;
-      a = blank(n + 0.95);
-      b = blank(n + 0.95);
-      const x = material(band(1, 1000, 0.975), n + 0.95, 0.56);
-      for (let i = 0; i < x.length; i++) {
-        const t = i / fs,
-          u = t % 1,
-          theta = t < n ? 0.12 + 1.33 * (m === 1 ? 1 - u : u) : Math.PI / 4;
-        const amp = x[i] * (t < n ? gate(u, 0.97, 0.035) : gate(t - n - 0.14, 0.68, 0.02));
-        a[i] = amp * Math.cos(theta);
-        b[i] = amp * Math.sin(theta);
+      a = blank(p + 0.95);
+      b = blank(p + 0.95);
+      // Mirror the same adaptor exactly. Generate the probe separately so
+      // its noise samples and level cannot depend on the number of sweeps.
+      if (p) {
+        const x = material(band(1, 1000, 0.975), p, 0.56);
+        for (let i = 0; i < x.length; i++) {
+          const u = (i % fs) / fs,
+            theta = 0.12 + (Math.PI / 2 - 0.24) * (u / 0.97),
+            amp = x[i] * gate(u, 0.97, 0.035);
+          a[i] = amp * Math.cos(theta);
+          b[i] = amp * Math.sin(theta);
+        }
+        if (m === 1) [a, b] = [b, a];
       }
+      const probe = material(band(2, 1000, 0.975), 0.68, 0.56 / Math.SQRT2);
+      add(a, p + 0.14, 0.68, (_, i) => probe[i], 0.02);
+      b.set(a.subarray(frames(p)), frames(p));
       break;
     }
     default:

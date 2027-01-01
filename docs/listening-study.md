@@ -1,6 +1,12 @@
-# n³ 听觉错觉博物馆第二阶段 · N3-AV-2.0
+# n³ 听觉错觉博物馆第二阶段 · N3-AV-2.1
 
-2026-12-28 · v1.6.0 · 教学与可用性试测，待语音学与心理声学同行审阅
+初版 2026-12-28 · v1.6.0 · 教学与可用性试测，待语音学与心理声学同行审阅
+
+## 2.1 版记录说明
+
+试测计划与结果中的 `parameter` 记录所选条件实际使用的参数。例如，“岩壁快门”的同时呈现为 0 ms、长延迟为 115 ms，“石子过河”的慢放为 240 ms。没有目标音的纯噪声条件没有相应的信噪比，JSON 计划中记为 `null`，结果行的 `parameter` 与 `unit` 留空。分析时请保留有效的零值。
+
+2.0 版部分固定条件记录了默认调节值。复核旧记录时按协议版本、展品与条件核查，保留原始导出。“风停以后”在 2.1 版统一了两个适应方向与单独播放的探针波形，并使两种扫动互为左右声道交换。比较结果时请按版本分开报告。
 
 [全馆 23 项](https://betterci.github.io/n3-hearingpedia/museum/study/) · [视听音节](https://betterci.github.io/n3-hearingpedia/museum/study/?item=av) · [语言专项](https://betterci.github.io/n3-hearingpedia/museum/study/?item=speech) · [English](https://betterci.github.io/n3-hearingpedia/museum/study/?lang=en) · [双语主持手册和空表](https://betterci.github.io/n3-hearingpedia/museum/listening/protocol.html) · [Excel](https://betterci.github.io/n3-hearingpedia/museum/listening/records.xlsx)
 

@@ -88,7 +88,7 @@ const [min,max,step,p,unit]=e.range
        <details>
         <summary><T t={['刺激方法、局限与原始文献','Methods, limitations & sources']}/></summary>
         <code>{g.formula}</code>
-        <p><T t={['本站教学参数，时间 t 以秒计，频率以 Hz 计。双通道同一时钟，16 kHz，起止各 12 ms 渐变。','Teaching parameters. Time t in seconds, frequency in Hz. One 16 kHz stereo clock, 12 ms onset and offset fades.']}/></p>
+        <p><T t={['公式以初始条件为例，左右指交换或静音前的声道。时间 t 以秒计，频率以 Hz 计。双通道共用 16 kHz 时钟，整段首尾各 12 ms 渐变。','Formulas illustrate the initial condition. L and R refer to channels before swapping or muting. Time t is in seconds and frequency in Hz. Both channels share a 16 kHz clock with 12 ms fades at the ends of the clip.']}/></p>
         <p><T t={g.limit}/></p>
         <ol>{e.refs.map(k=>{const ref=sources[k as keyof typeof sources];return <li>{ref.authors} ({ref.year}). <a href={'url' in ref?ref.url:'https://doi.org/'+ref.doi}>{ref.title} ↗</a> {'doi' in ref&&<small>DOI {ref.doi}</small>}</li>})}</ol>
         <button id="export"><T t={['导出本次参数和观察 JSON','Export settings and observation · JSON']}/></button>

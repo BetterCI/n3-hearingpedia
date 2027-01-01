@@ -71,17 +71,20 @@ export function paint(
     pen.textAlign = 'center';
     pen.fillText(s, x, y);
   };
-  const wave = (y: number, side: number, start = 0, end = duration) => {
+  // One common time axis. Plot the actual min/max in each pixel column
+  // so that short peaks and silence keep their place relative to the cursor.
+  const wave = (y: number, side: number, end = duration) => {
     const samples = signals[side];
-    const L = start * fs,
-      N = (end - start) * fs;
-    line(60, y, 660, y);
-    for (let i = 0; i < 600; i++) {
-      let peak = 0;
-      for (let j = 0; j < 12; j++)
-        peak = Math.max(peak, Math.abs(samples[Math.floor(L + (N * (i + j / 12)) / 600)] || 0));
-      const h = Math.min(65, peak * 180);
-      line(60 + i, y - h, 60 + i, y + h, side ? gold : aqua, 1.2);
+    const last = Math.min(samples.length, Math.round(end * fs));
+    line(60, y, 60 + (600 * end) / duration, y);
+    for (let i = 0, j = 0; j < last; i++) {
+      const next = Math.min(last, Math.floor(((i + 1) * samples.length) / 600));
+      let lo = samples[j], hi = lo;
+      for (; j < next; j++) {
+        lo = Math.min(lo, samples[j]);
+        hi = Math.max(hi, samples[j]);
+      }
+      line(60 + i, y - hi * 85, 60 + i, y - lo * 85, side ? gold : aqua, 1.2);
     }
   };
   const cursor = () => line(60 + at * 600, 42, 60 + at * 600, 373, '#fff', 1.7);
@@ -103,7 +106,9 @@ export function paint(
       if (!m) dot(x, 341, 7, gold);
       dot(70 + 580 * at, 341, 4, 'white');
     }
-    return t('青线为两球重合时刻，橙点为短声中心。', 'Cyan marks overlap. Amber marks click centre.');
+    return m === 1
+      ? t('青线为两球重合时刻。本次静音。', 'Cyan marks overlap. This trial is silent.')
+      : t('青线为两球重合时刻，橙点为短声中心。', 'Cyan marks overlap. Amber marks click centre.');
   }
   if (id === 'vent') {
     line(X - 12, Y, X + 12, Y, 'white');
@@ -116,8 +121,8 @@ export function paint(
       for (const s of knockTimes)
         dot(60 + (s / duration) * 600, 349, 8, Math.abs(s - time) < 0.08 ? aqua : dim);
     return t(
-      '十字为屏幕中心。下方三点依次标出短声。',
-      'Cross at screen centre. Three marks show sound onsets.',
+      '十字为画面中心。下方三点标出短声的中心时刻。',
+      'The cross marks the centre. The three marks show the midpoints of the sound bursts.',
     );
   }
   if (id === 'mcgurk') {
@@ -125,6 +130,8 @@ export function paint(
       const j = clamp(Math.floor((time - p / 1000) * 25), 0, 119);
       pen.drawImage(lips, (j % 10) * 320, Math.floor(j / 10) * 240, 320, 240, 80, 0, 560, 420);
     } else if (shown) stereo();
+    if (m === 2) return t('只听条件。上下两排为左右声道。', 'Audio only. Left and right channels are shown.');
+    if (m === 3) return t('只看 B 口型，音轨静音。', 'Mouth B only. The audio is silent.');
     return t(
       '两组口型共用 A 音轨。画面按 25 帧/秒从音频时钟取帧。',
       'Both mouths use track A. The audio clock selects frames at 25 fps.',
@@ -212,7 +219,9 @@ export function paint(
     case 'residue': {
       for (let k = 1; k <= 7; k++) {
         const x = k * 85 + 20;
-        const on = time % 1.9 < 0.85 ? k === 1 : m === 2 ? k === 2 : m === 1 || k > 1;
+        const u = time % 1.9;
+        const on = (u >= 0.1 && u < 0.78 && k === 1) ||
+          (u >= 0.95 && u < 1.73 && (m === 2 ? k === 2 : m === 1 || k > 1));
         line(x, 308, x, on ? 116 : 290, on ? aqua : dim, 14);
         label(String(p * k), x, 352);
       }
@@ -268,9 +277,9 @@ export function paint(
         const h = m === 2 ? (Math.abs(f - p) < 1 ? 64 : 0) : 48;
         if (ear !== 'right') line(x, 103, x, 103 - h, aqua, 1);
         if (ear !== 'left') line(x, 196, x, 196 - h, gold, 1);
-        if (ear === 'stereo' || ear === 'swap') {
+        if ((ear === 'stereo' || ear === 'swap') && h > 0) {
           const r = m === 0 ? phaseTurn(f, p) / tau : 0;
-          dot(x, 335 - 85 * (ear === 'swap' ? 1 - r : r), 1.65, aqua);
+          dot(x, 335 - 85 * (m === 0 && ear === 'swap' ? 1 - r : r), 1.65, aqua);
         }
       }
       label('L', 32, 95);
@@ -278,11 +287,15 @@ export function paint(
       label('Δφ', 31, 308);
       label('100', 72, 379);
       label('1000 Hz', 630, 379);
-      line(60 + (p - 100) / 1.5, 35, 60 + (p - 100) / 1.5, 344, '#ffffff90');
+      if (m !== 1) line(60 + (p - 100) / 1.5, 35, 60 + (p - 100) / 1.5, 344, '#ffffff90');
       dot(60 + at * 600, 406, 3, aqua);
+      if (m === 2) return t('参照纯音，竖线标出其频率。', 'The line marks the reference tone frequency.');
+      if (ear === 'left' || ear === 'right')
+        return t('单声道合成幅度。仅听一侧时不显示耳间相位差。', 'Single-channel magnitudes. Stereo is needed for interaural phase.');
+      if (m === 1) return t('两耳噪声相同，相位差为零。', 'Identical noises have zero interaural phase difference.');
       return t(
-        '单耳合成幅度与相位差（一个整圈）。示出 100 至 1000 Hz。',
-        'Synthesis magnitudes and interaural phase across one turn, 100 to 1000 Hz.',
+        '上两排是合成幅度，下排是耳间相位差。横轴为 100 至 1000 Hz。',
+        'Synthesis magnitudes above and interaural phase difference below, from 100 to 1000 Hz.',
       );
     }
     case 'beats': {
@@ -291,7 +304,7 @@ export function paint(
           y = side ? 290 : 137;
         let prev = 0;
         for (let i = 0; i < 560; i++) {
-          const v = signals[side][Math.floor(Math.min(duration - 0.016, time) * fs + i * 0.42)] || 0;
+          const v = signals[side][Math.floor(Math.min(duration - 0.015, time) * fs + (i / 560) * 0.015 * fs)] || 0;
           line(90 + i, y - 310 * prev, 91 + i, y - 310 * v, c, 2);
           prev = v;
         }
@@ -304,8 +317,9 @@ export function paint(
     }
     case 'bmld': {
       stereo();
+      if (m === 2) return t('本次只有噪声，没有目标音。', 'Noise only. No target tones.');
       for (const s of burstTimes)
-        if (m !== 2) line(60 + (600 * s) / duration, 208, 60 + (600 * (s + 0.38)) / duration, 208, gold, 7);
+        line(60 + (600 * s) / duration, 208, 60 + (600 * (s + 0.38)) / duration, 208, gold, 7);
       return t(
         '两耳波形之间的橙线标出目标音。比较同相和反相。',
         'Amber marks target intervals between ear traces. Compare polarities.',
@@ -313,15 +327,17 @@ export function paint(
     }
     case 'sine': {
       const d = input!.clip.length / fs;
-      if (m !== 0) wave(205, 0, 0, d + 0.3);
+      if (m !== 0) wave(205, 0, m === 2 ? d + 0.3 : duration);
       if (m !== 1) {
         const start = m === 2 ? d + 0.6 : 0.15;
         for (const [i, row] of input!.tracks!.slice(0, p).entries())
           row.forEach((f, j) => {
-            dot(60 + (j / row.length) * 600, 350 - f * 0.068, 2.8, [aqua, gold, '#d3afff'][i]);
+            dot(60 + ((start + j * 0.005) / duration) * 600, 350 - f * 0.068, 2.8, [aqua, gold, '#d3afff'][i]);
           });
-        line(60 + 600 * clamp((time - start) / d), 48, 60 + 600 * clamp((time - start) / d), 370, 'white');
       }
+      cursor();
+      if (m === 1) return t('原声波形，白线标出播放时间。', 'Speech waveform with playback cursor.');
+      if (m === 2) return t('左侧是原声波形，右侧是随后合成的共振峰轨迹。', 'Speech waveform first, then the formant tracks used for synthesis.');
       return t(
         '曲线为合成用共振峰轨迹，纵轴从 0 到约 4500 Hz。',
         'Synthesis tracks span roughly 0 to 4500 Hz vertically.',
@@ -331,7 +347,8 @@ export function paint(
       stereo();
       const slot = pairSlot(input);
       for (let j = 0; j < 2; j++)
-        if (ear === 'stereo' || ear === 'swap' || (ear === 'left') === (j === 0)) {
+        if (time >= 0.1 && time < duration - 0.1 &&
+            (ear === 'stereo' || ear === 'swap' || (ear === 'left') === (j === 0))) {
           const k = Math.floor(Math.max(0, time - 0.1) / slot);
           label(['A', 'B'][(k + (m === 1 ? 0 : ear === 'swap' ? 1 - j : j)) % 2], X, 53 + j * 175);
         }
