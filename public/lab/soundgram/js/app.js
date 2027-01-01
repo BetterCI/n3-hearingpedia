@@ -263,7 +263,7 @@
     const [,title,,keys]=modes.find(m=>m[0]===key);
     for(const child of $('modes').children) {
       const active=child.dataset.mode===key;
-      child.hidden=!!lab[child.dataset.mode]!==math;
+      child.hidden=(!!lab[child.dataset.mode]||child.dataset.mode==='knots')!==math;
       setPressed(child,active);
       if(active && innerWidth<=900) child.scrollIntoView({block:'nearest',inline:'nearest'});
     }
@@ -283,17 +283,22 @@
     }
     dirty=true;
   }
-  for(const [index,[id,name,en]] of modes.entries()) {
+  // The knots lab has its own audio controls and is not in the swipe cycle.
+  for(const [index,[id,name,en]] of [...modes,['knots','声音纽结','Sonic Knots']].entries()) {
     const el=document.createElement('button');
     el.type='button'; el.className='mode'; el.dataset.mode=id;
     el.innerHTML='<canvas aria-hidden="true"></canvas><span><strong>'+name+'</strong><small>'+en+'</small></span>';
-    const shortcut=lab[id]?.[0] || (id==='atomic'?'A':id==='morph'?'V':(index+1)%10);
+    const shortcut=lab[id]?.[0] || (id==='atomic'?'A':id==='morph'?'V':id==='knots'?'K':(index+1)%10);
     el.title=name+' · '+en+' ('+shortcut+')';
     el.setAttribute('aria-keyshortcuts',String(shortcut));
     el.setAttribute('aria-label',name+' '+en);
     Graphics.thumbnail(el.firstElementChild,id);
-    el.onclick=()=>selectMode(id);
-    if(id==='atomic') $('modes').insertBefore(el,$('modes').children[4]);
+    el.onclick=()=>id==='knots'?openModule('knots'):selectMode(id);
+    if(id==='knots'){
+      el.id='launchKnots';
+      el.setAttribute('aria-haspopup','dialog');
+      $('modes').insertBefore(el,$('modes').querySelector('[data-mode="reassigned"]'));
+    }else if(id==='atomic') $('modes').insertBefore(el,$('modes').children[4]);
     else $('modes').append(el);
   }
   $('collapse').onclick=()=>{
@@ -531,7 +536,7 @@
   const chart=$('chart'), touches=new Map();
   const mobile=new MobileControls({el:$,put,label,toast,expand:toggleScreen,
     change(step){
-      const ids=Array.from($('modes').children,b=>b.dataset.mode);
+      const ids=Array.from($('modes').children,b=>b.dataset.mode).filter(id=>id!=='knots');
       selectMode(ids[(ids.indexOf(mode)+step+ids.length)%ids.length]);
     }
   });
@@ -668,11 +673,11 @@
   }
   $('hearRaw').onclick=()=>hear($('hearRaw'),'original').catch(failure);
   $('hearAtoms').onclick=()=>hear($('hearAtoms'),'output').catch(failure);
-  // Run the cube in its own document. Audio is handed over only for the
+  // Run the instruments in their own documents. Audio is handed over only for the
   // explicit time-window action, never just by opening the module.
   const cubeBox=$('cubeBox');
-  let cubeFrame=null,resumeClip=false,cubeHash=false;
-  function openCube(withWindow=false){
+  let moduleFrame=null,resumeClip=false,moduleHash='';
+  function openModule(key,withWindow=false){
     if(cubeBox.open||pendingMic)return;
     closeMenu();stopAudition();
     resumeClip=audio.playing&&!audio.src?.live;
@@ -691,15 +696,16 @@
       clip={sonicPCM:Float32Array.from({length:n},(_,j)=>DSP.sample(source,end-n+j)),rate};
     }
     const iframe=document.createElement('iframe');
-    cubeHash=location.hash==='#cube';
-    cubeFrame=iframe;
-    iframe.title='n³ Sonic Cube · 原子魔方';
+    moduleHash=location.hash==='#'+key?location.hash:'';
+    moduleFrame=iframe;
+    iframe.title=key==='knots'?'n³ SoundGram · 声音纽结':'n³ Sonic Cube · 原子魔方';
+    cubeBox.setAttribute('aria-label',iframe.title);
     iframe.allow='microphone; fullscreen';
-    const embedded=$('cubeDocument');
+    const embedded=$(key+'Document');
     if(embedded)iframe.srcdoc=JSON.parse(embedded.textContent);
-    else iframe.src='SonicCube.html';
+    else iframe.src=key==='knots'?'SonicKnots.html':'SonicCube.html';
     iframe.onload=()=>{
-      if(iframe!==cubeFrame)return;
+      if(iframe!==moduleFrame)return;
       iframe.focus();
       if(clip){
         const target=location.protocol==='file:'||location.origin==='null'?'*':location.origin;
@@ -709,15 +715,15 @@
     };
     cubeBox.replaceChildren(iframe);cubeBox.showModal();
   }
-  $('launchCube').onclick=()=>openCube();
-  $('atomCube').onclick=()=>openCube(true);
+  $('launchCube').onclick=()=>openModule('cube');
+  $('atomCube').onclick=()=>openModule('cube',true);
   window.addEventListener('message',e=>{
-    if(cubeFrame&&e.source===cubeFrame.contentWindow&&e.data==='sonic-close')cubeBox.close();
+    if(moduleFrame&&e.source===moduleFrame.contentWindow&&e.data==='sonic-close')cubeBox.close();
   });
   cubeBox.onclose=()=>{
     if(cubeBox.open)return;
-    cubeFrame=null;cubeBox.replaceChildren();
-    if(cubeHash&&location.hash==='#cube')history.replaceState(null,'',location.href.split('#')[0]);
+    moduleFrame=null;cubeBox.replaceChildren();
+    if(moduleHash&&location.hash===moduleHash)history.replaceState(null,'',location.href.split('#')[0]);
     if(resumeClip&&!audio.playing&&!audio.src?.live)audio.toggle().catch(failure);
     dirty=true;
   };
@@ -778,6 +784,7 @@
     if(k>='0' && k<='9' && k.length===1) selectMode(modes[(Number(k)+9)%10][0]);
     else if(k==='a') selectMode('atomic');
     else if(k==='v') selectMode('morph');
+    else if(k==='k') openModule('knots');
     else if(mathMode) selectMode(mathMode);
     else if(k==='arrowleft'||k==='arrowright') seek(audio.position()+(k==='arrowleft'?-5:5));
     else if(k==='m' && (!audio.src?.live || audition)) $('mute').click();
@@ -827,7 +834,15 @@
     requestAnimationFrame(animate);
   }
   function initialMode() {
-    if(location.hash==='#cube'){if(!mode)selectMode('three');openCube();return;}
+    if(location.hash==='#cube'||location.hash==='#knots'){
+      if(!mode)selectMode(location.hash==='#cube'?'three':lastLab);
+      if(cubeBox.open) {
+        const next=location.hash.slice(1);
+        cubeBox.addEventListener('close',()=>openModule(next),{once:true});
+        cubeBox.close();
+      } else openModule(location.hash.slice(1));
+      return;
+    }
     if(cubeBox.open)cubeBox.close();
     selectMode(location.hash==='#math'?lastLab:(modes.find(([key])=>location.hash==='#'+key)?.[0] || 'three'));
   }

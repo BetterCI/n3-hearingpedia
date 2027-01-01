@@ -414,7 +414,8 @@ body.expanded { min-height:0; grid-template-rows:1fr; }
 .mode-groups b { font:600 15px Georgia,serif; color:#b8a6ff; }
 .mode-groups button[aria-pressed=true] b { color:var(--mint); }
 .mode-groups i { display:none; }
-.lab nav { flex:0 1 auto; grid-template-rows:repeat(5,clamp(50px,7.45vh,81px)); gap:6px; }
+.lab nav { flex:0 1 clamp(312px,calc(39.3vh + 30px),492px); grid-template-rows:repeat(6,minmax(0,1fr)); gap:6px; }
+#launchKnots strong { color:#d3bfff; }
 #labNote { margin:clamp(14px,3vh,34px) 9px 0; padding-top:15px; border-top:1px solid #262e3b; color:#9aa8be; font-size:13px; }
 #labNote>div { display:flex; justify-content:space-between; align-items:center; color:#e0e7f6; font-weight:600; }
 #labNote p { line-height:1.75; margin:8px 0 9px; }
@@ -435,11 +436,11 @@ body.expanded { min-height:0; grid-template-rows:1fr; }
 @media(min-width:901px) and (max-width:1280px) {
   .mode-groups button { padding:0 6px; font-size:11.5px; }
 }
-@media(min-width:901px) and (max-height:705px) {
+@media(min-width:901px) and (max-height:760px) {
   .side-head { height:28px; margin-bottom:6px; }
   .mode-groups { padding:2px; }
   .mode-groups button { height:22px; }
-  .lab nav { grid-template-rows:repeat(5,clamp(39px,7.3vh,50px)); }
+  .lab nav { flex-basis:clamp(252px,calc(37.2vh + 30px),300px); }
   #labNote { font-size:12px; padding-top:9px; margin-top:12px; }
   #labNote p { line-height:1.55; }
 }
@@ -456,7 +457,7 @@ body.expanded { min-height:0; grid-template-rows:1fr; }
   .side-head { display:flex; height:100%; margin:0; }
   .mode-groups { flex-direction:column; height:100%; }
   .mode-groups button { flex:1; font-size:11px; padding:0 5px; }
-  .lab nav { flex:1; grid-template-columns:repeat(5,minmax(80px,1fr)); grid-template-rows:auto; gap:5px; }
+  .lab nav { flex:1; grid-template-columns:repeat(6,minmax(80px,1fr)); grid-template-rows:auto; gap:5px; }
 }
 
 /* Touch layout. Use the usable viewport, including the standalone safe areas. */

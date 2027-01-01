@@ -972,7 +972,18 @@ const Graphics = (() => {
     const paint=gradient(c,colors,0,0,w,0);
     const gauss=(x,a,r)=>Math.exp(-((x-a)**2)/(r*r));
     c.fillStyle='#070b14'; c.fillRect(0,0,w,h);
-    if(mode==='delay'){
+    if(mode==='knots'){
+      c.strokeStyle=paint;c.lineCap='round';
+      for(const width of [17,10,4]){
+        c.globalAlpha=width===17?.22:width===10?.93:.63;
+        c.lineWidth=width;c.beginPath();
+        for(let i=0;i<=240;i++){
+          const a=i*tau/240,r=42*(.6+.4*Math.cos(a*3));
+          c.lineTo(75+r*Math.sin(2*a)*1.21,52-r*Math.cos(2*a));
+        }
+        c.stroke();if(width===10)c.strokeStyle='#e4fbff';
+      }
+    } else if(mode==='delay'){
       c.strokeStyle=paint;c.lineWidth=1.55;
       c.globalCompositeOperation='lighter';
       for(let k=0;k<9;k++){
