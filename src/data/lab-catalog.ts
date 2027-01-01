@@ -21,13 +21,14 @@ export const sections = [...groups.filter(g=>g.id!=='platforms'),...series,{id:'
 export type Card = {
   id:string;title:string;group:string;kind:string;level:string;question:string;
   readings:readonly {slug:string;section?:string}[];extra?:string;
-  art?: Lab['slug']|'spectrogram'|'basilar-membrane';
+  art?: Lab['slug']|'spectrogram'|'basilar-membrane'|'soundgram';
 };
 export const entries:Card[] = [
   ...studies.filter(s=>s.group!=='platforms').map(s=>({...s,readings:[{slug:s.concept}]})),
   ...labs.map(s=>({...s,id:s.slug,art:s.slug,extra:s.english+' '+s.stage,
     kind:['fft','ci-coding'].includes(s.slug)?'模型':'试听',level:s.group==='engineering'?'进阶':'入门'})),
   {id:'spectrogram',art:'spectrogram',group:'tools',kind:'模型',level:'入门',title:'实时语谱图',question:'把一个元音拖长再升调，观察谐波线的间距。',readings:[{slug:'spectrogram'}]},
+  {id:'soundgram',art:'soundgram',group:'tools',kind:'模型',level:'入门',title:'n³ SoundGram · 实时声谱图',question:'对着麦克风哼一段滑音，冻结画面，用 17 种图谱比较谐波、基频和声音的重复结构。',extra:'n3 SoundGram 声音可视化 小波 YIN 延迟相图 递归图 ACE 电极图 原子语音 3D STFT',readings:[{slug:'spectrogram'},{slug:'atomic-speech-model'},{slug:'nonlinear-dynamics'}]},
   {id:'basilar-membrane',art:'basilar-membrane',group:'tools',kind:'模型',level:'进阶',title:'基底膜 3D 仿真',question:'切换高低频纯音，旋转膜面，找出振动最强的位置。',readings:[{slug:'basilar-membrane'}]},
 ];
 

@@ -1,0 +1,199 @@
+---
+import { url, asset } from '../../lib/paths';
+---
+<!doctype html>
+<html lang="zh-CN" data-pagefind-ignore="all">
+<head>
+  {Astro.site && <link rel="canonical" href={new URL(Astro.url.pathname, Astro.site)} />}
+  <link rel="sitemap" type="application/xml" href={asset('sitemap.xml')} />
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#080a10">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="n³ SoundGram">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <link rel="manifest" href="./manifest.webmanifest">
+  <link rel="apple-touch-icon" href="./assets/icon-180.png">
+  <title>n³ SoundGram</title>
+  <meta name="application-name" content="n³ SoundGram">
+  <meta name="description" content="实时音频可视化实验室，提供 2D 与 3D STFT 声谱、ACE 电极图和更多互动视图。">
+  <link rel="icon" href="assets/logo.svg">
+  <link rel="stylesheet" href={asset("lab/soundgram/style.css")}>
+  <script is:inline defer src="assets/icons.js"></script>
+  <script is:inline defer src="js/dsp.js"></script>
+  <script is:inline defer src="js/atomic.js"></script>
+  <script is:inline defer src="js/explore.js"></script>
+  <script is:inline defer src="js/audio.js"></script>
+  <script is:inline defer src="js/morph.js"></script>
+  <script is:inline defer src="js/labviews.js"></script>
+  <script is:inline defer src="js/draw.js"></script>
+  <script is:inline defer src="js/mobile.js"></script>
+  <script is:inline defer src="js/app.js"></script>
+</head>
+<body>
+  <header>
+    <a class="brand" href={url("lab")} title="返回 n³ Hearingpedia 实验室"><img src="assets/logo.svg" alt=""><span><b>n³</b> SoundGram</span></a>
+    <div class="sources" role="group" aria-label="音源">
+      <button id="demo" aria-pressed="true"><i data-icon="Music2"></i>演示音频</button>
+      <button id="mic" aria-pressed="false"><i data-icon="Mic"></i>麦克风</button>
+      <button id="import" aria-pressed="false"><i data-icon="FolderUp"></i>导入音频</button>
+      <input id="files" type="file" accept="audio/*,.mp3,.wav,.m4a,.aac,.flac,.ogg,.opus,.webm,.aiff" hidden>
+    </div>
+    <div class="top-tools">
+      <button class="icon-btn" id="help" aria-label="使用说明" title="使用说明 (?)"><i data-icon="CircleHelp"></i></button>
+      <button id="settings" aria-label="参数设置" title="参数设置"><i data-icon="SlidersHorizontal"></i><span>参数设置</span></button>
+    </div>
+  </header>
+  <main>
+    <aside id="sidebar">
+      <div class="side-head">
+        <div class="mode-groups" role="group" aria-label="图谱分组">
+          <button id="baseGroup" aria-pressed="true" title="经典图谱" aria-label="经典图谱"><i data-icon="AudioLines"></i><span>经典图谱</span></button>
+          <button id="mathGroup" aria-pressed="false" title="数学探索" aria-label="数学探索"><b>∑</b><span>数学探索</span></button>
+        </div>
+        <button id="collapse" aria-label="收起模式栏" title="收起模式栏"><i data-icon="PanelLeftClose"></i></button>
+      </div>
+      <nav id="modes" aria-label="图谱模式"></nav>
+      <section id="labNote" hidden>
+        <div><span id="labName"></span><kbd id="labKey"></kbd></div>
+        <p id="labText"></p>
+        <button id="labDemo"><i data-icon="AudioLines"></i><span></span></button>
+        <button id="labHelp">读图说明<i data-icon="CircleHelp"></i></button>
+      </section>
+    </aside>
+    <section id="stage" aria-label="实时图谱">
+      <div id="space">
+        <canvas id="chart" aria-label="3D 声谱图"></canvas>
+        <div class="chart-head">
+          <div class="heading">
+            <h1 id="title">3D 声谱图</h1>
+            <span id="status"><b></b><span>LIVE</span></span>
+          </div>
+          <div class="chart-tools">
+            <button id="colors" class="select" aria-label="配色方案" aria-haspopup="true" aria-expanded="false">
+              <span class="gradient"></span><span id="paletteLabel">极光</span><i data-icon="ChevronDown"></i>
+            </button>
+            <span class="separator"></span>
+            <button id="freeze" class="icon-btn" aria-pressed="false" aria-label="冻结图谱" title="冻结图谱 (F)"><i data-icon="Snowflake"></i></button>
+            <button id="capture" class="icon-btn" aria-label="保存图谱" title="保存图谱为 PNG (S)"><i data-icon="Camera"></i></button>
+            <button id="fullscreen" class="icon-btn" aria-label="全屏" title="全屏 (双击图谱)"><i data-icon="Maximize"></i></button>
+          </div>
+        </div>
+        <div id="hint3d">
+          <i data-icon="Mouse"></i><span class="desktop">拖动旋转 · 滚轮缩放</span><span class="touch">拖动旋转 · 双指缩放</span>
+          <button id="resetCam" aria-label="重置视角" title="重置视角 (R)"><i data-icon="RotateCcw"></i></button>
+        </div>
+        <div id="morphTools" hidden>
+          <div class="morph-hint">
+            <i data-icon="Mouse"></i><span>横拖扭转 · 纵拖开合</span><span>拖动变形</span>
+            <button id="morphReset" title="重置造型和拖动角度 (R)" aria-label="重置造型"><i data-icon="RotateCcw"></i></button>
+          </div>
+          <div class="morph-actions">
+            <button id="morphAuto" aria-pressed="true" title="自动随机变换造型"><i data-icon="Orbit"></i>自动变形</button>
+            <button id="morphShuffle" title="随机换一个造型"><i><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 6h2c6 0 8 12 14 12h2m-4-4 4 4-4 4M3 18h2c2.5 0 4-2 5-3.5M14 9c1-1.5 2.5-3 5-3h2m-4-4 4 4-4 4"/></svg></i>换造型</button>
+          </div>
+        </div>
+        <span id="ace-note" hidden>ACE 教学模拟 · 归一化强度</span>
+        <div id="focusDock" role="group" aria-label="沉浸模式控制">
+          <button id="previousView" title="上一张图谱" aria-label="上一张图谱"><i data-icon="ChevronDown"></i></button>
+          <button id="focusPlay" aria-label="暂停"><i data-icon="Pause"></i></button>
+          <button id="nextView" title="下一张图谱" aria-label="下一张图谱"><i data-icon="ChevronDown"></i></button>
+          <button id="focusSound" aria-label="开启声音"><i data-icon="VolumeX"></i></button>
+        </div>
+        <button id="floatingMic" aria-label="开启麦克风" aria-pressed="false"><i data-icon="Mic"></i></button>
+        <div id="probe" hidden></div>
+      </div>
+      <div id="atomTools" hidden>
+        <div class="compare" role="group" aria-label="试听当前时间窗">
+          <button id="hearRaw" aria-pressed="false" title="暂停输入并试听当前时间窗的原声"><i data-icon="Play"></i>原声</button>
+          <button id="hearAtoms" aria-pressed="false" title="暂停输入并试听同一时间窗的原子重建声"><i data-icon="Play"></i>原子重建</button>
+        </div>
+        <button class="select" id="atomExport" aria-label="导出当前原子语音" aria-haspopup="true" aria-expanded="false">导出<i data-icon="ChevronDown"></i></button>
+        <div class="atomStats"><span id="frameRate"></span><span id="eventRate"></span></div>
+      </div>
+      <div id="toolbar">
+        <div id="quick"></div>
+        <div class="readouts">
+          <div class="metric"><span id="peakLabel">峰值频率</span><strong id="peak">—</strong><small>Hz</small></div>
+          <span class="separator"></span>
+          <div class="metric"><span>电平</span><canvas width="196" height="24" id="meter"></canvas><strong id="rms">—</strong><small>dBFS</small></div>
+        </div>
+      </div>
+    </section>
+    <section id="player" aria-label="播放器">
+      <button id="clip" aria-label="选择音频" aria-haspopup="true" aria-expanded="false">
+        <canvas width="136" height="136" id="cover"></canvas>
+        <span class="clip-info"><span class="clip-name"><strong id="name">Aurora Drift</strong><i data-icon="ChevronDown"></i></span><small id="meta">48 kHz · 立体声</small></span>
+      </button>
+      <div class="transport">
+        <button id="prev" class="skip icon-btn" aria-label="上一个音频" title="上一个音频"><i data-icon="SkipBack"></i></button>
+        <button id="play" aria-label="暂停" title="暂停 (空格)"><i data-icon="Pause"></i></button>
+        <button id="next" class="skip icon-btn" aria-label="下一个音频" title="下一个音频"><i data-icon="SkipForward"></i></button>
+      </div>
+      <div class="timeline">
+        <span id="now">00:00</span>
+        <div id="scrubber">
+          <canvas id="overview"></canvas>
+          <input type="range" id="seek" aria-label="播放进度" min="0" max="1" step="any" value="0">
+          <div id="seekPreview" hidden></div>
+        </div>
+        <span id="duration">00:32</span>
+      </div>
+      <div class="player-tail">
+        <button id="loop" class="icon-btn" aria-pressed="true" aria-label="循环播放" title="循环播放"><i data-icon="Repeat"></i></button>
+        <span class="separator"></span>
+        <div id="sound">
+          <button id="mute" class="icon-btn" aria-label="开启声音" title="开启声音 (M)"><i data-icon="VolumeX"></i></button>
+          <input class="slider" id="volume" type="range" min="0" max="100" value="0" aria-label="音量">
+        </div>
+        <button id="stopMic" hidden><i data-icon="CircleStop"></i>结束采集</button>
+      </div>
+    </section>
+  </main>
+  <div id="menu" role="menu" hidden></div>
+  <div id="toast" role="status" hidden></div>
+  <div id="drop" hidden><i data-icon="FolderUp"></i>松开以载入音频</div>
+  <dialog id="options">
+    <div class="dialog-title"><i data-icon="SlidersHorizontal"></i><h2>参数设置</h2><button class="close icon-btn" aria-label="关闭"><i data-icon="X"></i></button></div>
+    <div id="allSettings"></div>
+    <footer><button id="defaults"><i data-icon="RotateCcw"></i>恢复默认</button><button class="close done">完成</button></footer>
+  </dialog>
+  <dialog id="manual">
+    <div class="dialog-title"><i data-icon="CircleHelp"></i><h2>使用说明</h2><button class="close icon-btn" aria-label="关闭"><i data-icon="X"></i></button></div>
+    <div class="copy">
+      <p>从演示音频开始，点扬声器开启声音。点击曲名切换示例，也可以拖入本地音频。所有分析都在浏览器内完成。</p>
+      <h3>触控与沉浸模式</h3>
+      <p>左右滑动切换图谱。立体图和幻变星环请从图内最下方横滑，中间区域可自由拖动。双击图谱进入或退出沉浸模式，轻点可唤回控制按钮。右下角的麦克风可随时开始或停止采集。</p>
+      <p id="webHelp" hidden>在浏览器菜单中选择安装应用或添加到主屏幕。首次连接时请等到「离线可用」提示出现。桌面图标只保存应用和演示音频，个人录音和导入文件不会写入离线缓存。</p>
+      <button id="installApp" class="select" hidden>安装 n³ SoundGram</button>
+      <p>选择麦克风并授权即可实时分析。采集时关闭回放以免啸叫，暂停采集或切换音源会释放麦克风。若浏览器限制访问，请使用 HTTPS 或 localhost 打开。</p>
+      <h3>读图</h3>
+      <p>3D 声谱的横轴是频率，纵向高度是幅度，远处是过去的声音。拖动旋转，滚轮或双指缩放。其他图谱可用指针或触摸读取数据。雪花键会冻结当前画面，声音继续播放。</p>
+      <p>流光声谱沿纵轴从低到高排列频率。最新声音从左侧进入，向右逐渐淡出。越强的声音越亮、越向外凸起。拖动改变视角，按 R 恢复。</p>
+      <p>2D 声谱以颜色显示短时傅里叶变换（STFT）的幅度。梅尔图对功率谱进行三角滤波。色度图将谱峰按八度折叠到 12 个音级。相位图用左右声道的和与差观察立体声宽度。</p>
+      <p>星环频谱把低频放在左侧，高频放在右侧。环线随频谱强度向外扩张，余辉保留最近的变化。ERB 刻度会为低频留出更多空间。</p>
+      <h3>幻变星环</h3>
+      <p>按 V 打开。拖动频段滑块或输入两端的 Hz 数值，默认 100 Hz–12 kHz。环形、峰值和电平跟随所选频段，播放声音保持原样。初始时上下半环都从左侧低频延伸到右侧高频，悬停可读取当前层的频率和幅度。</p>
+      <p>横向拖动扭转环线，纵向拖动收拢或展开花瓣，按 R 重置造型。「自动变形」定期随机变换轮廓，关闭可保留当前造型，声音仍会驱动环线。「换造型」可立即随机切换。变形间隔、频率刻度和余辉时长可在参数设置中调整。</p>
+      <h3 id="labIntro">数学探索</h3>
+      <p>点击曲名可选择「谐波滑音」或「杜芬振子」。两段测试音均为 8 秒。滑音在第 4 秒移除基频分量，只留下第 2 至第 5 次谐波。杜芬振子在第 4 秒增大周期外力，播放的是振子的速度信号。</p>
+      <p><b>W · 小波声谱</b>　复 Morlet 小波的频率越低，分析窗越长。增加周期数会让相邻的稳态频率更易区分，短促的瞬态也会在时间轴上变宽。颜色对应按中心频率纯音校准的幅度。</p>
+      <p><b>T · 重分配谱</b>　利用窗函数导数和时间加权窗估算能量的时间与频率位置。亮线显示重新归集的能量，单位为相对 dB。成分重叠或噪声较强时会出现散点。两张图的右边缘都表示最新完成分析的时刻，跟实时输入有少量延迟。</p>
+      <p><b>Y · 基频轨迹</b>　YIN 估算单声部基频。底色越亮表示对应周期的重复程度越高。白线为通过阈值的基频，空白处表示没有可靠估计。降低阈值可减少误检。多个声部同时出现时请谨慎读数。</p>
+      <p><b>D · 延迟相图</b>　坐标取同一个声音在当前、延迟 τ、延迟 2τ 的振幅。颜色从较早的点过渡到最新的点。拖动旋转，滚轮缩放，按 R 复位。用 1 kHz 纯音对比 0.25 ms 和 1 ms 延迟。</p>
+      <p><b>C · 递归图</b>　两轴均为时间。比较两个时刻的延迟向量，归一化距离不超过 ε 时判为递归。RR 是排除主对角线后的递归点占比，DET 是其中组成至少 3 个连续斜向点的比例。距离模式下阈值之外的点显示为暗色。静音或数据不足时不计算指标。</p>
+      <p>这些图用于观察形状与重复结构，不能单独证明信号具有混沌行为。按 F 冻结后切换视图，可比较同一时刻。</p>
+      <h3>ACE 电极图</h3>
+      <p>图上方是 E22（低频），下方是 E1（高频）。16 kHz 信号经过预加重与 128 点 Hann 窗分析，合并为 22 个频带。每周期选取最强的 N 个频带，对包络做对数压缩后，按 E1 到 E22 的顺序错时呈现。缩短时长可分辨单次脉冲。</p>
+      <p>电极图仅用于教学，0–1 表示模拟的相对强度，不提供临床电流值或设备编程参数。电平为混合单声道的数字 RMS，音量只影响监听。</p>
+      <h3>原子语音 · ASM 演示</h3>
+      <p>按 A 打开。每个光点对应一个带高斯包络的短音。位置表示时间和载频，亮度表示带内包络强度。每帧从 32 带中选出最强的 N 带。标称原子率除以 N 得到每秒分析帧数，静音或低于阈值的事件会省略。原子宽度 σ 可在参数设置中调整。</p>
+      <p>导入说话录音或对麦克风说一句话，点击「原声」或「原子重建」暂停输入并有声试听同一时间窗。底部播放键恢复输入。导出可保存当前窗的重建 WAV 和原子事件 CSV。这里只演示分带、稀疏采样与 Gabor 合成，参数未按论文实验逐项复现。</p>
+      <h3>快捷键</h3>
+      <div class="shortcuts"><kbd>空格</kbd>播放 / 暂停<kbd>1–9, 0</kbd>切换图谱<kbd>M</kbd>静音开关<kbd>F</kbd>冻结图谱<kbd>S</kbd>保存图谱<kbd>R</kbd>重置视角<kbd>← →</kbd>前后 5 秒<kbd>Esc</kbd>退出全屏</div>
+    </div>
+  </dialog>
+  <noscript>请启用 JavaScript 以运行 n³ SoundGram。</noscript>
+</body>
+</html>
