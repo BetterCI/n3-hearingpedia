@@ -2206,10 +2206,33 @@ class SonicStage {
     };
     next();
   }
-  on('scramble',()=>{if(ready())moves(cube.scramble(blind?3:6),0,'shuffle');});
-  on('undo',()=>{if(ready()&&cube.history.length)moves([Sonic.inverse(cube.history.at(-1))],0,'undo');});
-  on('restore',()=>{if(ready())moves([...cube.history].reverse().map(Sonic.inverse),0,'restore');});
-  on('scatter',()=>{
+  // A tap immediately after a twist can deliver pointerup without a click.
+  // Commit it here and ignore only the duplicate touch-generated click.
+  function cubeButton(id,action){
+    const button=$(id);
+    let start=null,lastTouch=-Infinity;
+    button.addEventListener('pointerdown',e=>{
+      if(e.pointerType==='touch'&&e.isPrimary&&!button.disabled)
+        start={id:e.pointerId,x:e.clientX,y:e.clientY};
+    });
+    button.addEventListener('pointercancel',()=>{start=null;});
+    button.addEventListener('pointerup',e=>{
+      if(!start||start.id!==e.pointerId)return;
+      const p=start;start=null;
+      lastTouch=performance.now();
+      if(button.disabled||Math.hypot(p.x-e.clientX,p.y-e.clientY)>14)return;
+      if(button.contains(document.elementFromPoint(e.clientX,e.clientY)))action();
+    });
+    button.onclick=e=>{
+      if(e.detail>0&&performance.now()-lastTouch<650&&
+         (e.pointerType!=='mouse'||e.sourceCapabilities?.firesTouchEvents))return;
+      action();
+    };
+  }
+  cubeButton('scramble',()=>{if(ready())moves(cube.scramble(blind?3:6),0,'shuffle');});
+  cubeButton('undo',()=>{if(ready()&&cube.history.length)moves([Sonic.inverse(cube.history.at(-1))],0,'undo');});
+  cubeButton('restore',()=>{if(ready())moves([...cube.history].reverse().map(Sonic.inverse),0,'restore');});
+  cubeButton('scatter',()=>{
     if(!ready())return;
     stage.cloud=!stage.cloud;stage.hover=-1;stage.cloudPoints=null;controls();
   });

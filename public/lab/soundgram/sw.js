@@ -2,7 +2,7 @@
 'use strict';
 const root = self.registration.scope;
 const prefix = 'n3-soundgram:' + root + ':';
-const version = prefix + 'ba62d9f5da140b0c';
+const version = prefix + '91a6998d08cb3b47';
 const files = [
   './', './style.css', './manifest.webmanifest', './assets/icons.js', './assets/logo.svg',
   './assets/icon-180.png', './assets/icon-192.png', './assets/icon-512.png',
