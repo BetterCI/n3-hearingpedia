@@ -44,14 +44,14 @@ export const worlds: World[] = [
     name: ['听见与听清', 'Living with Hearing Loss'],
     question: ['把声音放大，丢失的辅音就回来了吗？', 'Can more volume bring the consonants back?'],
     answer: [
-      '先做能量匹配，再单独打开频谱展宽。相同能量下，频率相近的成分仍可能更难区分。',
-      'Match energy and toggle spectral smearing alone. Equal energy can still leave adjacent components harder to distinguish.',
+      '复制听损条件，匹配能量，只改变一路的频谱展宽。能量相同时，频率相近的成分仍可能更难区分。',
+      'Duplicate the loss condition, match energy and change smearing in one copy. Nearby components may still be harder to distinguish.',
     ],
     scene: 'class',
     model: 'loss',
     concepts: ['hearing-loss', 'noise-induced-hearing-loss', 'frequency-resolution'],
     lab: 'virtual-audiometry',
-    refs: ['moore', 'baer', 'msbg'],
+    refs: ['audiometry', 'symbols', 'notch', 'moore', 'baer', 'msbg'],
   },
   {
     id: 'tech',
@@ -65,7 +65,7 @@ export const worlds: World[] = [
     model: 'noise',
     concepts: ['cochlear-implant', 'get-vocoder', 'hearing-aid', 'basilar-membrane'],
     lab: 'vocoder',
-    refs: ['shannon', 'get', 'code'],
+    refs: ['shannon', 'get', 'code', 'ciLimits', 'hearingAids'],
   },
   {
     id: 'space',
@@ -329,8 +329,8 @@ export const species: [string, Pair, number, number, Pair][] = [
     64,
     23000,
     [
-      '耳廓塑造频谱，双耳比较到达时间和声级。试着转头。',
-      'Pinnae shape spectra. Both ears compare timing and level. Turn your head.',
+      '此处采用 LSU 比较表的近似范围，边界随测试声级与判据变化。双耳可比较到达时间和声级。',
+      'This LSU comparison range depends on level and criterion. Two ears provide timing and level cues.',
     ],
   ],
   [
@@ -409,8 +409,8 @@ export const species: [string, Pair, number, number, Pair][] = [
     200,
     12000,
     [
-      '面盘与不对称耳孔有助于定位。试着转头寻找叶下动静。',
-      'The facial ruff and asymmetric ears support localization. Turn toward the rustle.',
+      '频段取自 LSU 对鸮类的概括。Krumm 等对仓鸮实测了 0.5–12 kHz 的若干频点。面盘与不对称耳孔有助于定位。',
+      'LSU gives a general owl range. Krumm et al. tested barn owls at selected frequencies from 0.5 to 12 kHz. The facial ruff and asymmetric ears aid localization.',
     ],
   ],
   [
@@ -444,6 +444,8 @@ export const species: [string, Pair, number, number, Pair][] = [
     ],
   ],
 ];
+// These studies report a stimulus range, not lower and upper limits of hearing.
+export const testSpanOnly = (id: string) => id === 'dolphin' || id === 'cricket';
 export const carriers = ['sine', 'noise', 'pulse', 'get', 'gen'];
 export const models: Record<string, Pair> = {
   raw: ['原声', 'Original'],
@@ -463,7 +465,7 @@ export const models: Record<string, Pair> = {
   get: ['GET 教学版', 'GET study'],
   gen: ['GEN 教学版', 'GEN study'],
   bimodal: ['双模 · 左 CI', 'Bimodal · left CI'],
-  bilateral: ['双侧 CI', 'Bilateral CI'],
+  bilateral: ['双侧 CI · 噪声声码', 'Bilateral CI · noise vocoder'],
   sonify: ['数据声化', 'Sonification'],
   extract: ['目标分轨增强', 'Target stem boost'],
   custom: ['设计一双耳朵', 'Build Your Own Ears'],

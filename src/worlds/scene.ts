@@ -114,21 +114,40 @@ export function nature(id: string, seed = 71) {
   }
   return level(y, 0.07);
 }
+// A faster readout shifts high frequencies above Nyquist. Filter the speech
+// first, keeping the original samples for normal or slower playback.
+function beforeSpeedup(x: Float32Array, rate: number) {
+  if (rate <= 1) return x;
+  const half = 32, edge = 0.46 / rate;
+  const taps = Array.from({ length: 2 * half + 1 }, (_, j) => {
+    const k = j - half;
+    const sinc = k ? Math.sin(2 * Math.PI * edge * k) / (Math.PI * k) : 2 * edge;
+    return sinc * (0.5 + 0.5 * Math.cos(Math.PI * k / half));
+  });
+  const sum = taps.reduce((a, b) => a + b);
+  return x.map((_, i) => {
+    let v = 0;
+    for (let j = 0; j < taps.length; j++) v += taps[j] * (x[i + j - half] || 0);
+    return v / sum;
+  });
+}
 export function stems(p: Plan, media: Inputs) {
   if (media.local) return [media.local];
   const s = getScene(p.scene);
   return s.tracks.map((id, i) => {
     if (!s.speech || i > 2) return nature(id, 42 + i);
-    const x = media.voices[(p.take + i) % 3];
     const rate = p.speed * (i === p.target ? 1 : p.voices === 1 ? 0.85 : p.voices === 2 ? 1.14 : 1);
-    const off = fs * (i === p.target ? 0.32 : 0.1 + 0.18 * i);
+    const x = beforeSpeedup(media.voices[(p.take + i) % 3], rate);
+    const off = Math.round(fs * (i === p.target ? 0.32 : 0.1 + 0.18 * i));
+    // Preserve at least one complete sentence (including late keywords) at slow rates.
+    const period = Math.max(Math.round(length * 0.52), Math.ceil(x.length / rate) + Math.round(0.12 * fs));
     const y = signal(length, (j) => {
-      const q = ((j - off + length) % length) * rate;
-      const v = q < length * 0.52 * rate ? q : q - length * 0.52 * rate;
+      if (j < off) return 0;
+      const v = ((j - off) % period) * rate;
       const k = Math.floor(v);
       return (
         ((x[k] || 0) * (1 - (v - k)) + (x[k + 1] || 0) * (v - k)) *
-        gate(v / fs, Math.min(x.length / fs, 3 * rate), 0.015)
+        gate(v / fs, x.length / fs, 0.015)
       );
     });
     return level(y, 0.07);
@@ -219,7 +238,7 @@ export function mix(stems: Float32Array[], p: Plan, model: string) {
   const weights = stems.map((_, i) => {
     const t = p.tracks[i];
     if (t.mute || (p.solo >= 0 && p.solo !== i)) return 0;
-    if (s.speech && i !== target && i < 3 && !others.includes(i) && p.solo < 0) return 0;
+    if (s.speech && target < 3 && i !== target && i < 3 && !others.includes(i) && p.solo < 0) return 0;
     return t.vol / 100;
   });
   const competing = signal(stems[0].length, () => 0);

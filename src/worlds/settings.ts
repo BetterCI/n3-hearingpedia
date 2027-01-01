@@ -17,7 +17,8 @@ export function profile(i: number) {
     left: [...presets[i]],
     right: [...(i === 8 ? [0, 0, 0, 0, 0, 0] : i === 9 ? presets[1] : presets[i])],
     recruit: i > 0,
-    smear: i === 0 ? 0 : 2,
+    // Smearing is a bilateral control. Keep the reference ear intact for unilateral loss.
+    smear: i === 0 || i === 8 ? 0 : 2,
     blur: 0,
   };
 }

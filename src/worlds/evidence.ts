@@ -37,6 +37,23 @@ export const references: Record<string, [string, string]> = {
     'Ginzburg et al. (2025). Development of auditory cognition in 5- to 10-year-old children: Focus on speech-in-babble-noise perception.',
     '10.1111/cdev.14178',
   ],
+  audiometry: [
+    'ASHA (2005). Guidelines for Manual Pure-Tone Threshold Audiometry.',
+    'https://www.asha.org/policy/GL2005-00014/',
+  ],
+  symbols: ['ASHA (1990). Audiometric Symbols.', 'https://www.asha.org/policy/GL1990-00006/'],
+  notch: [
+    'The Significance of Audiometric Notching in Individuals With a History of Noise Exposure: A Systematic Review.',
+    'https://pubmed.ncbi.nlm.nih.gov/33908409/',
+  ],
+  ciLimits: [
+    'Svirsky et al. (2021). Valid Acoustic Models of Cochlear Implants: One Size Does Not Fit All.',
+    '10.1097/MAO.0000000000003373',
+  ],
+  hearingAids: [
+    'ASHA · Hearing Aids for Adults · Verification',
+    'https://www.asha.org/practice-portal/professional-issues/hearing-aids-for-adults/',
+  ],
   moore: [
     'Moore & Glasberg (1993). Simulation of the effects of loudness recruitment and threshold elevation on the intelligibility of speech in quiet and in a background of speech.',
     '10.1121/1.407478',

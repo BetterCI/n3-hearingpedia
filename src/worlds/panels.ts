@@ -1,7 +1,8 @@
-import { models, carriers, species, getScene, sounds, type World, type Pair } from './catalog.ts';
+import { models, carriers, species, testSpanOnly, getScene, sounds, routes, type World, type Pair } from './catalog.ts';
 import { distribution, phenomena, mapping } from './models.ts';
 import { path } from './scene.ts';
 import { references } from './evidence.ts';
+import { ageChart, lossChart } from './plots.ts';
 import { ranges, hz, type Plan } from './settings.ts';
 export let lang = document.documentElement.lang === 'en' ? 1 : 0;
 export const t = (zh: string, en: string) => (lang ? en : zh);
@@ -23,8 +24,8 @@ export const action = (id: string, text: string, selected = false) =>
 export const group = (...x: string[]) => '<div class="line">' + x.join('') + '</div>';
 const params = (...x: string[]) => '<div class="parameters">' + x.join('') + '</div>';
 const para = (text: string) => '<p>' + text + '</p>';
-const graph = (id: string, label: string) =>
-  '<figure><canvas class="graph" width="740" height="410" id="' +
+const graph = (id: string, label: string, size = { width: 740, height: 410 }) =>
+  '<figure><canvas class="graph" width="' + size.width + '" height="' + size.height + '" id="' +
   id +
   '" aria-label="' +
   label +
@@ -112,7 +113,7 @@ export function condition(p: Plan, w: World, tab: string, local: boolean, editEa
     group(...ids.map((id) => action('model:' + id, bi(models[id]), id === m)));
   const controls = () =>
     group(
-      check('one', t('仅左耳', 'Left only'), p.one),
+      check('one', t('所有条件仅左声道', 'Left only in all conditions'), p.one),
       check('lock', t('固定朝前', 'Face forward'), p.lock),
     );
   const echo = () =>
@@ -162,13 +163,15 @@ export function condition(p: Plan, w: World, tab: string, local: boolean, editEa
       '<div id="readout" class="readout"></div></div></div>' +
       para(
         t(
-          '高频头影与仰角相关的高频衰减是简化线索。这里没有个人耳廓陷波或实测 HRTF。海洋采用水中声速，其余采用空气声速。',
-          'Head shadow and elevation shading are simplified. No personal pinna notches or measured HRTF. Ocean uses water sound speed, other scenes use air.',
+          '下方参数为目标直达声的几何估计。向右为正，正 ITD 表示左耳较晚，正 ILD 表示右耳高频增益较大。头影和仰角仅作示意，未使用实测 HRTF。海洋采用水中声速，其余采用空气声速。',
+          'Target geometry only. Positive azimuth is right, positive ITD means left later and positive ILD means greater high-frequency gain on the right. Head shadow and elevation are approximate, without measured HRTFs. Ocean uses water sound speed, other scenes use air.',
         ),
       )
     );
   }
-  if (tab === 'science')
+  if (tab === 'science') {
+    const refs = routes.filter((r) => r.model !== 'raw' && p.slots.includes(r.model) && r.path.startsWith('model/'))
+      .flatMap((r) => r.w.refs);
     return (
       '<div class="science">' +
       para(
@@ -192,24 +195,25 @@ export function condition(p: Plan, w: World, tab: string, local: boolean, editEa
       ) +
       para(
         t(
-          '图表显示左耳，另列右耳波形。输出电平包括比较缩放，不含监听音量。听力图不能预测全部超阈能力。',
-          'Plots use the left ear plus a right waveform. Output includes comparison scaling before monitor volume. An audiogram cannot predict all supra-threshold abilities.',
+          '源端信噪比按空间与设备处理前的整段目标和其他轨道之和计算，增益受限时可能偏离设定值，无目标或干扰时不定义。图表以左声道为主，另列右声道波形。输出包含比较缩放，不含监听音量。dBFS 不能直接换算为耳旁声压或听阈。',
+          'Source SNR uses whole-clip RMS of the target versus all other stems combined before spatial and device processing. Gain limits may change the result. Both signals are required. Plots use the left channel plus a right waveform. Output includes comparison scaling before monitor volume. dBFS cannot establish ear SPL or hearing thresholds.',
         ),
       ) +
       group(
         action('config', t('下载参数 JSON', 'Download settings JSON')),
         action('share', t('分享设置', 'Share setup')),
       ) +
-      sourceList([...new Set([...w.refs, 'space', 'room', 'speech', 'safety'])]) +
+      sourceList([...new Set([...w.refs, ...refs, 'space', 'room', 'speech', 'safety'])]) +
       '</div>'
     );
+  }
   if (m === 'custom') {
     return (
       modelList(['custom', 'raw']) +
       para(
         t(
-          '假想听觉系统。窄频带的冲激响应会拉长。超出 8 kHz 的输入信息无法恢复，上限达到 32 kHz 时另加映射探针。',
-          'Hypothetical ears. Narrow filters ring longer. Input above 8 kHz cannot be recovered. A ceiling of 32 kHz or more adds a mapped probe.',
+          '假想听觉系统。窄频带的冲激响应会拉长。分析上沿最多为 7.3 kHz，无法恢复 8 kHz 以上的输入。设定上限达到 32 kHz 时另加映射探针。',
+          'Hypothetical ears. Narrow filters ring longer. The analysis edge is capped at 7.3 kHz. Input above 8 kHz cannot be recovered. A setting of 32 kHz or more adds a mapped probe.',
         ),
       ) +
       params(
@@ -226,7 +230,6 @@ export function condition(p: Plan, w: World, tab: string, local: boolean, editEa
     );
   }
   if ((w.id === 'animal' && ['raw', ...species.map((v) => v[0])].includes(m)) || a) {
-    const item = a || species[0];
     return (
       '<div class="faces">' +
       species
@@ -235,7 +238,7 @@ export function condition(p: Plan, w: World, tab: string, local: boolean, editEa
             '<button data-go="model:' +
             id +
             '" class="' +
-            (item[0] === id ? 'selected' : '') +
+            (m === id ? 'selected' : '') +
             '"><i style="background-position:' +
             ((i % 4) * 100) / 3 +
             '% ' +
@@ -246,12 +249,13 @@ export function condition(p: Plan, w: World, tab: string, local: boolean, editEa
         )
         .join('') +
       '</div>' +
-      para('<strong>' + bi(item[1]) + ' · ' + item[2] + '–' + item[3] + ' Hz</strong>　' + bi(item[4])) +
+      (a ? para('<strong>' + bi(a[1]) + ' · ' + (testSpanOnly(m) ? t('测试跨度 ', 'Test span ') : t('约 ', 'Approx. ')) + a[2] + '–' + a[3] + ' Hz</strong>　' + bi(a[4])) : '') +
       para(
-        t(
-          '比较表给出约略频段，各研究的判据不同。试听只筛选 0–8 kHz 内的场景线索，部分物种另加合成探针。没有重建动物主观听觉。',
-          'Ranges are approximate and criteria differ. Listen for selected scene cues below 8 kHz plus synthetic probes in some species. These do not reproduce animal perception.',
-        ),
+        testSpanOnly(m)
+          ? t('测试跨度不能代表听域。此处保留原声作参照，另加合成探针。空间线索沿用场景模型，不代表动物的听感。',
+              'The tested span does not define hearing limits. The original scene is retained as context for a synthetic probe. Spatial cues use the shared scene model.')
+          : t('各研究判据不同。物种示例只筛选 8 kHz 以下的场景线索，部分另加合成探针。共用场景空间模型，未重建动物的定位能力或听感。',
+              'Criteria differ. Examples filter scene cues below 8 kHz and may add a synthetic probe. Shared spatial cues cannot reproduce animal localization or perception.'),
       ) +
       (['bat', 'beluga', 'dolphin'].includes(m) ? echo() : '') +
       '<div id="readout" class="readout"></div>' +
@@ -260,9 +264,9 @@ export function condition(p: Plan, w: World, tab: string, local: boolean, editEa
       '</summary>' +
       species
         .map(
-          ([, name, lo, hi]) =>
+          ([id, name, lo, hi]) =>
             '<div class="spanbar"><span>' +
-            bi(name) +
+            bi(name) + (testSpanOnly(id) ? ' *' : '') +
             '</span><div><i style="margin-left:' +
             Math.log10(lo / 10) * 22 +
             '%;width:' +
@@ -276,8 +280,8 @@ export function condition(p: Plan, w: World, tab: string, local: boolean, editEa
         .join('') +
       para(
         t(
-          '横轴为对数频率。宽吻海豚与蟋蟀显示实验测试跨度。下图单列虎鲸 Yaka 水下 ABR，不能与空气中 20 μPa 参考或行为阈直接比较。',
-          'Log frequency. Bottlenose dolphin and cricket show tested spans. Below, Yaka the killer whale, underwater ABR. Do not compare with airborne 20 μPa reference or behavioral thresholds.',
+          '横轴为对数频率。* 仅表示实验测试跨度。下图单列虎鲸 Yaka 水下 ABR 阈值（参考 1 μPa），不能与空气中的声压级（参考 20 μPa）或行为阈直接比较。',
+          'Log frequency. * Tested span only. Yaka the killer whale’s underwater ABR thresholds (re 1 μPa) cannot be compared directly with airborne SPL (re 20 μPa) or behavioral thresholds.',
         ),
       ) +
       '<div class="plots">' +
@@ -285,7 +289,12 @@ export function condition(p: Plan, w: World, tab: string, local: boolean, editEa
       '</div></details>'
     );
   }
-  if (m === 'age' || (w.id === 'life' && m === 'raw')) {
+  if (m === 'raw' && ['life', 'loss', 'beyond'].includes(w.id)) {
+    const index = p.slots.indexOf(w.model);
+    return para(t('当前为原声，未应用下列模型。请选择模型后再调整参数。', 'Original is active. Choose the model below to edit its parameters.')) +
+      (index < 0 ? modelList([w.model]) : action('lane:' + index, letter(index) + ' · ' + bi(models[w.model])));
+  }
+  if (m === 'age') {
     const d = distribution(p);
     return (
       modelList(['age', 'raw']) +
@@ -297,11 +306,11 @@ export function condition(p: Plan, w: World, tab: string, local: boolean, editEa
       '<div id="readout" class="readout"></div>' +
       (d
         ? '<div class="plots">' +
-          graph('agePlot', 'P25 ○ · P50 × · P75 ○ / dB HL') +
+          graph('agePlot', t('P25 虚线 · P50 实线 · P75 点线 · 加粗为所选分位数', 'P25 dashed · P50 solid · P75 dotted · selected line in bold'), ageChart) +
           para(
             t(
-              '美国未筛查群体，各频率取双耳较好阈值。四分位间距代表群体差异，不预测个人。只将所选阈值用于分频衰减，未模拟认知、时域或双耳老化。',
-              'Unscreened US population, better threshold at each frequency. Quartiles indicate group variation. Applies band attenuation only. Cognition, timing and binaural aging are not modeled.',
+              '美国未经听力筛选的成人样本。每个频率取两耳较好的阈值，再按年龄组统计。P75 的阈值高于 P25，表示检测声音需要更高的听力级。两耳沿用同一组分频衰减，不能预测个人听力或随年龄的变化。',
+              'Unscreened US adults. The better threshold at each frequency enters the group distribution. P75 needs a higher level for detection than P25. Both channels use the same attenuation curve. These data cannot predict individual hearing or its progression.',
             ),
           ) +
           '</div>'
@@ -314,33 +323,37 @@ export function condition(p: Plan, w: World, tab: string, local: boolean, editEa
       para('Humes 2023 · NHANES · PTminLR · A1 / A2 · CC BY-NC 4.0')
     );
   }
-  if (m === 'loss' || (w.id === 'loss' && m === 'raw')) {
+  if (m === 'loss') {
     const choices = lang
       ? [
-          'Conductive',
-          'Mild SN',
-          'Moderate SN',
-          'Severe SN',
+          'Attenuation only',
+          'Slope 20–40 dB HL',
+          'Slope 35–60 dB HL',
+          'Slope 65–80 dB HL',
           'Steep high',
           'Low',
           'Flat',
-          'Noise notch',
-          'Unilateral',
+          '4 kHz notch',
+          'Left loss only',
           'Asymmetric',
         ]
       : [
-          '传导性',
-          '轻度感音',
-          '中度感音',
-          '重度感音',
+          '仅衰减',
+          '斜降 20–40 dB HL',
+          '斜降 35–60 dB HL',
+          '斜降 65–80 dB HL',
           '高频陡降',
           '低频损失',
           '平坦型',
-          '噪声切迹',
-          '单侧',
+          '4 kHz 切迹',
+          '单侧 · 左耳',
           '不对称',
         ];
     return (
+      para(t(
+        '虚构气导听阈，仅供教学。dB HL 不是播放声压。单凭气导曲线或切迹无法判断听损类型或病因，临床评估还需结合病史、骨导和必要的掩蔽检查。',
+        'Fictional air-conduction thresholds for teaching. dB HL does not set playback SPL. Air thresholds or a notch alone cannot establish type or cause. Clinical assessment also uses case history, bone conduction and masking when indicated.',
+      )) +
       group(...choices.map((v, i) => action('preset:' + i, v))) +
       group(
         action('ear:0', t('编辑左耳 ×', 'Left ×'), editEar === 0),
@@ -349,7 +362,7 @@ export function condition(p: Plan, w: World, tab: string, local: boolean, editEa
         check('recruit', t('重振近似', 'Recruitment'), p.recruit),
       ) +
       '<div class="plots">' +
-      graph('audioPlot', t('拖动曲线或用滑块 · 右 ○ 左 ×', 'Drag or use sliders · Right ○ Left ×')) +
+      graph('audioPlot', t('右 ○ 左 × · 未掩蔽气导符号示意，拖动所选耳或用滑块', 'Right ○ Left × · unmasked air symbols for illustration. Drag or use sliders.'), lossChart) +
       params(
         ...hz.map((v, i) =>
           slider('hl' + i, v + ' Hz', p[editEar ? 'right' : 'left'][i], 'dB HL', [-10, 100, 5]),
@@ -359,13 +372,13 @@ export function condition(p: Plan, w: World, tab: string, local: boolean, editEa
       params(b('smear', '频谱展宽', 'Spectral smearing'), b('blur', '包络平滑', 'Envelope smoothing', 'ms')) +
       para(
         t(
-          '虚构气导示例，不能诊断。频谱展宽用来示意选择性下降。重振依赖衰减，其他因素可独立调整。',
-          'Fictional air thresholds. No diagnosis. Smearing illustrates reduced selectivity. Recruitment needs attenuation. Other effects are independent.',
+          '“仅衰减”简化示意传导衰减。重振近似依赖衰减。展宽和平滑对两耳同时生效，独立于听阈。展宽示意频率选择性下降。',
+          'Attenuation alone illustrates a conductive component. Recruitment requires attenuation. Smearing and smoothing affect both ears independently of thresholds. Smearing illustrates reduced frequency selectivity.',
         ),
       )
     );
   }
-  if (m === 'sonify' || (w.id === 'beyond' && m === 'raw'))
+  if (m === 'sonify')
     return (
       modelList(['sonify', 'raw']) +
       group(
@@ -383,8 +396,8 @@ export function condition(p: Plan, w: World, tab: string, local: boolean, editEa
       '<div id="readout" class="readout"></div>' +
       para(
         t(
-          '所有源频率均为合成算例。振动和电磁变化是数据声化，不代表真空传声或野外录音。A 路场景仅作环境参照。',
-          'All source frequencies are synthetic examples. Vibration and EM changes are data sonification, not sound in vacuum or field recordings. A is environmental context.',
+          '所有源频率均为合成算例。振动和电磁变化是数据声化，不代表真空传声或野外录音。原声条件仅作环境参照。为便于听辨，部分脉冲间隔设有下限。',
+          'All sources are synthetic. Vibration and EM changes are sonified data, not sound in vacuum or field recordings. Original provides environmental context. Some pulse intervals have a minimum for clarity.',
         ),
       )
     );
@@ -436,8 +449,8 @@ export function condition(p: Plan, w: World, tab: string, local: boolean, editEa
       group(choose('take', t('录音组合', 'Voice mix'), pairs, p.take)) +
       params(
         b('talkers', '竞争语音数', 'Competing voices'),
-        b('snr', '源端目标 / 干扰', 'Source SNR', 'dB'),
-        b('separation', '角间隔', 'Separation', '°'),
+        b('snr', '源端信噪比设定', 'Requested source SNR', 'dB'),
+        b('separation', '重排方位 · A 正前，B/C 左右各', 'Reposition A front, B/C either side', '°'),
         b('speed', '语速与音高', 'Speed and pitch', '×'),
         b('decay', '混响', 'RT60', 's'),
       ) +
@@ -454,8 +467,8 @@ export function condition(p: Plan, w: World, tab: string, local: boolean, editEa
       controls() +
       para(
         t(
-          '选择图中 A、B 或 C。语速调整同时改变音高。男女声按 FLEURS 标注，与图中人物无关。文本辅助没有口型。分离方位可改变双耳线索，竞争语音还会争夺注意。',
-          'Choose A, B or C. Rate changes pitch. F/M from FLEURS, independent of the photo. Text only, no lip cues. Separation changes binaural cues while other words compete for attention.',
+          '选择 A、B 或 C。干扰含其余开启的语音和环境轨，源端信噪比不等于耳旁信噪比。语速调整同时改变音高。男女声按 FLEURS 标注，与图中人物无关。重复听同一句可能影响表现。',
+          'Choose A, B or C. Interference includes active competing voices and ambience. Source SNR may differ from ear-level SNR. Speed changes pitch. F/M labels come from FLEURS, independent of the image. Repetition can affect performance.',
         ),
       )
     );
@@ -478,24 +491,24 @@ export function condition(p: Plan, w: World, tab: string, local: boolean, editEa
     (carriers.includes(m) || ['bimodal', 'bilateral'].includes(m)
       ? params(
           b('channels', '通道', 'Bands'),
-          slider('peaks', t('选峰数', 'Maxima'), p.peaks, '', [1, p.channels, 1]),
-          b('cut', '包络截止', 'Envelope cutoff', 'Hz'),
+          slider('peaks', t('选峰上限', 'Maxima limit'), p.peaks, '', [1, p.channels, 1]),
+          b('cut', '包络低通 · 每级标称', 'Envelope LP per stage', 'Hz'),
           b('base', '分析下沿', 'Analysis floor', 'Hz'),
           b('shift', '位置失配', 'Mismatch', t('半音', 'st')),
           b('spread', '邻道交互', 'Spread'),
-          slider('dead', t('失活电极 · 0 关闭', 'Off electrode · 0 none'), p.dead, '', [0, p.channels, 1]),
+          slider('dead', t('关闭通道 · 0 全开', 'Off channel · 0 none'), p.dead, '', [0, p.channels, 1]),
           ...(['get', 'gen'].includes(m) ? [b('width', '高斯宽度因子', 'Gaussian width', 'K')] : []),
         ) +
         para(
           t(
-            '华南理工大学孟庆林等与合作团队的 GET 以事件触发高斯包络音。这里独立实现声学教学版，GEN 改用带限噪声。双模右耳用六带压缩。声码器不代表使用者听感或设备性能。',
-            'Meng et al. at SCUT and collaborators link Gaussian tones to pulse events. Independent classroom version. GEN uses band-limited noise. Bimodal uses WDRC on the right. No prediction of CI experience or performance.',
+            '华南理工大学孟庆林等的 GET 用事件触发高斯包络音，此处为独立教学实现。GEN 改用带通噪声。双侧 CI 与噪声声码器共用相同处理，双模右耳改用六带压缩。仅演示声学线索，不能预测植入听感、言语成绩或用于调机。',
+            'GET (Meng et al., SCUT) triggers Gaussian-enveloped tones. This teaching version uses bandpass noise for GEN. Bilateral CI uses the same processing as the noise vocoder. Bimodal replaces the right side with WDRC. These cues cannot predict CI perception, speech scores or guide programming.',
           ),
         )
       : para(
           t(
-            '线性增益 +9 dB。六带 WDRC 与降频复用本站助听器实验。骨导只演示旁路带限，未建模颅骨。指向性按已知方向加权，降噪与远麦用已知轨道，不能据此评价真实设备。',
-            'Linear +9 dB. WDRC and lowering reuse the hearing-aid lab. Bone bypass is bandwidth only, no skull model. Directionality uses known angles. Denoising and remote mic use stems. No device evaluation.',
+            '线性增益 +9 dB。六带压缩与降频采用固定参数，不做听力处方或真耳验证。骨导仅作带限示意，未模拟颅骨传递。指向性利用已知方位，降噪与远麦使用已知分轨，不能据此评估真实设备或验配效果。',
+            'Linear gain +9 dB. WDRC and lowering use fixed settings without prescription or real-ear verification. Bone conduction is a bandwidth illustration only. Directionality uses known angles, suppression and remote mic use known stems. No device or fitting evaluation.',
           ),
         ))
   );
@@ -521,10 +534,10 @@ export function readout(p: Plan, tab: string) {
       ' / ' +
       (p.decay && p.wall < 1 ? (1000 * v.first).toFixed(1) : '—') +
       ' ms · ' +
-      t('目标轨近似', 'target estimate')
+      t('目标轨几何估计', 'target geometry')
     );
   }
-  if (m === 'age' || (m === 'raw' && document.querySelector('[data-k=age]')))
+  if (m === 'age')
     return (
       ageLabel(p.age) + (d ? ' · 4 kHz · P25 / 50 / 75 = ' + d.map((v) => v[4]).join(' / ') + ' dB HL' : '')
     );
