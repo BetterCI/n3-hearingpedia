@@ -668,6 +668,59 @@
   }
   $('hearRaw').onclick=()=>hear($('hearRaw'),'original').catch(failure);
   $('hearAtoms').onclick=()=>hear($('hearAtoms'),'output').catch(failure);
+  // Run the cube in its own document. Audio is handed over only for the
+  // explicit time-window action, never just by opening the module.
+  const cubeBox=$('cubeBox');
+  let cubeFrame=null,resumeClip=false,cubeHash=false;
+  function openCube(withWindow=false){
+    if(cubeBox.open||pendingMic)return;
+    closeMenu();stopAudition();
+    resumeClip=audio.playing&&!audio.src?.live;
+    if(audio.playing)audio.toggle();
+    let clip=null;
+    if(withWindow&&audio.src){
+      const source=viewSource(),rate=source.rate,t=frozen?.time??audio.time();
+      const end=Math.round(t*rate);
+      const n=Math.min(Math.round(Math.min(6,cfg.atomSpan)*rate),
+        source.live||source.kind==='file'?end:Infinity);
+      if(n<rate*.18){
+        toast('请先播放或录制至少 0.2 秒可用声音');
+        if(resumeClip)audio.toggle();
+        return;
+      }
+      clip={sonicPCM:Float32Array.from({length:n},(_,j)=>DSP.sample(source,end-n+j)),rate};
+    }
+    const iframe=document.createElement('iframe');
+    cubeHash=location.hash==='#cube';
+    cubeFrame=iframe;
+    iframe.title='n³ Sonic Cube · 原子魔方';
+    iframe.allow='microphone; fullscreen';
+    const embedded=$('cubeDocument');
+    if(embedded)iframe.srcdoc=JSON.parse(embedded.textContent);
+    else iframe.src='SonicCube.html';
+    iframe.onload=()=>{
+      if(iframe!==cubeFrame)return;
+      iframe.focus();
+      if(clip){
+        const target=location.protocol==='file:'||location.origin==='null'?'*':location.origin;
+        iframe.contentWindow.postMessage(clip,target,[clip.sonicPCM.buffer]);
+        clip=null;
+      }
+    };
+    cubeBox.replaceChildren(iframe);cubeBox.showModal();
+  }
+  $('launchCube').onclick=()=>openCube();
+  $('atomCube').onclick=()=>openCube(true);
+  window.addEventListener('message',e=>{
+    if(cubeFrame&&e.source===cubeFrame.contentWindow&&e.data==='sonic-close')cubeBox.close();
+  });
+  cubeBox.onclose=()=>{
+    if(cubeBox.open)return;
+    cubeFrame=null;cubeBox.replaceChildren();
+    if(cubeHash&&location.hash==='#cube')history.replaceState(null,'',location.href.split('#')[0]);
+    if(resumeClip&&!audio.playing&&!audio.src?.live)audio.toggle().catch(failure);
+    dirty=true;
+  };
   function download(blob,name) {
     const link=document.createElement('a');
     link.href=URL.createObjectURL(blob);
@@ -748,7 +801,7 @@
     const morphing=mode==='morph' && cfg.morphAuto && !frozen && !drag && audio.playing && !document.hidden;
     if(morphing && lastMorph) renderer.morph.advance((now-lastMorph)/1000,cfg.morphPeriod);
     lastMorph=morphing?now:0;
-    if (audio.src && !document.hidden) {
+    if (audio.src && !document.hidden && !cubeBox.open) {
       const t=audio.time();
       const frameBudget=mobile.media.matches?30:1000/45;
       if(dirty || renderer.lab.pending || ((audition || (!frozen && audio.playing)) && now-lastDraw>=frameBudget)) {
@@ -774,10 +827,14 @@
     requestAnimationFrame(animate);
   }
   function initialMode() {
+    if(location.hash==='#cube'){if(!mode)selectMode('three');openCube();return;}
+    if(cubeBox.open)cubeBox.close();
     selectMode(location.hash==='#math'?lastLab:(modes.find(([key])=>location.hash==='#'+key)?.[0] || 'three'));
   }
   window.addEventListener('hashchange',initialMode);
   initialMode();setPalette(cfg.palette);
-  audio.init(['pitch','delay','recurrence'].includes(mode)?experiments[mode]:null).catch(failure);
+  audio.init(['pitch','delay','recurrence'].includes(mode)?experiments[mode]:null).then(()=>{
+    if(cubeBox.open&&audio.playing&&!audio.src?.live){resumeClip=true;audio.toggle();}
+  }).catch(failure);
   requestAnimationFrame(animate);
 })();
