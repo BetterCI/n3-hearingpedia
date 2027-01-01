@@ -972,7 +972,20 @@ const Graphics = (() => {
     const paint=gradient(c,colors,0,0,w,0);
     const gauss=(x,a,r)=>Math.exp(-((x-a)**2)/(r*r));
     c.fillStyle='#070b14'; c.fillRect(0,0,w,h);
-    if(mode==='knots'){
+    if(mode==='cosmos'){
+      const light=c.createLinearGradient(20,20,130,75);
+      for(const [i,color] of ['#30f6d9','#0baeff','#6872fc','#bf55ff','#ff577c'].entries())light.addColorStop(i/4,color);
+      c.strokeStyle=light;c.globalCompositeOperation='lighter';
+      for(let i=0;i<36;i++){
+        const a=tau*i/36;
+        c.globalAlpha=.7;c.lineWidth=1.7;c.beginPath();
+        for(let j=0;j<=72;j++){
+          const t=j*tau/72,r=25/(1-.56*Math.sin(t));
+          c.lineTo(75+r*Math.cos(t-a),48+r*(.73*Math.sin(t-a)+.48*Math.cos(t)));
+        }
+        c.stroke();
+      }
+    } else if(mode==='knots'){
       c.strokeStyle=paint;c.lineCap='round';
       for(const width of [17,10,4]){
         c.globalAlpha=width===17?.22:width===10?.93:.63;
