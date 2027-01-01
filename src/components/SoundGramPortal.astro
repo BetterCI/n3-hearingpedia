@@ -1,0 +1,143 @@
+---
+import { asset, url } from '../lib/paths';
+---
+<div class="soundgram" id="soundgram">
+  <a href={url('lab/soundgram')} aria-labelledby="soundgram-name soundgram-type soundgram-action">
+    <div class="art" aria-hidden="true">
+      <svg viewBox="0 0 760 220" preserveAspectRatio="none" focusable="false">
+        <defs>
+          <linearGradient id="soundgram-spectrum">
+            <stop stop-color="#47e5ff"/><stop offset=".27" stop-color="#6dffdf"/>
+            <stop offset=".55" stop-color="#9a7aff"/><stop offset=".78" stop-color="#ff70cf"/>
+            <stop offset="1" stop-color="#ffb65e"/>
+          </linearGradient>
+          <path id="soundgram-crest" d="M0 143 C90 170 117 15 194 88 S272 169 356 81 S417 27 501 120 S609 -47 679 87 Q706 140 760 112" />
+        </defs>
+        <g stroke="url(#soundgram-spectrum)" fill="none" opacity=".65">
+          {Array.from({length:16},(_,i)=>
+            <use href="#soundgram-crest" transform={`translate(${-i*3},${i*7}) scale(${1+i*.009},${1-i*.032})`}/>
+          )}
+        </g>
+      </svg>
+      <canvas></canvas>
+    </div>
+    <div class="copy">
+      <span id="soundgram-type"><img src={asset('lab/soundgram/assets/logo.svg')} width="25" height="23" alt=""/>实时声谱图</span>
+      <h2 id="soundgram-name">n³ SoundGram</h2>
+      <p>哼一段旋律，看看音高和谐波如何变化。</p>
+      <span id="soundgram-action">开始体验
+        <svg width="18" height="18" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 10h14m-6-6 6 6-6 6"/></svg>
+      </span>
+    </div>
+  </a>
+  <button type="button" hidden>
+    <svg width="16" height="16" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true">
+      <path class="pause" d="M4 3h3v10H4zm5 0h3v10H9z"/>
+      <path class="play" d="M5 2.5v11l8-5.5z"/>
+    </svg>
+  </button>
+</div>
+<script>
+  import { initSoundGramPreview } from '../scripts/soundgram-preview';
+  const card = document.querySelector<HTMLElement>('#soundgram');
+  if (card) initSoundGramPreview(card);
+</script>
+<style>
+  .soundgram {
+    position:relative;
+    grid-column:1/-1;
+    color:#f5fbff;
+    border-radius:18px;
+    background:#080d24;
+    box-shadow:0 8px 24px #19114014;
+  }
+  a {
+    display:grid;
+    position:relative;
+    overflow:hidden;
+    isolation:isolate;
+    border-radius:inherit;
+    background:
+      radial-gradient(ellipse at 42% 70%,#08325280,transparent 43%),
+      radial-gradient(ellipse at 80% 70%,#421a5e94,transparent 58%),
+      linear-gradient(115deg,#071326,#080c24 63%,#1d0c2e);
+  }
+  .art {position:absolute;inset:0 0 0 25%;z-index:-1;mask-image:linear-gradient(90deg,transparent,black 26%)}
+  .art svg,canvas {width:100%;height:100%;position:absolute;inset:0}
+  .art.ready svg {display:none}
+  .copy {padding:clamp(21px,2vw,28px) clamp(24px,4vw,60px);justify-self:start}
+  #soundgram-type {display:flex;align-items:center;gap:9px;color:#89f9e5;font-size:14px;font-weight:600;letter-spacing:.1em}
+  h2 {font-size:clamp(38px,4vw,50px);line-height:1.12;letter-spacing:-.045em;margin:6px 0 8px}
+  p {font-size:15px;color:#d5e1f5}
+  #soundgram-action {
+    display:inline-flex;
+    align-items:center;
+    gap:15px;
+    margin-top:17px;
+    padding:9px 20px;
+    background:#82f6df;
+    color:#07232e;
+    border-radius:28px;
+    font-weight:650;
+    line-height:1.65;
+  }
+  a:is(:hover,:focus-visible) #soundgram-action {background:#bcfff2}
+  button {
+    position:absolute;
+    top:9px;
+    right:9px;
+    padding:0;
+    width:44px;
+    height:44px;
+    background:transparent;
+    color:#e0e8ff;
+    border-radius:100%;
+    border:0;
+  }
+  button svg {
+    width:31px;
+    height:31px;
+    padding:7px;
+    margin:auto;
+    border-radius:100%;
+    background:#0b102c9c;
+    border:1px solid #d7efff4f;
+  }
+  button:is(:hover,:focus-visible) svg {color:white;background:#273254;border-color:#d7efffa6}
+  button:focus-visible {outline-color:white;outline-offset:-4px}
+  button[data-paused] .pause,button:not([data-paused]) .play {display:none}
+  @media(prefers-reduced-motion:no-preference){
+    #soundgram-action,#soundgram-action svg {transition:background .2s,transform .25s}
+    a:is(:hover,:focus-visible) #soundgram-action svg {transform:translateX(4px)}
+  }
+  @media(max-width:960px){
+    .art {left:35%}
+    p {font-size:14px}
+  }
+  @media(max-width:760px){
+    .copy {padding:20px}
+    .art {left:36%;mask-image:linear-gradient(90deg,transparent,black 32%)}
+    p {display:none}
+    #soundgram-type {font-size:13px}
+    h2 {font-size:34px}
+    #soundgram-action {margin-top:10px;font-size:14px;padding:8px 16px}
+  }
+  @media(max-width:580px){
+    .soundgram {border-radius:16px}
+    button {top:4px;right:4px}
+    button svg {width:29px;height:29px}
+    .art {left:0;mask-image:linear-gradient(90deg,transparent,#0009 20%,black 43%)}
+    .copy {
+      display:flex;
+      align-items:flex-start;
+      flex-direction:column;
+      min-height:clamp(184px,51vw,212px);
+      padding:16px 18px;
+    }
+    #soundgram-type {font-size:12px;gap:6px}
+    #soundgram-type img {width:20px;height:18px}
+    h2 {font-size:clamp(27px,7.6vw,34px);margin-top:4px;text-shadow:0 1px 10px #081129}
+    #soundgram-action {margin-top:auto;font-size:13px;padding:8px 15px;gap:10px}
+  }
+  @media(max-width:360px){.copy{padding:14px}}
+</style>

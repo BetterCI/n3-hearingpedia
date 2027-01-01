@@ -6,6 +6,7 @@ import NavIcon from '../components/NavIcon.astro';
 import {exploreLinks} from '../data/navigation';
 import ConceptCard from '../components/ConceptCard.astro';
 import DailySound from '../components/DailySound.astro';
+import SoundGramPortal from '../components/SoundGramPortal.astro';
 import {reviewNotice} from '../data/history/notice';
 import {collection} from '../museum/catalog';
 import ClinicWelcome from '../components/ClinicWelcome.astro';
@@ -70,6 +71,7 @@ const featured = homepageFeaturedSlugs.map(slug => {
         <ReferenceLinks home />
       </div>
       <DailySound />
+      <SoundGramPortal />
       <a class="museum-portal" href={url('museum')}>
         <img src={asset('museum/portal.webp')} width="780" height="659" alt=""/>
         <div><small>n³ Museum of Auditory Illusions</small><h2>听觉错觉博物馆</h2><span>戴上耳机，探索六个展厅的 {collection.length} 件展品。　进入博物馆 →</span></div>
@@ -173,6 +175,8 @@ const featured = homepageFeaturedSlugs.map(slug => {
   }
   @media(max-width:840px){
     .welcome{grid-template-columns:minmax(0,1fr);reading-flow:grid-rows;gap:20px;padding:28px 0 0}
+    .welcome > :global(#soundgram){grid-row:3}
+    .welcome > :global(.clinic-welcome){grid-row:4}
     .doors{grid-row:2;padding:8px}.lead h1{margin:10px 0}.lead .hero-search{margin-top:16px}
     .doors strong{font-size:15px}.doors :global(svg){width:34px;height:34px;padding:7px;border-radius:9px}
     .doors a{flex-direction:column;gap:5px;text-align:center;padding:8px 0}
