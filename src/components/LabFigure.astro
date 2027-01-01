@@ -1,6 +1,6 @@
 ---
 import type { Lab } from '../data/labs';
-interface Props { slug: Lab['slug'] | 'spectrogram' | 'basilar-membrane' }
+interface Props { slug: Lab['slug'] | 'spectrogram' | 'basilar-membrane' | 'soundgram' }
 const { slug } = Astro.props;
 const range = (n: number) => Array.from({length:n}, (_,i) => i);
 const line = (f: (x: number) => number) => 'M' + range(361).map(x => x + ',' + f(x).toFixed(1)).join(' ');
@@ -12,6 +12,15 @@ const filter = (x: number, center: number) => {
 ---
 <svg class={slug} viewBox="0 0 360 156" aria-hidden="true" preserveAspectRatio={['basilar-membrane','spectrogram'].includes(slug) ? 'xMidYMid slice' : 'none'}>
   <path stroke="white" opacity=".08" fill="none" d="M0 18H360M0 48H360M0 78H360M0 108H360M0 138H360M30 0V156M90 0V156M150 0V156M210 0V156M270 0V156M330 0V156" />
+  {slug === 'soundgram' && <>
+    <defs><linearGradient id="soundgram-bands">
+      <stop stop-color="#3bf6cf"/><stop offset=".36" stop-color="#3ab8ff"/>
+      <stop offset=".62" stop-color="#ae76ff"/><stop offset=".86" stop-color="#ff6092"/><stop offset="1" stop-color="#ffd372"/>
+    </linearGradient></defs>
+    {range(20).map(i=><path fill="none" stroke="url(#soundgram-bands)" stroke-width="1.35"
+      opacity={.35+i/31} transform={`translate(${39-i*1.4} ${i*3.6}) scale(.86 1)`}
+      d={line(x=>74-(52*Math.exp(-(((x-85-i*1.7)/32)**2))+38*Math.exp(-(((x-234+i)/41)**2)))*(1+.13*Math.sin(.43*x+i*.35))+5*Math.cos(x/12+i*.45))}/>)}
+  </>}
   {slug === 'auditory-filter' && <>
     {[-2,-1,0,1,2].map(i => <path d={line(x=>filter(x,180+i*75))+'V130H0Z'} stroke="currentColor" stroke-width={i===0?2:1} fill="currentColor" fill-opacity=".12" opacity={1-.36*Math.abs(i)}/>)}
     <path d="M180 25V130" stroke="#fff" stroke-dasharray="3 4" opacity=".65" />
@@ -57,6 +66,7 @@ const filter = (x: number, center: number) => {
 </svg>
 <style>
   svg{display:block;width:100%;height:100%;background:radial-gradient(ellipse at center,#273957,#11172e);color:#77ecde}
+  .soundgram{background:radial-gradient(ellipse at center,#15234e,#070c19)}
   .temporal-envelope,.spectrogram{background:radial-gradient(ellipse at center,#382c68,#17142f);color:#ffe5ac}
   .vocoder,.auditory-streaming,.fft{background:radial-gradient(ellipse at center,#503046,#21182d);color:#ffc793}
   .missing-fundamental,.compression{background:radial-gradient(ellipse at center,#382c68,#17142f)}
