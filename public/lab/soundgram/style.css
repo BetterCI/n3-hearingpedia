@@ -468,6 +468,16 @@ body.expanded { min-height:0; grid-template-rows:1fr; }
 }
 #focusDock,#floatingMic { display:none; }
 header a.brand { color:inherit; text-decoration:none; }
+#launchCube,#atomCube { background:#211b36;color:#d0bdff;border:1px solid #493669; }
+#launchCube { gap:7px;height:35px;padding:0 11px;white-space:nowrap; }
+#launchCube svg { width:18px;height:18px; }
+#cubeBox { width:100vw;height:100dvh;max-width:none;max-height:none;overflow:hidden;border:none;outline:none;border-radius:0;background:#03050e; }
+#cubeBox iframe { width:100%;height:100%;display:block;border:0; }
+@media(max-width:1120px){#launchCube span{display:none}#launchCube{width:33px;padding:0}#atomTools #frameRate{display:none}}
+@media(max-width:740px){#atomTools .atomStats{display:none}#atomCube{margin-left:auto}}
+@media(max-width:675px) and (orientation:portrait){#launchCube span{display:inline;font-size:12px}#launchCube{width:auto;padding:0 8px;gap:4px}}
+@media(max-width:398px){#launchCube span{display:none}#launchCube{width:31px;padding:0}header .top-tools{gap:2px}}
+@media(max-width:343px){header .brand{font-size:17px;gap:4px}header .brand img{width:24px}header .top-tools .icon-btn,header #settings{width:28px;min-width:28px}}
 #installApp { color:var(--mint); }
 @media(max-width:900px), (pointer:coarse), (max-height:540px) and (orientation:landscape) {
   body { padding:var(--cut-top) var(--cut-right) var(--cut-bottom) var(--cut-left); }
