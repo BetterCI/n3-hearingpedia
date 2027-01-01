@@ -250,6 +250,108 @@ body.focus header{display:none}
 }
 
 </style>
+  <style>
+/* Shared reading panel, including the standalone instruments. */
+#immersiveGuide{display:none;position:fixed;top:calc(env(safe-area-inset-top) + 17px);
+  right:calc(env(safe-area-inset-right) + var(--edge) + 48px);width:38px;height:38px;
+  padding:0;background:#101628b8;color:#bad3f3;border:1px solid #b3c7ff2a;z-index:3}
+body.immersive #immersiveGuide{display:flex}
+@media(min-width:1101px) and (min-height:530px){
+  header .tools #help{width:auto;padding:0 9px;font-size:13px}
+}
+@media(max-width:1100px),(max-height:529px){header .tools #help span{display:none}}
+dialog.sg-guide[id]{
+  --sg-accent:#62f2da;--sg-gutter:clamp(17px,4.7vw,27px);
+  --sg-edge:#a9c8fc21;
+  width:min(536px,94vw);max-width:calc(100vw - env(safe-area-inset-left) - env(safe-area-inset-right) - 20px);
+  max-height:90vh;max-height:min(92dvh,calc(100dvh - env(safe-area-inset-top) - env(safe-area-inset-bottom) - 20px));
+  position:fixed;margin:auto;inset:0;padding:0;overflow:hidden;
+  border:1px solid #aecbff32;border-radius:20px;color:#ecf5ff;
+  background:radial-gradient(ellipse 90% 240px at 0 0,#152b3c99,transparent),#101623;
+  box-shadow:0 25px 88px #0009,inset 0 1px 0 #ffffff06;
+  text-align:left;user-select:text;-webkit-user-select:text;
+  font:14px/1.68 "Segoe UI",system-ui,"PingFang SC","Microsoft YaHei",sans-serif;
+}
+dialog.sg-guide[open]{display:flex;flex-direction:column}
+.sg-guide::backdrop{background:#01040dba;backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}
+.sg-guide .sg-top{flex:none;display:flex;align-items:center;gap:14px;padding:20px var(--sg-gutter) 14px}
+.sg-art{display:grid;place-items:center;flex:none;width:74px;height:48px;overflow:hidden;border-radius:10px;
+  background:#070c18;border:1px solid #ffffff15;color:var(--sg-accent);font-size:24px}
+.sg-art canvas{display:block;width:100%;height:46px;object-fit:contain}
+.sg-art svg{width:33px;height:33px;stroke-width:1.4}
+.sg-titles{min-width:0;flex:1}
+.sg-guide .sg-top h2{color:#f5f9ff;line-height:1.35;font-size:21px;font-weight:650;margin:0;letter-spacing:.02em}
+.sg-titles>span{font:12px/1.6 Consolas,"SFMono-Regular",monospace;color:#9db3d1;display:block;margin-top:2px}
+.sg-guide .sg-top button.sg-close{margin-right:-6px;display:flex;align-items:center;justify-content:center;flex:none;
+  width:38px;height:38px;border-radius:50%;background:#b7ddff0a;border:1px solid #b7ddff1c;color:#c6d7ed;padding:0}
+.sg-guide .sg-top button:hover{background:#b7ddff16;color:white}
+.sg-guide .sg-top button svg{width:18px;height:18px}
+.sg-guide .sg-tabs{display:flex;flex:none;padding:0 var(--sg-gutter);gap:10px;border-bottom:1px solid var(--sg-edge)}
+.sg-tabs button{position:relative;display:flex;align-items:center;justify-content:center;flex:1;
+  min-width:0;border:none;border-radius:8px 8px 0 0;background:none;padding:0 3px;color:#a1b2cd;height:43px;font-size:14px;font-weight:600}
+.sg-tabs button:hover{color:#dfedff;background:#ffffff05}
+.sg-tabs button[aria-selected=true]{color:var(--sg-accent);background:linear-gradient(0deg,#39e6c311,transparent)}
+.sg-tabs button[aria-selected=true]::after{content:"";position:absolute;bottom:-1px;left:8%;right:8%;height:2px;
+  border-radius:2px;background:currentColor;box-shadow:0 -3px 16px #56ffdb57}
+.sg-guide :is(.sg-tabs button,.sg-top button,.sg-page):focus-visible{outline:2px solid #69eadc88;outline-offset:-3px}
+.sg-guide .sg-page{display:block;min-height:0;flex:auto;overflow:auto;max-height:none;padding:20px var(--sg-gutter) 24px;
+  overscroll-behavior:contain;scrollbar-color:#455671 transparent;scrollbar-width:thin;touch-action:pan-y;line-height:1.75;
+  font-size:14px;color:#c0cee4;overflow-wrap:anywhere}
+.sg-guide .sg-page[hidden]{display:none}
+.sg-page p{font:inherit;color:inherit;margin:0}
+.sg-page p.sg-lede{font-size:16px;font-weight:500;line-height:1.65;color:#f0f6ff}
+.sg-values{display:flex;align-items:baseline;flex-wrap:wrap;gap:3px 11px;margin:12px 0 17px;font-size:12px;color:#99adca}
+.sg-values strong{color:#b5cded;font-weight:500;font-variant-numeric:tabular-nums}
+#sg-page-0:not([hidden]){display:flex;flex-direction:column}
+#sg-page-0>*{flex-shrink:0}
+.sg-steps{display:flex;flex-direction:column;justify-content:space-evenly;flex:1 0 auto;
+  margin:0;padding:0;counter-reset:step;list-style:none;gap:12px}
+.sg-steps li{list-style:none;counter-increment:step;display:flex;gap:11px;align-items:baseline;color:#cbd7ea;margin:0;padding:0}
+.sg-steps li::before{content:counter(step);flex:none;display:grid;place-items:center;width:22px;height:22px;
+  border-radius:50%;color:var(--sg-accent);background:#50fae113;border:1px solid #50fae12b;font:600 12px/1.2 Consolas,monospace}
+.sg-guide .sg-page :is(h2,h3){color:#ebf1ff;font-size:15px;font-weight:650;line-height:1.6;margin:16px 0 4px;letter-spacing:0}
+.sg-guide .sg-page>:first-child{margin-top:0}
+.sg-guide .sg-page>.sg-tip{margin:18px 0 0;padding:12px 16px 14px;background:#53eddc0a;border:1px solid #53eddc24;
+  border-radius:12px;color:#c4dfeb}
+.sg-guide .sg-page>.sg-tip h3{font-size:13px;letter-spacing:.04em;color:var(--sg-accent);margin:0 0 3px}
+.sg-guide .sg-page>.sg-equation{background:linear-gradient(110deg,#222041,#191e34);border:1px solid #ac95ff30;
+  border-radius:12px;padding:14px 16px;color:#c7cee8}
+.sg-equation strong{display:block;font-size:16px;color:#d8c6ff;font-weight:600;margin-bottom:4px}
+.sg-guide .sg-page a{color:var(--sg-accent)}
+.sg-guide #sg-page-2 p{margin:5px 0 12px;color:#c0cee4;font-size:14px;line-height:1.75}
+.sg-guide #sg-page-2 h2,.sg-guide #sg-page-2 h3{color:var(--sg-accent)}
+@media(max-width:480px){
+  .sg-guide .sg-top{gap:10px;padding-top:14px;padding-bottom:10px}
+  .sg-art{width:56px;height:41px}
+  .sg-art canvas{height:39px}
+  .sg-guide .sg-top h2{font-size:18px}
+  .sg-titles>span{font-size:11px}
+  .sg-guide .sg-tabs{gap:4px}
+  .sg-tabs button{font-size:13px;height:42px}
+  .sg-guide .sg-page{padding-top:15px;padding-bottom:18px}
+  .sg-page p.sg-lede,.sg-equation strong{font-size:15px}
+  .sg-steps{gap:10px}
+  .sg-steps li{gap:9px}
+  .sg-values{font-size:12px;margin:8px 0 12px}
+  .sg-guide .sg-page>.sg-tip{margin-top:14px}
+}
+@media(max-height:490px){
+  .sg-guide .sg-top{padding:6px var(--sg-gutter);gap:11px}
+  .sg-guide .sg-titles{display:flex;align-items:baseline;flex-wrap:wrap;gap:9px}
+  .sg-guide .sg-top h2{font-size:17px}
+  .sg-art{width:49px;height:32px}
+  .sg-art canvas{height:30px}
+  .sg-art svg{height:24px}
+  .sg-tabs button{height:36px}
+  .sg-guide .sg-page{padding-top:12px}
+  .sg-steps{gap:8px}
+}
+@media(prefers-reduced-motion:no-preference){
+  .sg-guide[open]{animation:sg-appear .17s ease-out}
+  @keyframes sg-appear{from{opacity:0;transform:translateY(8px)}}
+}
+
+</style>
 </head>
 <body>
   <header>
@@ -278,7 +380,7 @@ body.focus header{display:none}
       </div>
     </div>
     <div class="utility">
-      <button id="help" aria-label="玩法说明" title="玩法说明"><i data-i="CircleHelp"></i><span>玩法</span></button>
+      <button id="help" aria-label="原子魔方的使用方法与原理" title="原子魔方说明 (?)"><i data-i="CircleHelp"></i><span>说明</span></button>
       <button id="expand" title="全屏" aria-label="全屏"><i data-i="Maximize"></i></button>
       <button id="exit" title="返回 SoundGram" aria-label="返回 SoundGram" hidden><i data-i="X"></i></button>
     </div>
@@ -1952,6 +2054,122 @@ class SonicStage {
 
 </script>
 <script>
+/* Shared, read-only, contextual guides for every SoundGram document. */
+'use strict';
+const SoundGuide=(()=>{
+  function el(tag,cls,value){
+    const item=document.createElement(tag);
+    if(cls)item.className=cls;
+    if(value!=null)item.textContent=value;
+    return item;
+  }
+  function block(title,copy,cls){
+    const section=el('section',cls);
+    section.append(el('h3',null,title),el('p',null,copy));
+    return section;
+  }
+  function mount({dialog,close,more,extraLabel,read}){
+    const header=el('section','sg-top'),heading=el('div','sg-titles');
+    const title=el('h2'),subtitle=el('span'),art=el('div','sg-art');
+    title.id='sg-heading';art.setAttribute('aria-hidden','true');
+    heading.append(title,subtitle);
+    close.classList.add('sg-close');close.setAttribute('aria-label','关闭说明');
+    close.onclick=()=>dialog.close();
+    header.append(art,heading,close);
+    const nav=el('section','sg-tabs');
+    nav.setAttribute('role','tablist');nav.setAttribute('aria-label','说明内容');
+    const pages=[el('section'),el('section'),more];
+    const tabs=['使用方法','原理解析',extraLabel].map((name,i)=>{
+      const b=el('button',null,name),tabPanel=pages[i];
+      b.type='button';b.id='sg-tab-'+i;b.setAttribute('role','tab');
+      tabPanel.id='sg-page-'+i;tabPanel.tabIndex=0;tabPanel.classList.add('sg-page');
+      tabPanel.setAttribute('role','tabpanel');tabPanel.setAttribute('aria-labelledby',b.id);
+      b.setAttribute('aria-controls',tabPanel.id);b.onclick=()=>select(i);
+      b.onkeydown=e=>{
+        const pos={ArrowLeft:(i+2)%3,ArrowRight:(i+1)%3,Home:0,End:2}[e.key];
+        if(pos===undefined)return;
+        e.preventDefault();select(pos);
+      };
+      nav.append(b);
+      return b;
+    });
+    dialog.classList.add('sg-guide');
+    dialog.setAttribute('aria-labelledby',title.id);
+    dialog.replaceChildren(header,nav,...pages);
+    function select(i){
+      tabs.forEach((t,k)=>{
+        t.setAttribute('aria-selected',String(i===k));
+        t.tabIndex=i===k?0:-1;
+        pages[k].hidden=i!==k;
+      });
+      pages[i].scrollTop=0;
+      if(dialog.open)tabs[i].focus({preventScroll:true});
+    }
+    // Keep the close button and the three tabs stationary, even when the manual is long.
+    function fit(){
+      if(!dialog.open)return;
+      const selection=pages.findIndex(page=>!page.hidden);
+      const scroll=pages[selection].scrollTop;
+      dialog.style.height='';
+      let height=0;
+      for(let i=0;i<2;i++){
+        pages.forEach((page,k)=>page.hidden=i!==k);
+        height=Math.max(height,dialog.offsetHeight);
+      }
+      dialog.style.height=height+'px';
+      pages.forEach((page,k)=>page.hidden=selection!==k);
+      pages[selection].scrollTop=scroll;
+    }
+    window.addEventListener('resize',fit);
+    let pressedOutside=false,opener;
+    function outside(e){
+      const r=dialog.getBoundingClientRect();
+      return e.target===dialog&&(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom);
+    }
+    dialog.onpointerdown=e=>{pressedOutside=outside(e)};
+    dialog.onclick=e=>{if(pressedOutside&&outside(e))dialog.close()};
+    dialog.addEventListener('close',()=>{
+      if(!dialog.open&&opener?.isConnected)opener.focus({preventScroll:true});
+    });
+    function open(trigger,section=0){
+      // Read on demand. Changing tabs never touches the audio source, parameters or drawing.
+      const g=read();
+      opener=trigger;
+      title.textContent=g.name;subtitle.textContent=g.en;
+      art.replaceChildren();
+      if(g.art instanceof HTMLCanvasElement){
+        const canvas=el('canvas');
+        canvas.width=g.art.width;canvas.height=g.art.height;
+        canvas.getContext('2d').drawImage(g.art,0,0);
+        art.append(canvas);
+      }else if(g.art)art.append(g.art.cloneNode(true));
+      else art.append(el('b',null,'n³'));
+      const steps=el('ol','sg-steps');
+      for(const step of g.steps)steps.append(el('li',null,step));
+      const now=el('div','sg-values');
+      now.append(el('span',null,'当前设置'),el('strong',null,g.current));
+      pages[0].replaceChildren(el('p','sg-lede',g.summary),now,steps,block('试一试',g.experiment,'sg-tip'));
+      const theory=g.theory.map(([name,description])=>block(name,description,'sg-section'));
+      const formula=el('section','sg-equation');
+      formula.append(el('strong',null,g.equation),el('p',null,g.explain));
+      pages[1].replaceChildren(formula,...theory,block('读图提示',g.note,'sg-tip'));
+      select(section);pressedOutside=false;
+      if(!dialog.open)dialog.showModal();
+      fit();
+      tabs[section].focus({preventScroll:true});
+    }
+    function bind(trigger,section=0){
+      trigger.setAttribute('aria-haspopup','dialog');
+      trigger.setAttribute('aria-controls',dialog.id);
+      trigger.onclick=()=>open(trigger,section);
+    }
+    return {open,bind};
+  }
+  return {mount};
+})();
+
+</script>
+<script>
 'use strict';
 (()=>{
   const $=id=>document.getElementById(id),on=(id,fn)=>$(id).onclick=fn;
@@ -2316,9 +2534,27 @@ class SonicStage {
     if(!e.target.closest('#bank,#banks'))showMenu('banks',false);
     if(!e.target.closest('#inspector,#params'))showMenu('inspector',false);
   });
-  on('help',()=>{$('manual').showModal();});
-  on('dismiss',()=>$('manual').close());
-  $('manual').onclick=e=>{if(e.target===$('manual')&&e.offsetX<0)$('manual').close();};
+  const manual=SoundGuide.mount({
+    dialog:$('manual'),close:$('dismiss'),more:document.querySelector('.helpText'),extraLabel:'更多玩法',
+    read(){
+      const cloud=stage.cloud;
+      const bands=enabled.map((on,i)=>on?['高','中','低'][i]:'').join('');
+      return {
+        name:'原子魔方',en:'Sonic Cube',art:document.querySelector('h1 .mark'),
+        summary:cloud?'把贴片里的短音散开，沿着环形声谱观察它们在时间和频率上的分布。':
+          blind?'在盲听挑战中，贴片的颜色和数字已隐藏。试着用耳朵把六段声音重新排好。':'让声音跟着贴片一起移动。拧一层，听听一句话中哪些片段换了顺序或音高。',
+        current:[cloud?'原子云':blind?'盲听':'魔方',raw?'原声':'重组','保留 '+Math.round(keep*100)+'%',bands+'频'].join(' · '),
+        steps:cloud?['圆周表示时间，高度分为高、中、低三个频带。更亮的光点对应更强的原子。','单指拖动旋转，双指或滚轮缩放。轻点一束光试听。','点「聚合魔方」返回贴片，再滑动色块拧层。']:
+          ['先点播放听完整段。轻点一格试听其中的短音，点底部波形下的编号听一个面。','横滑或竖滑色块拧层。拖空白处转动视角，双指缩放。若手掌按钮已开启，先点它恢复拧层。','切换「原声」和「重组」对听。点「撤销」退回一步，或点「还原」按相反顺序回到起点。'],
+        experiment:blind?'先只拧一层，逐面试听，找到被换走的一段声音。再点耳机按钮，检查你的判断。':'切到「重组」，点左上方原子数，把保留比例从 100% 调到 10%。试试只留一个频带，还能认出哪些字？',
+        equation:'6 个面 × 3 个时段 × 3 个频带 = 54 格',
+        explain:'每个面对应整段声音的六分之一。每面从左到右是三个连续时段，从上到下是高、中、低频。',
+        theory:[['一格里存了什么','把声音转换为 16 kHz 单声道，用 512 点 Hann 窗分析，每次前进 128 个样本。各频带只保留一部分强分量，并记录振幅与相位。'],['拧动怎样改变声音','贴片到达新位置后，原子按目标面和列调整播放时间。跨行的分量还会移入对应频带。最后把短音叠加，得到重组波形。']],
+        note:'归位数统计回到原位的贴片。即使 54 格都归位，稀疏重组仍可能和原声有差别。「更多玩法」中保留了录音方法和示例署名。'
+      };
+    }
+  });
+  manual.bind($('help'));
   on('expand',async()=>{
     if(document.fullscreenElement){await document.exitFullscreen();return;}
     try{await document.documentElement.requestFullscreen();}catch{message('当前浏览器不支持系统全屏');}
@@ -2348,6 +2584,7 @@ class SonicStage {
   document.addEventListener('visibilitychange',()=>{if(document.hidden)release();});
   document.addEventListener('keydown',e=>{
     if($('manual').open||e.ctrlKey||e.altKey||e.metaKey||e.target.matches('input'))return;
+    if(e.key==='?'){e.preventDefault();manual.open(document.activeElement);return;}
     if(e.key==='Escape'){
       if(rec)finishRecording(true);
       else if(!$('banks').hidden||!$('inspector').hidden)closeMenus();

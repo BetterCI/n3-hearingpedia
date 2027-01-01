@@ -237,10 +237,18 @@
   $('baseGroup').onclick=()=>selectMode(lastClassic);
   $('mathGroup').onclick=()=>selectMode(lastLab);
   $('labDemo').onclick=()=>chooseClip(experiments[mode]);
-  $('labHelp').onclick=()=>{
-    $('manual').showModal();
-    $('manual').scrollTop=$('labIntro').offsetTop-72;
-  };
+  const guide=SoundGuide.mount({
+    dialog:$('manual'),close:$('manual').querySelector('.close'),more:$('manual').querySelector('.copy'),
+    extraLabel:'通用帮助',
+    read(){
+      const [, ,en]=modes.find(([key])=>key===mode);
+      const art=$('modes').querySelector('[data-mode="'+mode+'"] canvas');
+      return {name:$('title').textContent,en,art,...chartGuide(mode,cfg,viewSource()?.rate)};
+    }
+  });
+  guide.bind($('modeHelp'));
+  guide.bind($('labHelp'));
+  guide.bind($('help'));
   function selectMode(key) {
     stopAudition();
     touches.clear();drag=null;
@@ -268,6 +276,8 @@
       if(active && innerWidth<=900) child.scrollIntoView({block:'nearest',inline:'nearest'});
     }
     $('title').textContent=mode==='ace'?'ACE 电极图':title;
+    label($('modeHelp'),$('title').textContent+'的使用方法与原理','查看'+$('title').textContent+'说明 (?)');
+    label($('help'),'使用说明','查看当前图谱说明与通用帮助 (?)');
     $('quick').replaceChildren(...keys.map(key=>control(key,true)));
     $('quick').classList.toggle('morph-quick',mode==='morph');
     $('chart').classList.toggle('three',spatial() || mode==='morph');
@@ -345,13 +355,12 @@
   });
   $('colors').onclick=()=>menu($('colors'),Object.keys(Graphics.palettes).map(k=>[k,k,'<span class="gradient" style="background:'+swatch(k)+'"></span>']),cfg.palette,setPalette);
   $('settings').onclick=()=>{makeOptions();$('options').showModal();$('options').scrollTop=0;};
-  $('help').onclick=()=>{ $('manual').showModal();$('manual').scrollTop=0; };
   $('defaults').onclick=()=>{
     Object.assign(cfg,defaults);
     makeOptions();selectMode(mode);setPalette(cfg.palette);renderer.reset();renderer.morph.reset();
   };
-  document.querySelectorAll('.close').forEach(b=>b.onclick=()=>b.closest('dialog').close());
-  document.querySelectorAll('dialog').forEach(dialog=>{
+  document.querySelectorAll('#options .close').forEach(b=>b.onclick=()=>b.closest('dialog').close());
+  document.querySelectorAll('dialog:not(.sg-guide)').forEach(dialog=>{
     dialog.addEventListener('click',event=>{
       const r=dialog.getBoundingClientRect();
       if(event.target===dialog && (event.clientX<r.left||event.clientX>r.right||event.clientY<r.top||event.clientY>r.bottom)) dialog.close();
@@ -798,7 +807,7 @@
     else if(k==='r') $(mode==='morph'?'morphReset':'resetCam').click();
     else if(k==='f') freeze();
     else if(k==='s') $('capture').click();
-    else if(k==='?') $('help').click();
+    else if(k==='?') guide.open(document.activeElement);
     else return;
     e.preventDefault();
   });

@@ -292,6 +292,108 @@ body.immersive #space{inset:0}
 
 
 </style>
+  <style>
+/* Shared reading panel, including the standalone instruments. */
+#immersiveGuide{display:none;position:fixed;top:calc(env(safe-area-inset-top) + 17px);
+  right:calc(env(safe-area-inset-right) + var(--edge) + 48px);width:38px;height:38px;
+  padding:0;background:#101628b8;color:#bad3f3;border:1px solid #b3c7ff2a;z-index:3}
+body.immersive #immersiveGuide{display:flex}
+@media(min-width:1101px) and (min-height:530px){
+  header .tools #help{width:auto;padding:0 9px;font-size:13px}
+}
+@media(max-width:1100px),(max-height:529px){header .tools #help span{display:none}}
+dialog.sg-guide[id]{
+  --sg-accent:#62f2da;--sg-gutter:clamp(17px,4.7vw,27px);
+  --sg-edge:#a9c8fc21;
+  width:min(536px,94vw);max-width:calc(100vw - env(safe-area-inset-left) - env(safe-area-inset-right) - 20px);
+  max-height:90vh;max-height:min(92dvh,calc(100dvh - env(safe-area-inset-top) - env(safe-area-inset-bottom) - 20px));
+  position:fixed;margin:auto;inset:0;padding:0;overflow:hidden;
+  border:1px solid #aecbff32;border-radius:20px;color:#ecf5ff;
+  background:radial-gradient(ellipse 90% 240px at 0 0,#152b3c99,transparent),#101623;
+  box-shadow:0 25px 88px #0009,inset 0 1px 0 #ffffff06;
+  text-align:left;user-select:text;-webkit-user-select:text;
+  font:14px/1.68 "Segoe UI",system-ui,"PingFang SC","Microsoft YaHei",sans-serif;
+}
+dialog.sg-guide[open]{display:flex;flex-direction:column}
+.sg-guide::backdrop{background:#01040dba;backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}
+.sg-guide .sg-top{flex:none;display:flex;align-items:center;gap:14px;padding:20px var(--sg-gutter) 14px}
+.sg-art{display:grid;place-items:center;flex:none;width:74px;height:48px;overflow:hidden;border-radius:10px;
+  background:#070c18;border:1px solid #ffffff15;color:var(--sg-accent);font-size:24px}
+.sg-art canvas{display:block;width:100%;height:46px;object-fit:contain}
+.sg-art svg{width:33px;height:33px;stroke-width:1.4}
+.sg-titles{min-width:0;flex:1}
+.sg-guide .sg-top h2{color:#f5f9ff;line-height:1.35;font-size:21px;font-weight:650;margin:0;letter-spacing:.02em}
+.sg-titles>span{font:12px/1.6 Consolas,"SFMono-Regular",monospace;color:#9db3d1;display:block;margin-top:2px}
+.sg-guide .sg-top button.sg-close{margin-right:-6px;display:flex;align-items:center;justify-content:center;flex:none;
+  width:38px;height:38px;border-radius:50%;background:#b7ddff0a;border:1px solid #b7ddff1c;color:#c6d7ed;padding:0}
+.sg-guide .sg-top button:hover{background:#b7ddff16;color:white}
+.sg-guide .sg-top button svg{width:18px;height:18px}
+.sg-guide .sg-tabs{display:flex;flex:none;padding:0 var(--sg-gutter);gap:10px;border-bottom:1px solid var(--sg-edge)}
+.sg-tabs button{position:relative;display:flex;align-items:center;justify-content:center;flex:1;
+  min-width:0;border:none;border-radius:8px 8px 0 0;background:none;padding:0 3px;color:#a1b2cd;height:43px;font-size:14px;font-weight:600}
+.sg-tabs button:hover{color:#dfedff;background:#ffffff05}
+.sg-tabs button[aria-selected=true]{color:var(--sg-accent);background:linear-gradient(0deg,#39e6c311,transparent)}
+.sg-tabs button[aria-selected=true]::after{content:"";position:absolute;bottom:-1px;left:8%;right:8%;height:2px;
+  border-radius:2px;background:currentColor;box-shadow:0 -3px 16px #56ffdb57}
+.sg-guide :is(.sg-tabs button,.sg-top button,.sg-page):focus-visible{outline:2px solid #69eadc88;outline-offset:-3px}
+.sg-guide .sg-page{display:block;min-height:0;flex:auto;overflow:auto;max-height:none;padding:20px var(--sg-gutter) 24px;
+  overscroll-behavior:contain;scrollbar-color:#455671 transparent;scrollbar-width:thin;touch-action:pan-y;line-height:1.75;
+  font-size:14px;color:#c0cee4;overflow-wrap:anywhere}
+.sg-guide .sg-page[hidden]{display:none}
+.sg-page p{font:inherit;color:inherit;margin:0}
+.sg-page p.sg-lede{font-size:16px;font-weight:500;line-height:1.65;color:#f0f6ff}
+.sg-values{display:flex;align-items:baseline;flex-wrap:wrap;gap:3px 11px;margin:12px 0 17px;font-size:12px;color:#99adca}
+.sg-values strong{color:#b5cded;font-weight:500;font-variant-numeric:tabular-nums}
+#sg-page-0:not([hidden]){display:flex;flex-direction:column}
+#sg-page-0>*{flex-shrink:0}
+.sg-steps{display:flex;flex-direction:column;justify-content:space-evenly;flex:1 0 auto;
+  margin:0;padding:0;counter-reset:step;list-style:none;gap:12px}
+.sg-steps li{list-style:none;counter-increment:step;display:flex;gap:11px;align-items:baseline;color:#cbd7ea;margin:0;padding:0}
+.sg-steps li::before{content:counter(step);flex:none;display:grid;place-items:center;width:22px;height:22px;
+  border-radius:50%;color:var(--sg-accent);background:#50fae113;border:1px solid #50fae12b;font:600 12px/1.2 Consolas,monospace}
+.sg-guide .sg-page :is(h2,h3){color:#ebf1ff;font-size:15px;font-weight:650;line-height:1.6;margin:16px 0 4px;letter-spacing:0}
+.sg-guide .sg-page>:first-child{margin-top:0}
+.sg-guide .sg-page>.sg-tip{margin:18px 0 0;padding:12px 16px 14px;background:#53eddc0a;border:1px solid #53eddc24;
+  border-radius:12px;color:#c4dfeb}
+.sg-guide .sg-page>.sg-tip h3{font-size:13px;letter-spacing:.04em;color:var(--sg-accent);margin:0 0 3px}
+.sg-guide .sg-page>.sg-equation{background:linear-gradient(110deg,#222041,#191e34);border:1px solid #ac95ff30;
+  border-radius:12px;padding:14px 16px;color:#c7cee8}
+.sg-equation strong{display:block;font-size:16px;color:#d8c6ff;font-weight:600;margin-bottom:4px}
+.sg-guide .sg-page a{color:var(--sg-accent)}
+.sg-guide #sg-page-2 p{margin:5px 0 12px;color:#c0cee4;font-size:14px;line-height:1.75}
+.sg-guide #sg-page-2 h2,.sg-guide #sg-page-2 h3{color:var(--sg-accent)}
+@media(max-width:480px){
+  .sg-guide .sg-top{gap:10px;padding-top:14px;padding-bottom:10px}
+  .sg-art{width:56px;height:41px}
+  .sg-art canvas{height:39px}
+  .sg-guide .sg-top h2{font-size:18px}
+  .sg-titles>span{font-size:11px}
+  .sg-guide .sg-tabs{gap:4px}
+  .sg-tabs button{font-size:13px;height:42px}
+  .sg-guide .sg-page{padding-top:15px;padding-bottom:18px}
+  .sg-page p.sg-lede,.sg-equation strong{font-size:15px}
+  .sg-steps{gap:10px}
+  .sg-steps li{gap:9px}
+  .sg-values{font-size:12px;margin:8px 0 12px}
+  .sg-guide .sg-page>.sg-tip{margin-top:14px}
+}
+@media(max-height:490px){
+  .sg-guide .sg-top{padding:6px var(--sg-gutter);gap:11px}
+  .sg-guide .sg-titles{display:flex;align-items:baseline;flex-wrap:wrap;gap:9px}
+  .sg-guide .sg-top h2{font-size:17px}
+  .sg-art{width:49px;height:32px}
+  .sg-art canvas{height:30px}
+  .sg-art svg{height:24px}
+  .sg-tabs button{height:36px}
+  .sg-guide .sg-page{padding-top:12px}
+  .sg-steps{gap:8px}
+}
+@media(prefers-reduced-motion:no-preference){
+  .sg-guide[open]{animation:sg-appear .17s ease-out}
+  @keyframes sg-appear{from{opacity:0;transform:translateY(8px)}}
+}
+
+</style>
 </head>
 <body>
   <header>
@@ -303,7 +405,7 @@ body.immersive #space{inset:0}
       <input id="file" type="file" accept="audio/*,.mp3,.wav,.flac,.m4a,.aac,.ogg,.webm,.opus" hidden>
     </div>
     <div class="tools">
-      <button id="help" aria-label="读图与玩法" title="读图与玩法"><i data-icon="CircleHelp"></i></button>
+      <button id="help" title="声音宇宙说明 (?)" aria-label="声音宇宙的使用方法与原理"><i data-icon="CircleHelp"></i><span>说明</span></button>
       <button id="capture" aria-label="保存图片" title="保存图片 (S)"><i data-icon="Camera"></i></button>
       <button id="full" aria-label="进入沉浸模式" title="进入沉浸模式"><i data-icon="Maximize"></i></button>
       <button id="exit" aria-label="返回 SoundGram" title="返回 SoundGram" hidden><i data-icon="X"></i></button>
@@ -376,6 +478,7 @@ body.immersive #space{inset:0}
       </div>
     </section>
   </main>
+  <button id="immersiveGuide" title="声音宇宙说明 (?)" aria-label="声音宇宙的使用方法与原理"><i data-icon="CircleHelp"></i></button>
   <dialog id="guide" aria-labelledby="title">
     <div class="head"><strong id="title">声音宇宙 · Sonic Cosmos</strong><button id="dismiss" aria-label="关闭说明"><i data-icon="X"></i></button></div>
     <article>
@@ -1754,6 +1857,122 @@ const CosmosRender=(()=>{
 
 </script>
 <script>
+/* Shared, read-only, contextual guides for every SoundGram document. */
+'use strict';
+const SoundGuide=(()=>{
+  function el(tag,cls,value){
+    const item=document.createElement(tag);
+    if(cls)item.className=cls;
+    if(value!=null)item.textContent=value;
+    return item;
+  }
+  function block(title,copy,cls){
+    const section=el('section',cls);
+    section.append(el('h3',null,title),el('p',null,copy));
+    return section;
+  }
+  function mount({dialog,close,more,extraLabel,read}){
+    const header=el('section','sg-top'),heading=el('div','sg-titles');
+    const title=el('h2'),subtitle=el('span'),art=el('div','sg-art');
+    title.id='sg-heading';art.setAttribute('aria-hidden','true');
+    heading.append(title,subtitle);
+    close.classList.add('sg-close');close.setAttribute('aria-label','关闭说明');
+    close.onclick=()=>dialog.close();
+    header.append(art,heading,close);
+    const nav=el('section','sg-tabs');
+    nav.setAttribute('role','tablist');nav.setAttribute('aria-label','说明内容');
+    const pages=[el('section'),el('section'),more];
+    const tabs=['使用方法','原理解析',extraLabel].map((name,i)=>{
+      const b=el('button',null,name),tabPanel=pages[i];
+      b.type='button';b.id='sg-tab-'+i;b.setAttribute('role','tab');
+      tabPanel.id='sg-page-'+i;tabPanel.tabIndex=0;tabPanel.classList.add('sg-page');
+      tabPanel.setAttribute('role','tabpanel');tabPanel.setAttribute('aria-labelledby',b.id);
+      b.setAttribute('aria-controls',tabPanel.id);b.onclick=()=>select(i);
+      b.onkeydown=e=>{
+        const pos={ArrowLeft:(i+2)%3,ArrowRight:(i+1)%3,Home:0,End:2}[e.key];
+        if(pos===undefined)return;
+        e.preventDefault();select(pos);
+      };
+      nav.append(b);
+      return b;
+    });
+    dialog.classList.add('sg-guide');
+    dialog.setAttribute('aria-labelledby',title.id);
+    dialog.replaceChildren(header,nav,...pages);
+    function select(i){
+      tabs.forEach((t,k)=>{
+        t.setAttribute('aria-selected',String(i===k));
+        t.tabIndex=i===k?0:-1;
+        pages[k].hidden=i!==k;
+      });
+      pages[i].scrollTop=0;
+      if(dialog.open)tabs[i].focus({preventScroll:true});
+    }
+    // Keep the close button and the three tabs stationary, even when the manual is long.
+    function fit(){
+      if(!dialog.open)return;
+      const selection=pages.findIndex(page=>!page.hidden);
+      const scroll=pages[selection].scrollTop;
+      dialog.style.height='';
+      let height=0;
+      for(let i=0;i<2;i++){
+        pages.forEach((page,k)=>page.hidden=i!==k);
+        height=Math.max(height,dialog.offsetHeight);
+      }
+      dialog.style.height=height+'px';
+      pages.forEach((page,k)=>page.hidden=selection!==k);
+      pages[selection].scrollTop=scroll;
+    }
+    window.addEventListener('resize',fit);
+    let pressedOutside=false,opener;
+    function outside(e){
+      const r=dialog.getBoundingClientRect();
+      return e.target===dialog&&(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom);
+    }
+    dialog.onpointerdown=e=>{pressedOutside=outside(e)};
+    dialog.onclick=e=>{if(pressedOutside&&outside(e))dialog.close()};
+    dialog.addEventListener('close',()=>{
+      if(!dialog.open&&opener?.isConnected)opener.focus({preventScroll:true});
+    });
+    function open(trigger,section=0){
+      // Read on demand. Changing tabs never touches the audio source, parameters or drawing.
+      const g=read();
+      opener=trigger;
+      title.textContent=g.name;subtitle.textContent=g.en;
+      art.replaceChildren();
+      if(g.art instanceof HTMLCanvasElement){
+        const canvas=el('canvas');
+        canvas.width=g.art.width;canvas.height=g.art.height;
+        canvas.getContext('2d').drawImage(g.art,0,0);
+        art.append(canvas);
+      }else if(g.art)art.append(g.art.cloneNode(true));
+      else art.append(el('b',null,'n³'));
+      const steps=el('ol','sg-steps');
+      for(const step of g.steps)steps.append(el('li',null,step));
+      const now=el('div','sg-values');
+      now.append(el('span',null,'当前设置'),el('strong',null,g.current));
+      pages[0].replaceChildren(el('p','sg-lede',g.summary),now,steps,block('试一试',g.experiment,'sg-tip'));
+      const theory=g.theory.map(([name,description])=>block(name,description,'sg-section'));
+      const formula=el('section','sg-equation');
+      formula.append(el('strong',null,g.equation),el('p',null,g.explain));
+      pages[1].replaceChildren(formula,...theory,block('读图提示',g.note,'sg-tip'));
+      select(section);pressedOutside=false;
+      if(!dialog.open)dialog.showModal();
+      fit();
+      tabs[section].focus({preventScroll:true});
+    }
+    function bind(trigger,section=0){
+      trigger.setAttribute('aria-haspopup','dialog');
+      trigger.setAttribute('aria-controls',dialog.id);
+      trigger.onclick=()=>open(trigger,section);
+    }
+    return {open,bind};
+  }
+  return {mount};
+})();
+
+</script>
+<script>
 /* n³ SoundGram · Sonic Cosmos */
 'use strict';
 (()=>{
@@ -2089,8 +2308,42 @@ const CosmosRender=(()=>{
   };
 
 
-  $('help').onclick=()=>{$('guide').showModal();$('guide').scrollTop=0};
-  $('dismiss').onclick=()=>$('guide').close();
+  const cosmosHelp=SoundGuide.mount({
+    dialog:$('guide'),close:$('dismiss'),more:$('guide').querySelector('article'),extraLabel:'更多玩法',
+    read(){
+      const [summary,experiment,shape]=[
+        ['星涡把不同频带排成一圈，用光环的起伏和生长的纹路表现声音变化。',
+         '点雪花，先用单指转动，再双指扭转。比较改变观察方向和改变光环相对位置的区别。',
+         '频带沿圆周铺开，低频强度和声道差异影响每个环的倾斜与位置。'],
+        ['看水母的伞盖随声音伸缩。点按伞盖，观察纹理如何沿曲面生长。',
+         '先把声音响应拉到 0%，再调回 100%。对比伞盖自身的律动和低频带来的额外起伏。',
+         '程序将投影后的曲面弯成伞盖，低频影响张合。触须是沿伞沿生成的装饰曲线。'],
+        ['日冕把光环展开成向外翻卷的弧线，适合比较不同投影角度下的形状。',
+         '切到「光环」，缓慢拖动四维旋转滑块。找一个弧线翻到外侧的角度，再切回「融合」。',
+         '纤维的初始倾角较大，沿圆周周期性变化。经过投影后，部分光环向外张开。'],
+        ['双星将频带分为两组，看看两束光环在同一段声音里如何相互穿行。',
+         '拖动视角观察两束光环的前后关系，再用双指扭转，比较两束光环的相对大小。',
+         '96 个频带依次分成两组，每组 48 带，分别沿两条闭合路径排列。两组都使用左右声道的信息。'],
+        ['花冠把频带沿花瓣展开。把手指当成画笔，在花瓣上种出新的纹路。',
+         '选择「擦除」在纹理小窗里划出一道空白，再把生长速度调到 3×，观察空白边缘的变化。',
+         '初始倾角沿圆周起伏七次，投影后再调整高度形成花瓣。花瓣数由造型设定。'],
+        ['声场直接显示左右声道的相对相位与强度差。两边越相似，各频带的圆越容易重叠。',
+         '对比内置立体声和单声道麦克风。切到单声道时，原本分散的光环会重合。',
+         '此视图保留每带平滑后的声道方向，只绘制光环。反应扩散纹理改变环的亮度，单声道的圆重合。']
+      ][style];
+      return {
+        name:'声音宇宙 · '+looks[style].name,en:'Sonic Cosmos',art:presets[style].firstChild,
+        summary,experiment,
+        current:['融合','光环','纹理'][stage.layer]+' · 四维旋转 '+angle+'° · 生长 '+speed.toFixed(1)+'× · 响应 '+Math.round(drive*100)+'%',
+        steps:['点播放开启演示声音，或切换到麦克风、导入音频。下方六个按钮可切换形态。','在「旋转」模式下单指拖动，双指捏合缩放，双指扭转改变四维角度。鼠标可用滚轮和四维滑块。',brush===2?'拖动画笔擦除已有纹理，切回「播种」可添加新光斑。小窗上方的回转箭头能重新生成纹理。':'轻点光环播种，或选「播种」连续画线。小窗和曲面共用同一份纹理，选「擦除」可清出空白。'],
+        equation:'左右声道各有实部和虚部，组成四维坐标',
+        explain:'取左右声道在同一频率的复系数，归一化后得到四维空间中的单位向量。两声道共同改变相位，会在三维球面 S³ 上描出一个圆。',
+        theory:[['光环从哪里来','96 个频带分别提供霍普夫纤维的方向。先做四维旋转，再投影到三维并压缩远处的半径。'+shape],['纹理如何生长','Gray–Scott 模型让两种物质在边界相连的网格上反应、扩散。音量调节迭代速度，高频能量和频谱熵调节反应参数，突发声也能播种。']],
+        note:'单指旋转改变观察方向，四维旋转会改变投影前的坐标。切换形态会重建纹理，切换配色或图层可保留已绘制的内容。'
+      };
+    }
+  });
+  cosmosHelp.bind($('help'));cosmosHelp.bind($('immersiveGuide'));
   $('capture').onclick=()=>{
     stage.capture().toBlob(blob=>{
       if(!blob)return toast('无法保存图片');
@@ -2121,6 +2374,7 @@ const CosmosRender=(()=>{
   addEventListener('pagehide',dispose);
   addEventListener('keydown',e=>{
     if(e.ctrlKey||e.metaKey||e.altKey||$('guide').open)return;
+    if(e.key==='?'){e.preventDefault();cosmosHelp.open(document.activeElement);return;}
     const key=e.key.toLowerCase();
     if(e.target.tagName==='INPUT'&&key.startsWith('arrow'))return;
     if(key==='escape'){
