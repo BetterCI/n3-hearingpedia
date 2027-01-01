@@ -263,7 +263,7 @@
     const [,title,,keys]=modes.find(m=>m[0]===key);
     for(const child of $('modes').children) {
       const active=child.dataset.mode===key;
-      child.hidden=(!!lab[child.dataset.mode]||child.dataset.mode==='knots')!==math;
+      child.hidden=(!!lab[child.dataset.mode]||!!instruments[child.dataset.mode])!==math;
       setPressed(child,active);
       if(active && innerWidth<=900) child.scrollIntoView({block:'nearest',inline:'nearest'});
     }
@@ -283,19 +283,24 @@
     }
     dirty=true;
   }
-  // The knots lab has its own audio controls and is not in the swipe cycle.
-  for(const [index,[id,name,en]] of [...modes,['knots','声音纽结','Sonic Knots']].entries()) {
+  // Independent audio instruments open in a dialog outside the swipe cycle.
+  const instruments={
+    cosmos:{name:'声音宇宙',en:'Sonic Cosmos',key:'U',file:'SonicCosmos.html',button:'launchCosmos'},
+    knots:{name:'声音纽结',en:'Sonic Knots',key:'K',file:'SonicKnots.html',button:'launchKnots'}
+  };
+  const separate=Object.entries(instruments).map(([id,{name,en}])=>[id,name,en]);
+  for(const [index,[id,name,en]] of [...modes,...separate].entries()) {
     const el=document.createElement('button');
     el.type='button'; el.className='mode'; el.dataset.mode=id;
     el.innerHTML='<canvas aria-hidden="true"></canvas><span><strong>'+name+'</strong><small>'+en+'</small></span>';
-    const shortcut=lab[id]?.[0] || (id==='atomic'?'A':id==='morph'?'V':id==='knots'?'K':(index+1)%10);
+    const shortcut=lab[id]?.[0] || instruments[id]?.key || (id==='atomic'?'A':id==='morph'?'V':(index+1)%10);
     el.title=name+' · '+en+' ('+shortcut+')';
     el.setAttribute('aria-keyshortcuts',String(shortcut));
     el.setAttribute('aria-label',name+' '+en);
     Graphics.thumbnail(el.firstElementChild,id);
-    el.onclick=()=>id==='knots'?openModule('knots'):selectMode(id);
-    if(id==='knots'){
-      el.id='launchKnots';
+    el.onclick=()=>instruments[id]?openModule(id):selectMode(id);
+    if(instruments[id]){
+      el.id=instruments[id].button;
       el.setAttribute('aria-haspopup','dialog');
       $('modes').insertBefore(el,$('modes').querySelector('[data-mode="reassigned"]'));
     }else if(id==='atomic') $('modes').insertBefore(el,$('modes').children[4]);
@@ -536,7 +541,7 @@
   const chart=$('chart'), touches=new Map();
   const mobile=new MobileControls({el:$,put,label,toast,expand:toggleScreen,
     change(step){
-      const ids=Array.from($('modes').children,b=>b.dataset.mode).filter(id=>id!=='knots');
+      const ids=Array.from($('modes').children,b=>b.dataset.mode).filter(id=>!instruments[id]);
       selectMode(ids[(ids.indexOf(mode)+step+ids.length)%ids.length]);
     }
   });
@@ -698,12 +703,12 @@
     const iframe=document.createElement('iframe');
     moduleHash=location.hash==='#'+key?location.hash:'';
     moduleFrame=iframe;
-    iframe.title=key==='knots'?'n³ SoundGram · 声音纽结':'n³ Sonic Cube · 原子魔方';
+    iframe.title=instruments[key]?'n³ SoundGram · '+instruments[key].name:'n³ Sonic Cube · 原子魔方';
     cubeBox.setAttribute('aria-label',iframe.title);
     iframe.allow='microphone; fullscreen';
     const embedded=$(key+'Document');
     if(embedded)iframe.srcdoc=JSON.parse(embedded.textContent);
-    else iframe.src=key==='knots'?'SonicKnots.html':'SonicCube.html';
+    else iframe.src=instruments[key]?.file||'SonicCube.html';
     iframe.onload=()=>{
       if(iframe!==moduleFrame)return;
       iframe.focus();
@@ -780,11 +785,12 @@
     if(['SELECT','INPUT'].includes(e.target.tagName)) return;
     const k=e.key.toLowerCase();
     const mathMode=Object.keys(lab).find(key=>lab[key][0]===k.toUpperCase());
+    const instrument=Object.keys(instruments).find(key=>instruments[key].key===k.toUpperCase());
     if(e.repeat && k!=='arrowleft' && k!=='arrowright') return;
     if(k>='0' && k<='9' && k.length===1) selectMode(modes[(Number(k)+9)%10][0]);
     else if(k==='a') selectMode('atomic');
     else if(k==='v') selectMode('morph');
-    else if(k==='k') openModule('knots');
+    else if(instrument) openModule(instrument);
     else if(mathMode) selectMode(mathMode);
     else if(k==='arrowleft'||k==='arrowright') seek(audio.position()+(k==='arrowleft'?-5:5));
     else if(k==='m' && (!audio.src?.live || audition)) $('mute').click();
@@ -834,7 +840,7 @@
     requestAnimationFrame(animate);
   }
   function initialMode() {
-    if(location.hash==='#cube'||location.hash==='#knots'){
+    if(location.hash==='#cube'||Object.hasOwn(instruments,location.hash.slice(1))){
       if(!mode)selectMode(location.hash==='#cube'?'three':lastLab);
       if(cubeBox.open) {
         const next=location.hash.slice(1);
